@@ -14043,6 +14043,10 @@ Resources:`;
       border-bottom: 3px solid #27ae60
     }
 
+    .card.baiyinshizi {
+      border-bottom: 3px solid #c0c0c0
+    }
+
     .card.haji_jiushu {
       border-bottom: 3px solid #f1c40f;
       background: linear-gradient(160deg, #fff9e6 0%, #ffe9a8 55%, #f5c96b 100%);
@@ -15757,21 +15761,22 @@ Resources:`;
       <h3>📢 公告</h3>
       <div
         style="overflow-y:auto;flex:1;text-align:left;font-size:13px;line-height:1.9;color:#ddd;white-space:pre-wrap;background:rgba(0,0,0,.25);border:1px solid #444;border-radius:8px;padding:12px 16px;margin-bottom:12px;">活动预告
-2026年10月14日 22:00
+2026年11月22日 21:25
 
 亲爱的玩家们：
 
-感谢您一直以来对《面包杀》的支持与热爱！为了庆祝面包杀成功进行公测，我们将于10月16日进行活动。现将详细内容公告如下：
+感谢您一直以来对《面包杀》的支持与热爱！为了庆祝面包护卫队3周年，我们将于11月26日进行活动。现将详细内容公告如下：
 
 一、核心内容概述
-生效时间：2026年10月16日 6:00—2026年11月26日 8:00
+生效时间：2026年11月26日 6:00—2026年12月26日 8:00
 涉及范围：面包杀固定网址
-介绍：在规定时间内上线，100元宝10000金币免费送，专属剧情【面包往事】即将上线
+介绍：在规定时间内上线完成任务，限定角色，限时玩法及大量福利唾手可得。双重主线，双重结局你值得体验
 
 二、详细活动
-活动名称：面包杀上线开服庆典
-活动时间：2026年10月16日 6:00至2026年11月26日 8:00
-活动奖励：100元宝，1万金币，盛世·徐翊峰体验卡
+活动名称：面包护卫队3周年庆典
+活动时间：2026年11月26日 6:00至2026年12月26日 8:00
+活动奖励：将魂，元宝，金币，梦/魔·陈思聪
+奖池招募：重生·徐翊峰，王晟，志·孙量呈
 注意事项：玩家等级须达到10级以上方可参加活动
 补充说明：本公告最终解释权归面包杀开发团队所有
 
@@ -16009,7 +16014,7 @@ Resources:`;
           <div class="side-item" id="act-nav-signin" onclick="openActivityDetail('signin')"><i
               class="ic">📅</i><span>七日签到</span></div>
           <div class="side-item" id="act-nav-festival" onclick="openActivityDetail('festival')"><i
-              class="ic">🎉</i><span>开服庆典</span><span
+              class="ic">🎂</i><span>面包庆典</span><span
               style="margin-left:4px;background:#e74c3c;color:#fff;font-size:10px;padding:1px 5px;border-radius:8px;vertical-align:middle;">限时</span></div>
           <div style="flex:1"></div>
           <div class="side-item" onclick="closeActivityPage()"><i class="ic">🔙</i><span>返回</span></div>
@@ -17449,6 +17454,40 @@ Resources:`;
       } catch (e) {}
     }
 
+    function _mergeProfileCollections(target, extra) {
+      if (!target || !extra) return false;
+      var changed = false;
+      if (Array.isArray(extra.ownedHeroes)) {
+        if (!Array.isArray(target.ownedHeroes)) target.ownedHeroes = [];
+        extra.ownedHeroes.forEach(function(h) {
+          if (target.ownedHeroes.indexOf(h) === -1) {
+            target.ownedHeroes.push(h);
+            changed = true;
+          }
+        });
+      }
+      ['constellation', 'inventory'].forEach(function(fk) {
+        if (extra[fk] && typeof extra[fk] === 'object') {
+          if (!target[fk] || typeof target[fk] !== 'object') target[fk] = {};
+          for (var k in extra[fk]) {
+            if ((extra[fk][k] || 0) > (target[fk][k] || 0)) {
+              target[fk][k] = extra[fk][k];
+              changed = true;
+            }
+          }
+        }
+      });
+      return changed;
+    }
+
+    function _profileNumSum(obj) {
+      var t = 0;
+      for (var k in (obj || {})) {
+        if (typeof obj[k] === 'number' && obj[k] > 0) t += obj[k];
+      }
+      return t;
+    }
+
     function isProfileRegression(current, backup) {
       current = current || {};
       backup = backup || {};
@@ -17459,6 +17498,9 @@ Resources:`;
       if ((backup.levelProgress || 0) > 0 && (current.levelProgress || 0) <= 0) return true;
       if ((backup.ownedHeroes || []).length > 0 && (current.ownedHeroes || []).length <= 0) return true;
       if (Object.keys(backup.inventory || {}).length > 0 && Object.keys(current.inventory || {}).length <= 0) return true;
+      // 数量级回退：武将与命星在游戏内只增不减，备份明显多于云端即判定云端回退
+      if ((backup.ownedHeroes || []).length > (current.ownedHeroes || []).length) return true;
+      if (_profileNumSum(backup.constellation) > _profileNumSum(current.constellation)) return true;
       return false;
     }
 
@@ -17466,6 +17508,7 @@ Resources:`;
     var _cloudSaveRetry = 0;
     function queueCloudSave() {
       try {
+        if (isOfflineMode || !currentUserId || !sb || !isDataLoaded || !cloudProfileLoaded) return;
         var p = saveProfileToCloud();
         if (p && typeof p.then === 'function') {
           p.then(function(ok) {
@@ -17509,6 +17552,8 @@ Resources:`;
           // 保存成功即同步本机镜像，防止后续加载被旧备份覆盖
           writeProfileBackup(userProfile);
           _cloudSaveRetry = 0;
+        } else {
+          console.error('[存档] 云端保存失败：', r.error);
         }
         return !r.error;
       } catch (e) {
@@ -17575,6 +17620,20 @@ Resources:`;
           userProfile.storyProgress = (typeof d.storyProgress === 'number' && d.storyProgress >= 0) ? d.storyProgress : 0;
           userProfile.shengshiTrialUntil = (typeof d.shengshiTrialUntil === 'number' && d.shengshiTrialUntil > 0) ? d.shengshiTrialUntil : 0;
           userProfile.signInLoop = (typeof d.signInLoop === 'number' && d.signInLoop >= 0) ? d.signInLoop : 0;
+          // 以下字段此前只写不读云端：补齐持久化，防止重登丢失/奖励重复发放
+          userProfile.arenaWinCount = typeof d.arenaWinCount === 'number' ? d.arenaWinCount : 0;
+          userProfile.mingXing = (typeof d.mingXing === 'object' && d.mingXing !== null) ? d.mingXing : {};
+          userProfile.shenfenEquipped = !!d.shenfenEquipped;
+          userProfile._mysteryRevealed = !!d._mysteryRevealed;
+          userProfile._exploreCount = typeof d._exploreCount === 'number' ? d._exploreCount : 0;
+          userProfile._exploreDate = typeof d._exploreDate === 'string' ? d._exploreDate : '';
+          userProfile._exploreClue1 = !!d._exploreClue1;
+          userProfile.hiddenPw = Array.isArray(d.hiddenPw) ? d.hiddenPw : null;
+          userProfile.hiddenPwRevealed = Array.isArray(d.hiddenPwRevealed) ? d.hiddenPwRevealed : [false, false, false,
+            false, false, false
+          ];
+          userProfile.phone = typeof d.phone === 'string' ? d.phone : '';
+          userProfile.loginEmail = typeof d.loginEmail === 'string' ? d.loginEmail : '';
           userProfile.tasks = (typeof d.tasks === 'object' && d.tasks !== null) ? d.tasks : {
             daily: {
               date: '',
@@ -17590,24 +17649,33 @@ Resources:`;
           ensureTaskState();
           var localBackup = readProfileBackup();
           if (localBackup && localBackup.save_data && isProfileRegression(userProfile, localBackup.save_data)) {
+            var _cloudKeep = {
+              ownedHeroes: (userProfile.ownedHeroes || []).slice(),
+              constellation: Object.assign({}, userProfile.constellation),
+              inventory: Object.assign({}, userProfile.inventory)
+            };
             userProfile = Object.assign({}, userProfile, localBackup.save_data);
+            // 集合字段并回云端独有的数据，防止整表替换把云端侧的武将/命星/背包覆掉
+            if (_mergeProfileCollections(userProfile, _cloudKeep)) {
+              console.warn('[存档保护] 回退恢复时已并回云端独有的集合数据。');
+            }
             console.warn('[存档保护] 检测到云端档案异常回退，已从本机备份恢复。');
             setTimeout(function() {
-              saveProfileToCloud();
+              queueCloudSave();
             }, 800);
           }
-          // 本机镜像比云端新（上次保存失败/断网期间获得的命星、命座等）→ 以本机为准并回写云端
+          // 本机镜像比云端新（上次保存失败/断网期间获得的命星、命座等）→ 字段级合并（并集/取大）并回写云端
           if (localBackup && localBackup.save_data && localBackup.backed_up_at && r.data && r.data.updated_at) {
             try {
-              if (new Date(localBackup.backed_up_at) > new Date(r.data.updated_at)) {
+              var _skewMs = new Date(localBackup.backed_up_at).getTime() - new Date(r.data.updated_at).getTime();
+              if (_skewMs > 60000) {
                 var bd = localBackup.save_data;
-                if (bd.inventory && typeof bd.inventory === 'object') userProfile.inventory = bd.inventory;
-                if (bd.constellation && typeof bd.constellation === 'object') userProfile.constellation = bd.constellation;
-                if (Array.isArray(bd.ownedHeroes)) userProfile.ownedHeroes = bd.ownedHeroes;
-                console.warn('[存档保护] 本机镜像更新，已合并命星/命座数据并回写云端。');
-                setTimeout(function() {
-                  saveProfileToCloud();
-                }, 600);
+                if (_mergeProfileCollections(userProfile, bd)) {
+                  console.warn('[存档保护] 本机镜像较新，已按字段合并（武将并集/命星与背包取大）并回写云端。');
+                  setTimeout(function() {
+                    queueCloudSave();
+                  }, 600);
+                }
               }
             } catch (e) {}
           }
@@ -17617,7 +17685,7 @@ Resources:`;
           if (_pendingLogin.phone) userProfile.phone = _pendingLogin.phone;
           if (_pendingLogin.email) userProfile.loginEmail = _pendingLogin.email;
           _pendingLogin = null;
-          saveProfileToCloud();
+          queueCloudSave();
         }
         cloudProfileLoaded = true;
         isDataLoaded = true;
@@ -19502,8 +19570,89 @@ Resources:`;
           type: 'limit',
           desc: '蓄力技(0/2)，每当你进入或脱离濒死状态，你摸2张牌并获得1点蓄力点；蓄力点达到2点后，你可以清除2点蓄力点，令敌方弃置所有手牌，然后你失去5点体力。'
         }]
+      },
+      {
+        id: 'mengchensicong',
+        name: '梦·陈思聪',
+        title: '梦境三角洲',
+        hp: 4,
+        maxHp: 4,
+        faction: '面',
+        portrait: '🌙',
+        portraitImg: 'hero_chensicong.png',
+        skills: [] // 技能数据映射本体陈思聪，由下方变体表渲染时填充
+      },
+      {
+        id: 'huasichen',
+        name: '华思辰',
+        title: '厕所三结义',
+        hp: 4,
+        maxHp: 4,
+        faction: '面',
+        portrait: '🥢',
+        skills: []
+      },
+      {
+        id: 'zhisunliangcheng',
+        name: '志·孙量呈',
+        title: '志愿之星',
+        hp: 5,
+        maxHp: 5,
+        faction: '志',
+        portrait: '🐱',
+        portraitImg: 'hero_sunliangcheng.png',
+        skills: [{
+          name: '志昂',
+          type: 'lock',
+          desc: '锁定技，摸牌阶段你多摸2张牌。'
+        }, {
+          name: '连击',
+          type: 'lock',
+          desc: '锁定技，每回合【杀】次数上限+2；你的第一张【杀】不可响应，第2张【杀】伤害+1。'
+        }, {
+          name: '扬志',
+          type: 'lock',
+          desc: '锁定技，你每造成1点伤害，摸1张牌并叠加1层【猫猫】。'
+        }, {
+          name: '猫猫头',
+          type: 'active',
+          desc: '主动技，你可以失去1层【猫猫】，获得敌方一张手牌或视为使用一张【无中生有】。'
+        }, {
+          name: '竟选',
+          type: 'lock',
+          desc: '锁定技，结束阶段，若你本回合造成的伤害不小于3点，摸3张牌并回复1点体力。'
+        }, {
+          name: '致远',
+          type: 'lock',
+          desc: '锁定技（四命星解锁），摸牌阶段再多摸1张牌，且每回合【杀】次数上限再+1。'
+        }, {
+          name: '坚毅',
+          type: 'lock',
+          persistent: true,
+          desc: '持恒技（五命星解锁），当你受到伤害时判定：黑色，一名敌方角色弃1张牌；红色，一名敌方角色失去1点体力。'
+        }, {
+          name: '失志',
+          type: 'lock',
+          desc: '锁定技（六命星解锁），游戏开始时你获得3层【猫猫】。'
+        }]
+      },
+      {
+        id: 'jiyuanyuming',
+        name: '极·袁煜明',
+        title: '极限空竹',
+        hp: 4,
+        maxHp: 4,
+        faction: '面',
+        portrait: '🎋',
+        portraitImg: 'hero_yuanyuming.png',
+        skills: []
       }
     ];
+    var HERO_VARIANT_BASE = {
+      mengchensicong: 'chensicong',
+      zhisunliangcheng: 'sunliangcheng',
+      jiyuanyuming: 'yuanyuming'
+    };
     var HEROES = [],
       cardEffects = {},
       selectedHeroId = 'default',
@@ -19513,6 +19662,27 @@ Resources:`;
       discardPile = [],
       currentGameMode = 'match',
       gameOver = false;
+
+    // 周年庆变体武将：战斗内映射本体技能，显示保留变体名称
+    function resolveBattleHero(h) {
+      if (!h) return h;
+      var baseId = HERO_VARIANT_BASE[h.id];
+      if (!baseId) return h;
+      var b = HEROES.filter(function(x) { return x.id === baseId; })[0];
+      if (!b) return h;
+      var c = Object.assign({}, b);
+      c.id = h.id; // 保持变体id用于战后归属；战斗逻辑处会再映射
+      c.name = h.name;
+      c.title = h.title;
+      if (h.portrait) c.portrait = h.portrait;
+      if (h.portraitImg) c.portraitImg = h.portraitImg;
+      return c;
+    }
+    // 战斗逻辑用本体id（技能判定全部按本体走）
+    function heroLogicId(id) {
+      if (id === 'zhisunliangcheng') return 'zhisunliangcheng'; // 志·孙量呈独立技能组
+      return HERO_VARIANT_BASE[id] || id;
+    }
 
     function isShengshiTrialActive() {
       return (userProfile.shengshiTrialUntil || 0) > Date.now();
@@ -19531,6 +19701,10 @@ Resources:`;
       if (id === 'shengshixuyifeng' && isShengshiTrialActive()) return true;      if (id === 'hajifeng') return (userProfile.ownedHeroes || []).indexOf('hajifeng') !== -1;
       if (id === 'chensicong') return (userProfile.ownedHeroes || []).indexOf('chensicong') !== -1;
       if (id === 'chenminghan') return (userProfile.ownedHeroes || []).indexOf('chenminghan') !== -1;
+      if (id === 'mengchensicong') return (userProfile.ownedHeroes || []).indexOf('mengchensicong') !== -1;
+      if (id === 'huasichen') return (userProfile.ownedHeroes || []).indexOf('huasichen') !== -1;
+      if (id === 'zhisunliangcheng') return (userProfile.ownedHeroes || []).indexOf('zhisunliangcheng') !== -1;
+      if (id === 'jiyuanyuming') return (userProfile.ownedHeroes || []).indexOf('jiyuanyuming') !== -1;
       if (id === 'shengshixuyifeng') return (userProfile.ownedHeroes || []).indexOf('shengshixuyifeng') !== -1;
       if (id === 'sunjiayuan') return (userProfile.ownedHeroes || []).indexOf('sunjiayuan') !== -1;
       if (id === 'zhangchenrui') return (userProfile.ownedHeroes || []).indexOf('zhangchenrui') !== -1;
@@ -19668,7 +19842,8 @@ Resources:`;
       'weapon_zhuque': '射程4，普杀可当火杀。',
       'armor_renwang': '黑杀无效。',
       'armor_bagua': '判定红色当闪。',
-      'armor_tengjia': '普杀南蛮万箭无效，火伤+1。'
+      'armor_tengjia': '普杀南蛮万箭无效，火伤+1。',
+      'armor_baiyin': '每次最多受到1点伤害，失去该防具时回复1点体力。'
     };
     var FALLBACK_CARD_EFFECTS = {
       kill: {
@@ -19833,6 +20008,11 @@ Resources:`;
         name: '藤甲',
         class: 'tengjia',
         effect: 'armor_tengjia'
+      },
+      baiyinshizi: {
+        name: '白银狮子',
+        class: 'baiyinshizi',
+        effect: 'armor_baiyin'
       }
     };
     async function loadGameData() {
@@ -19885,6 +20065,11 @@ Resources:`;
         class: 'haji_jiushu',
         effect: 'haji_jiushu'
       };
+      if (!cardEffects.baiyinshizi) cardEffects.baiyinshizi = {
+        name: '白银狮子',
+        class: 'baiyinshizi',
+        effect: 'armor_baiyin'
+      };
       initGameUI();
     }
 
@@ -19907,6 +20092,7 @@ Resources:`;
         rank: '2v2·选武将',
         arena: '演武·选武将',
         match: '主线·选武将',
+        maotou: '十日革命·选武将',
         story: (function() {
           var _slT = STORY_LEVELS.filter(function(l) { return l.id === selectedStoryLevel; })[0] || {};
           if (_slT.allowHeroes) return '面包往事·选武将（本关限定武将）';
@@ -19918,6 +20104,7 @@ Resources:`;
         rank: '确认选择',
         arena: '开始演武',
         match: '开始主线',
+        maotou: '开始革命',
         story: '开始关卡'
       };
       document.getElementById('heroes-page-title').innerText = titles[m] || '主线·选武将';
@@ -19957,7 +20144,11 @@ Resources:`;
       } else if (!u) {
         if (id === 'hajifeng') obtain = '🛒 商城限定 · 1000金币购买';
         else if (id === 'chensicong') obtain = '🛒 商城限定 · 10元宝购买';
-        else if (id === 'chenminghan') obtain = '🎉 参加开服庆典活动获取';
+        else if (id === 'chenminghan') obtain = '🎂 面包庆典限时返场获取';
+        else if (id === 'mengchensicong') obtain = '🎂 面包庆典·武将募兵获取';
+        else if (id === 'huasichen') obtain = '🎂 面包庆典·武将募兵获取';
+        else if (id === 'zhisunliangcheng') obtain = '🎂 面包庆典·猫猫招募获取';
+        else if (id === 'jiyuanyuming') obtain = '🎂 面包庆典·7日签到获取';
         else if (id === 'shengshixuyifeng' || id === 'sunjiayuan' || id === 'zhangchenrui')
           obtain = '🎁 限定招募获取';
         else if (id === 'chenqilong') obtain = '🛒 元宝商城 · 20元宝购买 ／ 🎁 限定招募';
@@ -19965,6 +20156,12 @@ Resources:`;
         else if (id === 'yuanyuming') obtain = '🔮 将魂商城 · 1000将魂购买';
         else obtain = '🔒 等级达到 LV.' + (HERO_UNLOCK_LEVELS[id] || 1) + ' 解锁';
       }
+      var _dispHero = hero;
+      if (HERO_VARIANT_BASE[hero.id] && !(hero.skills || []).length) {
+        var _bH = HEROES.filter(function(x) { return x.id === HERO_VARIANT_BASE[hero.id]; })[0];
+        if (_bH) _dispHero = Object.assign({}, _bH, { name: hero.name, title: hero.title });
+      }
+      hero = _dispHero;
       var sh = '';
       (hero.skills || []).forEach(function(sk) {
         var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (sk.type === 'lock' ?
@@ -20013,10 +20210,16 @@ Resources:`;
     function hideHeroesPage() {
       document.getElementById('hero-detail-page').classList.remove('active');
       var fromLevel = (currentGameMode === 'match' && selectedCampaignLevel > 0);
+      var fromMaotou = (currentGameMode === 'maotou');
       var fromStory = (currentGameMode === 'story' && selectedStoryLevel > 0);
       currentGameMode = null;
       document.getElementById('heroes-page').classList.remove('active');
-      if (fromStory) {
+      if (fromMaotou) {
+        document.getElementById('activity-page').classList.add('active');
+        openActivityDetail('festival');
+        _festView = 'geming';
+        renderFestival();
+      } else if (fromStory) {
         document.getElementById('activity-page').classList.add('active');
         openActivityDetail('festival');
         _festView = 'story';
@@ -20077,6 +20280,9 @@ Resources:`;
             document.getElementById('battle-page').classList.add('active');
             initBattle();
           });
+        } else if (currentGameMode === 'maotou') {
+          document.getElementById('battle-page').classList.add('active');
+          initBattle();
         } else if (currentGameMode === 'arena') {
           openArenaEnemySelect();
         } else {
@@ -20308,7 +20514,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
             lr = '<div class="lock-requirement">🛒 商城限定 · 10元宝购买</div>';
             btnHtml = '<button class="hero-select-btn" onclick="openShopPage()">🛒 去商城购买</button>';
           } else if (hero.id === 'chenminghan') {
-            lr = '<div class="lock-requirement">🎉 参加开服庆典活动获取</div>';
+            lr = '<div class="lock-requirement">🎂 面包庆典·周年招募获取</div>';
             btnHtml = '<button class="hero-select-btn" onclick="openActivityPage();openActivityDetail(\'festival\')">🎉 去庆典获取</button>';
           } else if (hero.id === 'sunxinxin') {
             lr = '<div class="lock-requirement">🔮 将魂商城 · 1000将魂购买</div>';
@@ -20674,15 +20880,14 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         var rd = await safeQuery(sb.from(DM_TABLE).select('from_id,sender_name,created_at').eq('to_id',
           currentUserId).order('created_at', { ascending: false }).limit(100), 'unread_dm');
         if (!rd.error) {
+          var _newestViewed = {};
           (rd.data || []).forEach(function(m) {
             var fid = m.from_id;
             if (!fid || fid === currentUserId) return;
             if (pageActive && chatMode === 'dm' && fid === dmTargetId) {
-              // 正在查看该对话：同步该发送者水位线，避免离开后已读消息被误报
-              var _mMs = getTimeMs(m.created_at),
-                _wMs = getTimeMs(wmS);
-              if (!wmS || !isFinite(_wMs) || (isFinite(_mMs) && _mMs > _wMs))
-                writeDmWatermark(fid, new Date(isFinite(_mMs) ? _mMs : Date.now()).toISOString());
+              // 正在查看该对话：先记录该发送者本轮最新消息时间，循环结束后统一写水位线
+              // （不能逐条写：列表按时间倒序，逐条写会让水位线停在最旧一条，导致已读消息被误报未读）
+              if (!_newestViewed[fid] || m.created_at > _newestViewed[fid]) _newestViewed[fid] = m.created_at;
               return;
             }
             var wmS2 = readDmWatermark(fid);
@@ -20693,6 +20898,9 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
             }
             if (!dmUnreadSenders[fid]) dmUnreadSenders[fid] = { name: m.sender_name || '好友', count: 0 };
             dmUnreadSenders[fid].count++;
+          });
+          Object.keys(_newestViewed).forEach(function(fid) {
+            writeDmWatermark(fid, _newestViewed[fid]);
           });
           Object.keys(dmUnreadSenders).forEach(function(k) { chatUnread.dm += dmUnreadSenders[k].count; });
         }
@@ -22052,7 +22260,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         var slot = userProfile.tasks[kind];
         if (!slot || slot[key] !== 0) return;
         slot[key] = 1;
-        saveProfileToCloud();
+        queueCloudSave();
       } catch (e) {}
     }
 
@@ -22075,7 +22283,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         yb = (typeof rw === 'number') ? 0 : (rw.yuanbao || 0);
       if (coins) userProfile.coins = (userProfile.coins || 0) + coins;
       if (yb) userProfile.yuanbao = (userProfile.yuanbao || 0) + yb;
-      saveProfileToCloud();
+      queueCloudSave();
       updateLobbyRankUI();
       renderTasks();
       renderDaily();
@@ -22141,7 +22349,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         last: amt
       };
       userProfile.yuanbao = (userProfile.yuanbao || 0) + amt;
-      saveProfileToCloud();
+      queueCloudSave();
       updateLobbyRankUI();
       renderDaily();
       try { showGainAnim([{ icon: '<img src="yuanbao.png" class="yb-ic">', name: '元宝', count: amt }]); } catch (e) {}
@@ -22285,7 +22493,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       // 先记录签到进度，再发放奖励：即使奖励发放报错也不会重复签到同一天
       userProfile.signInLast = today;
       userProfile.signInStreak = day;
-      try { saveProfileToCloud(); } catch (e) {}
+      try { queueCloudSave(); } catch (e) {}
       var _gainItems = [];
       try {
         if (rw.type === 'multi') {
@@ -22308,90 +22516,21 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           if (gi2) _gainItems.push(gi2);
         }
       } catch (e) {}
-      try { saveProfileToCloud(); } catch (e) {}
+      try { queueCloudSave(); } catch (e) {}
       try { updateLobbyRankUI(); } catch (e) {}
       try { renderSignIn(); } catch (e) {}
       try { showGainAnim(_gainItems); } catch (e) {}
     }
 
     
-    var FESTIVAL_START = new Date(2026, 9, 16, 18, 0, 0);
-    var FESTIVAL_END = new Date(2026, 10, 26, 18, 0, 0);
+    var FESTIVAL_START = new Date(2026, 10, 26, 6, 0, 0);
+    var FESTIVAL_END = new Date(2026, 11, 26, 8, 0, 0);
     var _festView = 'menu';
-    var FESTIVAL_REWARDS = [
-      [{
-        type: 'coins',
-        amount: 1000
-      }, {
-        type: 'yuanbao',
-        amount: 10
-      }],
-      [{
-        type: 'coins',
-        amount: 4000
-      }, {
-        type: 'yuanbao',
-        amount: 15
-      }],
-      [{
-        type: 'coins',
-        amount: 5000
-      }, {
-        type: 'yuanbao',
-        amount: 20
-      }],
-      [{
-        type: 'yuanbao',
-        amount: 25
-      }],
-      [{
-        type: 'yuanbao',
-        amount: 30
-      }],
-      [{
-        type: 'hero',
-        heroId: 'chenminghan',
-        heroName: '飞升·陈铭瀚'
-      }],
-      [{
-        type: 'item',
-        itemId: 'fengmi',
-        count: 5
-      }],
-      [{
-        type: 'item',
-        itemId: 'fengmi',
-        count: 5
-      }],
-      [{
-        type: 'item',
-        itemId: 'fengmi',
-        count: 10
-      }],
-      [{
-        type: 'item',
-        itemId: 'fengmi',
-        count: 10
-      }]
-    ];
-    var FESTIVAL_ICONS = ['💰', '💰', '💰', '<img src="yuanbao.png" class="yb-ic">', '<img src="yuanbao.png" class="yb-ic">', '🎖️', '🍯', '🍯', '🍯', '🍯'];
-    var FESTIVAL_LABELS = [
-      '💰1000金币<br>💎10元宝',
-      '💰4000金币<br>💎15元宝',
-      '💰5000金币<br>💎20元宝',
-      '💎25元宝',
-      '💎30元宝',
-      '武将<br>飞升·陈铭瀚',
-      '🍯蜂蜜×5',
-      '🍯蜂蜜×5',
-      '🍯蜂蜜×10',
-      '🍯蜂蜜×10'
-    ];
     var EXTRA_ITEM_DEFS = [{
       id: 'fengmi',
       name: '蜂蜜',
       icon: '🍯',
-      desc: '新武将招募道具。积累一定数量后，可在「开服庆典-新武将招募」中招募全新武将。'
+      desc: '周年招募道具。积累一定数量后，可在「面包庆典-周年招募」中招募全新武将。'
     }, {
       id: 'mianfen',
       name: '面粉',
@@ -22408,310 +22547,46 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       icon: '🎫',
       usable: true,
       desc: '点击使用：体验限定武将「盛世·徐翊峰」24小时，可在任意模式出战；可叠加延长。来源：面包往事第五关首通。'
+    }, {
+      id: 'maotou',
+      name: '猫头',
+      icon: '\u{1F431}',
+      desc: '面包庆典活动货币。可在「面包庆典-黄金烤箱 / 猫猫招募」中消耗，通过十日革命、签到、礼包等活动获取。'
+    }, {
+      id: 'shenfen',
+      name: '面包核心人员身份证',
+      icon: '\u{1FAA6}',
+      usable: true,
+      desc: '新装备【神器】。装备后生效：己方场上面包阵营角色体力上限+2；马阵营角色回合摸牌数-1、体力上限-2。获取：庆典-神器获取抽奖 / 黄金烤箱稀有掉落。'
     }];
 
     function ensureFestivalState() {
-      if (!userProfile.festival || typeof userProfile.festival !== 'object') userProfile.festival = {
-        last: '',
-        count: 0
-      };
-      if (typeof userProfile.festival.last !== 'string') userProfile.festival.last = '';
-      if (typeof userProfile.festival.count !== 'number') userProfile.festival.count = 0;
-      if (typeof userProfile.festival.tourClaimed !== 'number') userProfile.festival.tourClaimed = 0;
-      if (typeof userProfile.festival.tourCrit !== 'number') userProfile.festival.tourCrit = 0;
+      if (!userProfile.festival || typeof userProfile.festival !== 'object') userProfile.festival = {};
+      // 面包庆典（v3）：猫头货币 + 九大板块
+      if (userProfile.festival.v !== 3) userProfile.festival = { v: 3 };
+      var f = userProfile.festival;
+      if (typeof f.last !== 'string') f.last = '';
+      if (typeof f.count !== 'number') f.count = 0;
+      if (typeof f.mtLvl !== 'number') f.mtLvl = 0;
+      if (typeof f.mtBest !== 'object' || !f.mtBest) f.mtBest = {};
+      if (typeof f.site !== 'number') f.site = 0;
+      if (typeof f.mb !== 'string') f.mb = '';
+      if (typeof f.mbP !== 'object' || !f.mbP) f.mbP = { b: 0, w: 0, d: 0 };
+      ['b', 'w', 'd'].forEach(function(k) { if (typeof f.mbP[k] !== 'number') f.mbP[k] = 0; });
+      if (typeof f.mbGot !== 'number') f.mbGot = 0;
+      if (typeof f.pk !== 'object' || !f.pk) f.pk = {};
+      ['f', 'p'].forEach(function(k) { if (typeof f.pk[k] !== 'string') f.pk[k] = ''; });
+      ['l1', 'l2'].forEach(function(k) { if (typeof f.pk[k] !== 'number') f.pk[k] = 0; });
+      if (typeof f.oven !== 'object' || !f.oven) f.oven = { d: '', n: 0 };
+      if (typeof f.oven.d !== 'string') f.oven.d = '';
+      if (typeof f.oven.n !== 'number') f.oven.n = 0;
+      if (typeof f.slPity !== 'number') f.slPity = 0;
     }
 
     function festivalNotOpen(name) {
       alert('🚧 【' + name + '】暂未开放，敬请期待后续更新！');
     }
 
-    function openFestivalWelfare() {
-      _festView = 'welfare';
-      renderFestival();
-    }
-
-    function backFestivalMenu() {
-      _festView = 'menu';
-      renderFestival();
-    }
-
-    var RECRUIT_PITY_MAX = 160;
-    var RECRUIT_GRAND_POOL = [{
-      type: 'yuanbao',
-      amount: 9999,
-      label: '💎 元宝×9999',
-      weight: 3
-    }, {
-      type: 'hero',
-      heroId: 'shengshixuyifeng',
-      heroName: '盛世徐翊峰',
-      dupJianghun: 1000,
-      weight: 1
-    }];
-    var RECRUIT_MID_POOL = [{
-      type: 'coins',
-      amount: 1000,
-      label: '💰 金币×1000',
-      weight: 2
-    }, {
-      type: 'jianghun',
-      amount: 1000,
-      label: '🔮 将魂×1000',
-      weight: 2
-    }, {
-      type: 'hero',
-      heroId: 'chenminghan',
-      heroName: '飞升·陈铭瀚',
-      dupJianghun: 1000,
-      weight: 1
-    }];
-    var RECRUIT_NORMAL_POOL = [{
-      type: 'hero',
-      heroId: 'sunjiayuan',
-      heroName: '孙珈媛',
-      dupCoins: 100,
-      weight: 1
-    }, {
-      type: 'hero',
-      heroId: 'zhangchenrui',
-      heroName: '张宸睿',
-      dupCoins: 100,
-      weight: 1
-    }, {
-      type: 'hero',
-      heroId: 'chenqilong',
-      heroName: '陈麒珑',
-      dupCoins: 100,
-      weight: 1
-    }, {
-      type: 'hero',
-      heroId: 'chensicong',
-      heroName: '陈思聪',
-      dupCoins: 100,
-      weight: 1
-    }, {
-      type: 'coins',
-      amount: 50,
-      label: '💰 金币×50',
-      weight: 6
-    }, {
-      type: 'jianghun',
-      amount: 50,
-      label: '🔮 将魂×50',
-      weight: 6
-    }, {
-      type: 'item',
-      itemId: 'fuhuo',
-      count: 1,
-      label: '💎 复活币×1',
-      weight: 6
-    }, {
-      type: 'item',
-      itemId: 'shuangbei',
-      count: 1,
-      label: '🎫 双倍卡×1',
-      weight: 6
-    }, {
-      type: 'yuanbao',
-      amount: 5,
-      label: '💎 元宝×5',
-      weight: 6
-    }];
-
-    function _recruitPickWeighted(pool) {
-      var total = 0;
-      pool.forEach(function(it) {
-        total += (it.weight || 1);
-      });
-      var r = Math.random() * total;
-      for (var i = 0; i < pool.length; i++) {
-        r -= (pool[i].weight || 1);
-        if (r < 0) return pool[i];
-      }
-      return pool[pool.length - 1];
-    }
-
-    function _recruitOwned(heroId) {
-      return (userProfile.ownedHeroes || []).indexOf(heroId) !== -1;
-    }
-
-    function _recruitGrantHero(heroId) {
-      if (_recruitOwned(heroId)) return false;
-      userProfile.ownedHeroes.push(heroId);
-      renderHeroesGrid();
-      return true;
-    }
-
-    function openFestivalRecruit() {
-      _festView = 'recruit';
-      renderFestival();
-    }
-
-    function _recruitApplyItem(it, lines) {
-      if (it.type === 'hero') {
-        if (_recruitGrantHero(it.heroId)) lines.push('🎭 武将【' + it.heroName + '】');
-        else if (isLimitedHeroForStars(it.heroId)) {
-          if (it.dupJianghun) {
-            userProfile.jianghun = (userProfile.jianghun || 0) + it.dupJianghun;
-            lines.push('🔮 已有【' + it.heroName + '】，转换为将魂×' + it.dupJianghun);
-          } else {
-            userProfile.coins = (userProfile.coins || 0) + (it.dupCoins || 100);
-            lines.push('💰 已有【' + it.heroName + '】，转换为金币×' + (it.dupCoins || 100));
-          }
-        } else {
-          grantHeroStar(it.heroId, null, 1);
-          lines.push('⭐ 已有【' + it.heroName + '】，转化为' + it.heroName + '的命星×1');
-        }
-      } else if (it.type === 'coins') {
-        userProfile.coins = (userProfile.coins || 0) + it.amount;
-        lines.push(it.label);
-      } else if (it.type === 'jianghun') {
-        userProfile.jianghun = (userProfile.jianghun || 0) + it.amount;
-        lines.push(it.label);
-      } else if (it.type === 'yuanbao') {
-        userProfile.yuanbao = (userProfile.yuanbao || 0) + it.amount;
-        lines.push(it.label);
-      } else if (it.type === 'item') {
-        if (!userProfile.inventory) userProfile.inventory = {};
-        userProfile.inventory[it.itemId] = (userProfile.inventory[it.itemId] || 0) + it.count;
-        lines.push(it.label);
-      }
-    }
-
-    function recruitRollOne(forceGrand) {
-      var pity = userProfile.recruitPity || 0,
-        r = Math.random(),
-        res;
-      if (forceGrand) {
-        var gl = [];
-        _recruitApplyItem(RECRUIT_GRAND_POOL[1], gl); // 保底直接出盛世徐翊峰
-        userProfile.recruitPity = 0;
-        res = {
-          tier: 'grand',
-          title: '🌟 大奖 · 保底',
-          lines: gl
-        };
-      } else if (r < 0.0001) {
-        var gi = _recruitPickWeighted(RECRUIT_GRAND_POOL);
-        var gl2 = [];
-        _recruitApplyItem(gi, gl2);
-        userProfile.recruitPity = 0;
-        res = {
-          tier: 'grand',
-          title: '🌟 大奖',
-          lines: gl2
-        };
-      } else if (r < 0.0011) {
-        var mi = _recruitPickWeighted(RECRUIT_MID_POOL);
-        var ml = [];
-        _recruitApplyItem(mi, ml);
-        userProfile.recruitPity = pity + 1;
-        res = {
-          tier: 'mid',
-          title: '🎖️ 中等奖',
-          lines: ml
-        };
-      } else {
-        var it = _recruitPickWeighted(RECRUIT_NORMAL_POOL),
-          nl = [];
-        _recruitApplyItem(it, nl);
-        userProfile.recruitPity = pity + 1;
-        res = {
-          tier: 'normal',
-          title: '🎁 普通奖',
-          lines: nl
-        };
-      }
-      return res;
-    }
-
-    function doRecruitPull(count) {
-      if (!userProfile.inventory) userProfile.inventory = {};
-      var honey = userProfile.inventory['fengmi'] || 0;
-      if (honey < count) {
-        var shortage = count - honey;
-        var cost = shortage * 25;
-        var yb = userProfile.yuanbao || 0;
-        if (yb >= cost) {
-          showModal('🍯 蜂蜜不足', '招募' + count + '次需蜂蜜×' + count + '，当前仅有 ' + honey +
-            ' 个。是否花费 💎' + cost + ' 元宝购买 ' + shortage + ' 个蜂蜜补齐并招募？', [{
-              text: '💎 ' + cost + ' 购买并招募',
-              color: '#e67e22',
-              action: function() {
-                userProfile.yuanbao -= cost;
-                userProfile.inventory['fengmi'] = honey + shortage;
-                closeModal();
-                doRecruitPull(count);
-              }
-            }, {
-              text: '取消',
-              color: '#7f8c8d',
-              action: function() {
-                closeModal();
-              }
-            }]);
-        } else {
-          alert('🍯 蜂蜜不足！需要 ' + count + ' 个，当前 ' + honey + ' 个\n💎 元宝也不足以补齐（需 ' + cost +
-            '，当前 ' + yb + '）\n可通过庆典签到、面包往事获得蜂蜜');
-        }
-        return;
-      }
-      userProfile.inventory['fengmi'] = honey - count;
-      var results = [];
-      for (var i = 0; i < count; i++) {
-        var pity = userProfile.recruitPity || 0;
-        results.push(recruitRollOne((pity + 1) >= RECRUIT_PITY_MAX));
-      }
-      window._recruitResults = results;
-      saveProfileToCloud();
-      updateLobbyRankUI();
-      renderFestival();
-    }
-
-    function festivalRecruitHTML(started, ended) {
-      var honey = (userProfile.inventory && userProfile.inventory['fengmi']) || 0,
-        pity = userProfile.recruitPity || 0,
-        pct = Math.min(100, pity / RECRUIT_PITY_MAX * 100);
-      var tierBg = {
-        grand: 'linear-gradient(135deg,#e67e22,#f39c12);border:2px solid #ffd700;color:#fff;',
-        mid: 'linear-gradient(135deg,#8e44ad,#9b59b6);border:2px solid #d7bde2;color:#fff;',
-        normal: 'background:rgba(255,255,255,.07);border:1px solid #444;color:#ddd;'
-      };
-      var h = '<div style="text-align:center;margin-bottom:6px;"><button class="action-btn" style="background:#636e72;" onclick="backFestivalMenu()">← 返回庆典</button></div>' +
-        '<div style="background:linear-gradient(135deg,#2d1b4e 0%,#6c3483 60%,#b33939 100%);border-radius:14px;padding:24px 16px 20px;margin-bottom:14px;text-align:center;position:relative;overflow:hidden;">' +
-        '<img src="hero_shengshi.png" style="width:110px;height:110px;border-radius:16px;border:2px solid #ffd700;box-shadow:0 4px 16px rgba(0,0,0,.4);object-fit:cover;" alt="盛世徐翊峰">' +
-        '<div style="font-size:22px;font-weight:900;color:#fff;letter-spacing:2px;margin-top:8px;">限定招募 · 盛世徐翊峰</div>' +
-        '<div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:6px;">大奖概率0.01% · 中等奖0.1% · 第160抽必得盛世徐翊峰</div>' +
-        '<div style="margin-top:14px;background:rgba(0,0,0,.35);border-radius:10px;padding:10px 12px;">' +
-        '<div style="display:flex;justify-content:space-between;font-size:12px;color:#ffd7a0;margin-bottom:6px;"><span>🍯 蜂蜜 ×' + honey + '</span><span>🔮 将魂 ×' + (userProfile.jianghun || 0) + '</span></div>' +
-        '<div style="background:rgba(255,255,255,.15);border-radius:6px;height:10px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#f39c12,#e74c3c);transition:width .3s;"></div></div>' +
-        '<div style="font-size:11px;color:#ffe9a0;margin-top:5px;">保底进度 ' + pity + '/' + RECRUIT_PITY_MAX + (pity >= RECRUIT_PITY_MAX - 1 ? ' · 下一抽必得盛世徐翊峰！' : ' · 再抽 ' + (RECRUIT_PITY_MAX - pity) + ' 次必得') + '</div>' +
-        '</div>' +
-        '<div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">' +
-        '<button onclick="doRecruitPull(1)" style="flex:1;max-width:150px;padding:12px 0;border:none;border-radius:10px;background:linear-gradient(135deg,#e67e22,#d35400);color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">招募 ×1<br><span style="font-size:11px;font-weight:normal;">🍯 蜂蜜×1</span></button>' +
-        '<button onclick="doRecruitPull(10)" style="flex:1;max-width:150px;padding:12px 0;border:none;border-radius:10px;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">招募 ×10<br><span style="font-size:11px;font-weight:normal;">🍯 蜂蜜×10</span></button>' +
-        '</div>' +
-        (ended ? '<div style="margin-top:10px;font-size:12px;color:#ffe9a0;">⌛ 庆典已结束</div>' : '') +
-        '</div>';
-      if (window._recruitResults && window._recruitResults.length) {
-        h += '<div style="font-size:14px;font-weight:bold;color:#eee;margin:10px 0 8px;">招募结果</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">';
-        window._recruitResults.forEach(function(r) {
-          h += '<div style="' + tierBg[r.tier] + 'border-radius:8px;padding:8px 4px;text-align:center;font-size:11px;min-height:64px;">' +
-            '<div style="font-weight:bold;font-size:11px;">' + r.title + '</div>' +
-            '<div style="margin-top:4px;line-height:1.5;">' + r.lines.join('<br>') + '</div></div>';
-        });
-        h += '</div>';
-      }
-      h += '<div style="margin-top:16px;background:rgba(255,255,255,.05);border:1px solid #444;border-radius:12px;padding:14px;font-size:12px;color:#bbb;line-height:1.9;">' +
-        '<div style="font-size:14px;font-weight:bold;color:#eee;margin-bottom:6px;">🎰 奖池一览</div>' +
-        '<div><span style="color:#f39c12;">🌟 大奖 0.01%</span>（权重3:1）：💎元宝×9999 ／ 武将【盛世徐翊峰】（已有转🔮将魂×1000）</div>' +
-        '<div><span style="color:#9b59b6;">🎖️ 中等奖 0.1%</span>（权重2:2:1）：💰金币×1000 ／ 🔮将魂×1000 ／ 武将【飞升·陈铭瀚】（已有转🔮将魂×1000）</div>' +
-        '<div><span style="color:#95a5a6;">🎁 普通奖 99.89%</span>（武将权重1·材料权重6）：武将【孙珈媛/张宸睿/陈麒珑/陈思聪】各约2.94%（已有各转💰金币×100）、💰金币×50、🔮将魂×50、💎复活币×1、🎫双倍卡×1、💎元宝×5</div>' +
-        '<div style="color:#7f8c8d;margin-top:4px;">🍯 蜂蜜获取：庆典10日签到 · 面包往事通关 · 不足时可用💎25元宝/个补齐</div>' +
-        '<div style="color:#7f8c8d;">🛒 孙珈媛、张宸睿已上架商城-将魂页（🔮1000将魂直接购买）</div>' +
-        '</div>';
-      return h;
-    }
 
     // ============ 面包召唤（主页右下角入口，50连保底武将） ============
     var SUMMON_PITY_MAX = 50;
@@ -22741,7 +22616,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         rare = [];
       HEROES.forEach(function(h) {
         if (!h || !h.id) return;
-        if (h.id === 'shengshixuyifeng' || h.id === 'chenminghan') return; // 不进入奖池
+        if (h.id === 'shengshixuyifeng' || h.id === 'chenminghan' || HERO_VARIANT_BASE[h.id] || h.id === 'huasichen') return; // 不进入奖池
         if (h.hidden) return; // 隐藏武将不进入奖池
         if (isShopExclusiveHero(h.id)) rare.push(h);
         else normal.push(h);
@@ -22861,7 +22736,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         results.push(summonRollOne((pity + 1) >= SUMMON_PITY_MAX));
       }
       window._summonResults = results;
-      saveProfileToCloud();
+      queueCloudSave();
       updateLobbyRankUI();
       playSummonAnim();
     }
@@ -22965,6 +22840,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       if (!rw || !rw.type) return null;
       if (rw.type === 'coins') return { icon: '💰', name: '金币', count: rw.amount };
       if (rw.type === 'yuanbao') return { icon: '<img src="yuanbao.png" class="yb-ic">', name: '元宝', count: rw.amount };
+      if (rw.type === 'jianghun') return { icon: '🔮', name: '将魂', count: rw.amount };
       if (rw.type === 'item') {
         var m = _gainItemMeta(rw.itemId);
         return { icon: m.icon, name: m.name, count: rw.count };
@@ -23049,7 +22925,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       var a = _pwArr();
       if (a[idx]) return '';
       a[idx] = true;
-      try { saveProfileToCloud(); } catch (e) { queueCloudSave(); }
+      try { queueCloudSave(); } catch (e) {}
       return '\n🔑 获得隐藏暗号第' + (idx + 1) + '位：「' + hiddenPwArr()[idx] + '」';
     }
 
@@ -23166,6 +23042,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           queueCloudSave();
         }
         userProfile._mysteryRevealed = false;
+        queueCloudSave();
         _eggClicks = {
           left: 0,
           right: 0
@@ -23316,265 +23193,704 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
     }
 
 
+    // ============ 面包庆典 v3：周年庆活动（猫头货币 + 手稿九大板块） ============
+    var MAOTOU_LEVELS = [{
+      lv: 1,
+      enemy: 'default'
+    }, {
+      lv: 2,
+      enemy: 'sunjiayuan'
+    }, {
+      lv: 3,
+      enemy: 'zhangchenrui'
+    }, {
+      lv: 4,
+      enemy: 'chenqilong'
+    }, {
+      lv: 5,
+      enemy: 'liyucheng'
+    }, {
+      lv: 6,
+      enemy: 'wangsheng'
+    }, {
+      lv: 7,
+      enemy: 'manhongyi'
+    }, {
+      lv: 8,
+      enemy: 'yuanyuming'
+    }, {
+      lv: 9,
+      enemy: 'hajifeng'
+    }, {
+      lv: 10,
+      enemy: 'shengshixuyifeng'
+    }];
+    var selectedMaotouLevel = 0;
+    var MUBING_HEROES = ['mengchensicong', 'xuyifeng', 'huasichen'];
+    var SIGN7_REWARDS = [1000, 1500, 1500, 2000, 2000, 2500, 2500];
+    var SL_PITY_MAX = 231;
+    var SL_HERO_RATE = 0.0008; // 志·孙量呈直接抽中概率 0.08%
+    var SL_POOL = [{
+      id: 'coins50',
+      w: 30,
+      label: '💰 金币×50'
+    }, {
+      id: 'jh30',
+      w: 25,
+      label: '🔮 将魂×30'
+    }, {
+      id: 'fm1',
+      w: 25,
+      label: '🍯 蜂蜜×1'
+    }, {
+      id: 'yb2',
+      w: 20,
+      label: '💎 元宝×2'
+    }];
+    var OVEN_PRICE = 100,
+      OVEN_DAILY_MAX = 3;
+    var OVEN_BOX = [{
+      id: 'cats2',
+      w: 5,
+      label: '🐱 猫头×2'
+    }, {
+      id: 'cats1',
+      w: 20,
+      label: '🐱 猫头×1'
+    }, {
+      id: 'cats0',
+      w: 10,
+      label: '💨 空空如也'
+    }, {
+      id: 'fm5',
+      w: 20,
+      label: '🍯 蜂蜜×5'
+    }, {
+      id: 'coins800',
+      w: 20,
+      label: '💰 金币×800'
+    }, {
+      id: 'jh100',
+      w: 15,
+      label: '🔮 将魂×100'
+    }, {
+      id: 'shenfen',
+      w: 3,
+      label: '🪪 面包核心人员身份证'
+    }, {
+      id: 'yb5',
+      w: 7,
+      label: '💎 元宝×5'
+    }];
+    var ARTIFACT_PRICE = 200;
+    var BREAD_SITE_URL = 'https://hajifeng1.github.io/BeGroup/';
+
+    function _heroName(id) {
+      var h = null;
+      HEROES.forEach(function(x) {
+        if (x.id === id) h = x;
+      });
+      return h ? h.name : id;
+    }
+
+    function _festMaotou() {
+      return (userProfile.inventory && userProfile.inventory['maotou']) || 0;
+    }
+
+    function _festGiveMaotou(n) {
+      if (!userProfile.inventory) userProfile.inventory = {};
+      userProfile.inventory['maotou'] = (userProfile.inventory['maotou'] || 0) + n;
+    }
+
+    function _festGiveHero(heroId) {
+      if (!userProfile.ownedHeroes) userProfile.ownedHeroes = [];
+      if (userProfile.ownedHeroes.indexOf(heroId) === -1) {
+        userProfile.ownedHeroes.push(heroId);
+        try { renderHeroesGrid(); } catch (e) {}
+        return true;
+      }
+      if (!userProfile.mingXing) userProfile.mingXing = {};
+      userProfile.mingXing[heroId] = (userProfile.mingXing[heroId] || 0) + 10;
+      return false;
+    }
+
+    function _festEnded() {
+      var now = new Date();
+      return {
+        started: now >= FESTIVAL_START,
+        ended: now > FESTIVAL_END
+      };
+    }
+
+    function backFestivalMenu() {
+      _festView = 'menu';
+      renderFestival();
+    }
+
+    function openFestView(v) {
+      _festView = v;
+      renderFestival();
+    }
+
+    // 募兵任务跟踪：每场对战结束时调用一次（win=胜负）
+    function _mbTrack(win) {
+      try {
+        if (currentGameMode === 'tutorial') return;
+        ensureFestivalState();
+        var f = userProfile.festival;
+        if (f.mbGot || !f.mb) return;
+        f.mbP.b = (f.mbP.b || 0) + 1;
+        if (win) f.mbP.w = (f.mbP.w || 0) + 1;
+        f.mbP.d = (f.mbP.d || 0) + (gameState._myDealtDmg || 0);
+      } catch (e) {}
+    }
+
     function renderFestival() {
       var c = document.getElementById('activity-content');
       if (!c) return;
       ensureFestivalState();
-      var now = new Date(),
-        started = now >= FESTIVAL_START,
-        ended = now > FESTIVAL_END;
+      var st = _festEnded();
       var h = '<div style="position:relative;background:linear-gradient(135deg,#b33939 0%,#e67e22 100%);border-radius:14px;padding:30px 18px 22px;margin-bottom:16px;overflow:hidden;">' +
-        '<span style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,.38);color:#ffe9a0;font-size:11px;padding:3px 9px;border-radius:10px;letter-spacing:.5px;">⏳ 限时 10月16日18:00 ~ 11月26日18:00</span>' +
-        '<div style="font-size:27px;font-weight:900;color:#fff;letter-spacing:2px;text-shadow:0 2px 10px rgba(0,0,0,.4);">🎉 开服庆典</div>' +
-        '<div style="font-size:13px;color:rgba(255,255,255,.88);margin-top:7px;">庆祝面包杀公测！四大板块全部开放，豪礼送不停</div>' +
-        '</div>';
-      if (_festView === 'welfare') {
-        c.innerHTML = h + festivalWelfareHTML(started, ended);
-        return;
-      }
+        '<span style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,.38);color:#ffe9a0;font-size:11px;padding:3px 9px;border-radius:10px;letter-spacing:.5px;">⏳ 限时 11月26日6:00 ~ 12月26日8:00</span>' +
+        '<div style="font-size:27px;font-weight:900;color:#fff;letter-spacing:2px;text-shadow:0 2px 10px rgba(0,0,0,.4);">🎂 面包庆典 · 3周年</div>' +
+        '<div style="font-size:13px;color:rgba(255,255,255,.88);margin-top:7px;">双重主线，双重结局，限定角色与海量福利唾手可得</div>' +
+        '<div style="margin-top:10px;background:rgba(0,0,0,.3);border-radius:10px;padding:8px 12px;font-size:13px;color:#ffe9a0;display:flex;justify-content:space-between;align-items:center;">' +
+        '<span>🐱 庆典货币「猫头」× <b>' + _festMaotou() + '</b></span>' +
+        '<span style="font-size:11px;color:rgba(255,255,255,.75);">通过十日革命 / 签到 / 礼包 / 烤箱获取</span></div></div>';
+      if (_festView === 'geming') { c.innerHTML = h + festGemingHTML(st); return; }
+      if (_festView === 'site') { c.innerHTML = h + festSiteHTML(st); return; }
+      if (_festView === 'mubing') { c.innerHTML = h + festMubingHTML(st); return; }
+      if (_festView === 'packs') { c.innerHTML = h + festPacksHTML(st); return; }
+      if (_festView === 'artifact') { c.innerHTML = h + festArtifactHTML(st); return; }
+      if (_festView === 'oven') { c.innerHTML = h + festOvenHTML(st); return; }
+      if (_festView === 'sl') { c.innerHTML = h + festSlHTML(st); return; }
+      if (_festView === 'sign7') { c.innerHTML = h + festSign7HTML(st); return; }
       if (_festView === 'story') {
         c.innerHTML = h + festivalStoryHTML();
         bindStoryNodes();
         return;
       }
-      if (_festView === 'recruit') {
-        c.innerHTML = h + festivalRecruitHTML(started, ended);
-        return;
-      }
-      if (_festView === 'tour') {
-        c.innerHTML = h + festivalTourHTML();
-        return;
-      }
       var btns = [{
-        icon: '📖',
-        name: '面包往事',
-        desc: '五关剧情战役 · 首关「梦的开始」开放',
+        icon: '🔥',
+        name: '十日革命',
+        desc: '十关通关挑战 · 总计送 20 猫头',
         open: true,
-        action: 'openFestivalStory()'
+        action: 'openFestView(&quot;geming&quot;)'
       }, {
-        icon: '🆕',
-        name: '新武将招募',
-        desc: '消耗蜂蜜招募限定武将 · 盛世徐翊峰',
+        icon: '🌐',
+        name: '总部链接',
+        desc: '面包护卫队总部官网入口',
         open: true,
-        action: 'openFestivalRecruit()'
+        action: 'openFestView(&quot;site&quot;)'
+      }, {
+        icon: '⚔️',
+        name: '武将募兵',
+        desc: '三名武将三选一 · 完成任务获取',
+        open: true,
+        action: 'openFestView(&quot;mubing&quot;)'
       }, {
         icon: '🎁',
-        name: '福利免费送',
-        desc: '签到10天领飞升·陈铭瀚、蜂蜜等豪礼',
-        open: true
+        name: '礼包购买',
+        desc: '每日免费猫头 · 限定礼包',
+        open: true,
+        action: 'openFestView(&quot;packs&quot;)'
+      }, {
+        icon: '🧩',
+        name: '残局破阵',
+        desc: '活动期间福利增加 · 敬请期待',
+        open: false
+      }, {
+        icon: '🪪',
+        name: '神器获取',
+        desc: '新装备「面包核心人员身份证」· 抽奖',
+        open: true,
+        action: 'openFestView(&quot;artifact&quot;)'
       }, {
         icon: '🍞',
-        name: '面包之旅',
-        desc: '庆典第四弹 · 限时大礼包（11.2~11.22）',
+        name: '黄金烤箱',
+        desc: '三个烤箱三选一 · 随机礼包（猫头至多×2）',
         open: true,
-        action: 'openFestivalTour()'
+        action: 'openFestView(&quot;oven&quot;)'
+      }, {
+        icon: '🐱',
+        name: '猫猫招募',
+        desc: '志·孙量呈 · 保底 ' + SL_PITY_MAX + ' 抽 · 不可用元宝',
+        open: true,
+        action: 'openFestView(&quot;sl&quot;)'
+      }, {
+        icon: '📅',
+        name: '7日签到',
+        desc: '累计 13000 元宝 + 武将「极·袁煜明」',
+        open: true,
+        action: 'openFestView(&quot;sign7&quot;)'
       }];
       h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
       btns.forEach(function(b) {
-        h += '<div onclick="' + (b.action ? b.action : (b.open ? 'openFestivalWelfare()' : 'festivalNotOpen(&quot;' + b
-          .name + '&quot;)')) +
+        h += '<div onclick="' + (b.action ? b.action : 'festivalNotOpen(&quot;' + b.name + '&quot;)') +
           '" style="position:relative;background:rgba(255,255,255,.06);border:1px solid #444;border-radius:12px;padding:20px 12px 16px;text-align:center;cursor:' +
           (b.open ? 'pointer' : 'not-allowed') + ';opacity:' + (b.open ? '1' : '.62') + ';">' +
           '<span style="position:absolute;top:8px;right:8px;font-size:10px;padding:2px 7px;border-radius:9px;' +
           (b.open ? 'background:#27ae60;color:#fff;">已开放' : 'background:#636e72;color:#ddd;">未开放') + '</span>' +
           '<div style="font-size:32px;">' + b.icon + '</div>' +
           '<div style="font-size:16px;font-weight:bold;color:#eee;margin-top:9px;">' + b.name + '</div>' +
-          '<div style="font-size:12px;color:#9aa0a6;margin-top:5px;line-height:1.5;">' + b.desc + '</div>' +
-          '</div>';
+          '<div style="font-size:12px;color:#9aa0a6;margin-top:5px;line-height:1.5;">' + b.desc + '</div></div>';
       });
       h += '</div>';
       c.innerHTML = h;
     }
 
-    function festivalWelfareHTML(started, ended) {
+    function _festBackBtn() {
+      return '<button onclick="backFestivalMenu()" style="margin-top:14px;background:rgba(255,255,255,.08);border:1px solid #555;color:#ccc;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;width:100%;">← 返回庆典首页</button>';
+    }
+
+    // ---- 1. 十日革命 ----
+    function festGemingHTML(st) {
+      var f = userProfile.festival;
+      var clearedCnt = 0;
+      MAOTOU_LEVELS.forEach(function(l) { if (f.mtBest[l.lv] !== undefined) clearedCnt++; });
+      var h = '<div class="signin-head"><h3>🔥 十日革命</h3>' +
+        '<div class="signin-sub">共十关 · 每关首通送 🐱猫头×2（总计20个）· 已通关 ' + clearedCnt + '/10 · 记录每场掉血，挑战最低掉血纪录</div></div>';
+      if (st.ended) h += '<button class="btn-signin" disabled>⌛ 活动已结束</button>';
+      else if (!st.started) h += '<button class="btn-signin" disabled>⏳ 活动未开始</button>';
+      h += '<div class="level-list" style="margin-top:12px;">';
+      MAOTOU_LEVELS.forEach(function(l) {
+        var open = l.lv <= f.mtLvl + 1;
+        var cleared = f.mtBest[l.lv] !== undefined;
+        var best = cleared ? f.mtBest[l.lv] : null;
+        h += '<div class="level-node' + (open ? '' : ' locked') + '" data-lv="' + l.lv + '">' +
+          '<div class="lv-state">' + (cleared ? '⭐' : (open ? '▶️' : '🔒')) + '</div>' +
+          '<div class="lv-num">' + l.lv + '</div>' +
+          '<div class="lv-name">第' + l.lv + '关</div>' +
+          '<div class="lv-enemy">敌方：' + _heroName(l.enemy) + '</div>' +
+          '<div class="lv-reward">' + (cleared ? ('✅ 已通关 · 最低掉血 ' + best + ' 点') : (open ? '🐱 首通奖励：猫头×2' : '🔒 需先通关第 ' + (l.lv - 1) + ' 关')) + '</div></div>';
+      });
+      h += '</div>' + _festBackBtn();
+      setTimeout(function() {
+        document.querySelectorAll('#activity-content .level-node').forEach(function(node) {
+          var lvId = parseInt(node.getAttribute('data-lv'), 10);
+          node.onclick = function() { startMaotouLevel(lvId); };
+        });
+      }, 0);
+      return h;
+    }
+
+    function startMaotouLevel(lv) {
+      ensureFestivalState();
+      var f = userProfile.festival;
+      if (lv > f.mtLvl + 1) return alert('🔒 需先通关第 ' + (lv - 1) + ' 关');
+      var st = _festEnded();
+      if (!st.started) return alert('⏳ 活动还未开始，请耐心等待！');
+      if (st.ended) return alert('⌛ 活动已结束，感谢参与！');
+      selectedMaotouLevel = lv;
+      currentGameMode = 'maotou';
+      document.getElementById('activity-page').classList.remove('active');
+      enterHeroSelect('maotou');
+    }
+
+    // ---- 2. 总部链接（纯官网入口） ----
+    function festSiteHTML(st) {
+      var h = '<div class="signin-head"><h3>🌐 总部链接</h3>' +
+        '<div class="signin-sub">面包护卫队总部官网 · 资讯 / 活动 / 账号服务</div></div>' +
+        '<div style="background:rgba(255,255,255,.06);border:1px solid #444;border-radius:12px;padding:20px;text-align:center;">' +
+        '<div style="font-size:40px;">🌐</div>' +
+        '<div style="font-size:14px;color:#ccc;margin-top:8px;line-height:1.8;">面包护卫队总部官网<br>最新资讯、活动公告与账号服务</div>' +
+        '<button onclick="window.open(BREAD_SITE_URL, &quot;_blank&quot;)" style="margin-top:14px;background:linear-gradient(135deg,#2980b9,#16a085);border:none;border-radius:10px;padding:11px 26px;color:#fff;font-size:14px;font-weight:bold;cursor:pointer;">🌐 前往面包护卫队官网</button>' +
+        '<div style="font-size:11px;color:#7f8c8d;margin-top:10px;word-break:break-all;">' + BREAD_SITE_URL + '</div></div>';
+      h += _festBackBtn();
+      return h;
+    }
+
+    // ---- 3. 武将募兵 ----
+    function festMubingHTML(st) {
+      var f = userProfile.festival;
+      var h = '<div class="signin-head"><h3>⚔️ 武将募兵</h3>' +
+        '<div class="signin-sub">三名武将任选其一，完成全部募兵任务即可招募该武将（每账号一次）</div></div>';
+      if (f.mbGot) {
+        h += '<button class="btn-signin" disabled>✅ 已完成募兵，获得【' + _heroName(f.mb) + '】</button>' + _festBackBtn();
+        return h;
+      }
+      h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;">';
+      MUBING_HEROES.forEach(function(hid) {
+        var hero = null;
+        HEROES.forEach(function(x) { if (x.id === hid) hero = x; });
+        if (!hero) return;
+        var chosen = f.mb === hid;
+        h += '<div onclick="chooseMubing(&quot;' + hid + '&quot;)" style="background:' + (chosen ? 'linear-gradient(135deg,#8e44ad,#6c3483);border:2px solid #ffd700;' : 'rgba(255,255,255,.06);border:1px solid #444;') + 'border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;">' +
+          '<img src="' + (hero.img || '') + '" style="width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,255,255,.25);" alt="' + hero.name + '">' +
+          '<div style="font-size:14px;font-weight:bold;color:#fff;margin-top:8px;">' + hero.name + '</div>' +
+          '<div style="font-size:11px;color:#9aa0a6;margin-top:4px;">' + (hero.title || '') + '</div>' +
+          (chosen ? '<div style="font-size:11px;color:#ffd700;margin-top:6px;">✅ 已选择</div>' : '') + '</div>';
+      });
+      h += '</div>';
+      if (!f.mb) {
+        h += '<div class="signin-tip" style="margin-top:12px;">👆 先点击选择一名想要招募的武将，再完成下方任务</div>';
+      } else {
+        var tasks = [
+          ['b', 3, '进行 3 场对战（胜负均计入）'],
+          ['w', 2, '获得 2 场胜利'],
+          ['d', 30, '累计造成 30 点伤害']
+        ];
+        h += '<div style="margin-top:14px;background:rgba(255,255,255,.05);border:1px solid #444;border-radius:12px;padding:14px;">' +
+          '<div style="font-size:13px;font-weight:bold;color:#eee;margin-bottom:10px;">📋 募兵任务（目标：' + _heroName(f.mb) + '）</div>';
+        var allDone = true;
+        tasks.forEach(function(t) {
+          var cur = Math.min(f.mbP[t[0]] || 0, t[1]);
+          var done = (f.mbP[t[0]] || 0) >= t[1];
+          if (!done) allDone = false;
+          h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#bbb;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.06);">' +
+            '<span>' + (done ? '✅ ' : '⬜ ') + t[2] + '</span><span style="color:' + (done ? '#27ae60' : '#e67e22') + ';">' + cur + '/' + t[1] + '</span></div>';
+        });
+        h += '</div>';
+        if (allDone) {
+          h += '<button class="btn-signin" onclick="claimMubing()">🎖️ 完成募兵！招募【' + _heroName(f.mb) + '】</button>';
+        } else {
+          h += '<button class="btn-signin" disabled>⏳ 完成全部任务后可招募</button>';
+        }
+      }
+      h += _festBackBtn();
+      return h;
+    }
+
+    function chooseMubing(hid) {
+      ensureFestivalState();
+      var f = userProfile.festival;
+      if (f.mbGot) return;
+      f.mb = hid;
+      queueCloudSave();
+      renderFestival();
+    }
+
+    function claimMubing() {
+      ensureFestivalState();
+      var f = userProfile.festival;
+      if (f.mbGot || !f.mb) return;
+      if ((f.mbP.b || 0) < 3 || (f.mbP.w || 0) < 2 || (f.mbP.d || 0) < 30) return alert('⏳ 任务尚未全部完成！');
+      f.mbGot = 1;
+      var isNew = _festGiveHero(f.mb);
+      queueCloudSave();
+      updateLobbyRankUI();
+      alert('🎉 募兵成功！' + (isNew ? '获得武将【' + _heroName(f.mb) + '】！' : '【' + _heroName(f.mb) + '】已拥有，转化为 ⭐命星×10'));
+      renderFestival();
+    }
+
+    // ---- 4. 礼包购买 ----
+    function festPacksHTML(st) {
+      var f = userProfile.festival;
+      var today = _todayStr();
+      var freeDone = f.pk.f === today;
+      var paidDone = f.pk.p === today;
+      var row = function(title, desc, btn, done, doneTxt) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid #444;border-radius:12px;padding:14px;margin-bottom:10px;">' +
+          '<div style="flex:1;"><div style="font-size:14px;font-weight:bold;color:#eee;">' + title + '</div>' +
+          '<div style="font-size:12px;color:#9aa0a6;margin-top:4px;line-height:1.6;">' + desc + '</div></div>' +
+          (done ? '<button class="btn-signin" style="width:auto;margin:0;padding:9px 16px;" disabled>' + doneTxt + '</button>' : btn) + '</div>';
+      };
+      var h = '<div class="signin-head"><h3>🎁 礼包购买</h3>' +
+        '<div class="signin-sub">每日礼包每日限购 · 限定礼包每账号限购一次</div></div>';
+      if (st.ended) {
+        h += '<button class="btn-signin" disabled>⌛ 活动已结束</button>' + _festBackBtn();
+        return h;
+      }
+      if (!st.started) {
+        h += '<button class="btn-signin" disabled>⏳ 活动未开始</button>' + _festBackBtn();
+        return h;
+      }
+      h += row('🐱 每日免费礼包', '🐱 猫头×1', '<button class="btn-signin" style="width:auto;margin:0;padding:9px 16px;" onclick="buyFestPack(&quot;free&quot;)">🆓 免费领取</button>', freeDone, '✅ 已领取');
+      h += row('🐱 每日特惠礼包', '🐱 猫头×5', '<button class="btn-signin" style="width:auto;margin:0;padding:9px 16px;" onclick="buyFestPack(&quot;daily&quot;)">💎20 购买</button>', paidDone, '✅ 已购买');
+      h += row('👑 限定礼包A', '🐱 猫头×10', '<button class="btn-signin" style="width:auto;margin:0;padding:9px 16px;" onclick="buyFestPack(&quot;l1&quot;)">💎1600 购买</button>', !!f.pk.l1, '✅ 已购买');
+      h += row('👑 限定礼包B', '🐱 猫头×1', '<button class="btn-signin" style="width:auto;margin:0;padding:9px 16px;" onclick="buyFestPack(&quot;l2&quot;)">💎3000 购买</button>', !!f.pk.l2, '✅ 已购买');
+      h += _festBackBtn();
+      return h;
+    }
+
+    function buyFestPack(key) {
+      ensureFestivalState();
+      var f = userProfile.festival;
+      var st = _festEnded();
+      if (!st.started || st.ended) return alert('⏳ 不在活动时间内！');
+      var today = _todayStr();
+      if (key === 'free') {
+        if (f.pk.f === today) return alert('✅ 今日已领取，明天再来！');
+        f.pk.f = today;
+        _festGiveMaotou(1);
+        queueCloudSave();
+        alert('🎉 领取成功！🐱猫头×1');
+      } else if (key === 'daily') {
+        if (f.pk.p === today) return alert('✅ 今日已购买，明天再来！');
+        if ((userProfile.yuanbao || 0) < 20) return alert('💎 元宝不足（需20）');
+        userProfile.yuanbao -= 20;
+        f.pk.p = today;
+        _festGiveMaotou(5);
+        queueCloudSave();
+        alert('🎉 购买成功！🐱猫头×5');
+      } else if (key === 'l1') {
+        if (f.pk.l1) return alert('✅ 已购买过限定礼包A！');
+        if ((userProfile.yuanbao || 0) < 1600) return alert('💎 元宝不足（需1600）');
+        userProfile.yuanbao -= 1600;
+        f.pk.l1 = 1;
+        _festGiveMaotou(10);
+        queueCloudSave();
+        alert('🎉 购买成功！🐱猫头×10');
+      } else if (key === 'l2') {
+        if (f.pk.l2) return alert('✅ 已购买过限定礼包B！');
+        if ((userProfile.yuanbao || 0) < 3000) return alert('💎 元宝不足（需3000）');
+        userProfile.yuanbao -= 3000;
+        f.pk.l2 = 1;
+        _festGiveMaotou(1);
+        queueCloudSave();
+        alert('🎉 购买成功！🐱猫头×1');
+      }
+      updateLobbyRankUI();
+      renderFestival();
+    }
+
+    // ---- 6. 神器获取 ----
+    function festArtifactHTML(st) {
+      var owned = (userProfile.inventory && userProfile.inventory['shenfen']) || 0;
+      var equipped = !!userProfile.shenfenEquipped;
+      var h = '<div class="signin-head"><h3>🪪 神器获取</h3>' +
+        '<div class="signin-sub">全新装备「面包核心人员身份证」· 抽奖获取</div></div>' +
+        '<div style="background:rgba(255,255,255,.06);border:1px solid #444;border-radius:12px;padding:18px;text-align:center;">' +
+        '<div style="font-size:40px;">🪪</div>' +
+        '<div style="font-size:16px;font-weight:bold;color:#eee;margin-top:8px;">面包核心人员身份证</div>' +
+        '<div style="font-size:12px;color:#9aa0a6;margin-top:8px;line-height:1.9;">装备效果（全场光环）：<br>己方场上面包阵营角色 <b style="color:#27ae60;">体力上限+2</b><br>己方马阵营角色 <b style="color:#e74c3c;">回合摸牌数-1、体力上限-2</b><br>在背包中点击道具即可装备/卸下</div>' +
+        '<div style="font-size:12px;color:#f1c40f;margin-top:8px;">持有 🪪×' + owned + (equipped ? ' · ✅ 已装备' : '') + '</div></div>';
+      if (st.ended) {
+        h += '<button class="btn-signin" disabled>⌛ 活动已结束</button>';
+      } else if (!st.started) {
+        h += '<button class="btn-signin" disabled>⏳ 活动未开始</button>';
+      } else {
+        h += '<button class="btn-signin" onclick="drawArtifact()">🎰 神器抽奖（💎' + ARTIFACT_PRICE + ' / 次）<br><span style="font-size:11px;font-weight:normal;">10% 获得身份证 · 否则 💰金币×200</span></button>';
+      }
+      h += _festBackBtn();
+      return h;
+    }
+
+    function drawArtifact() {
+      ensureFestivalState();
+      var st = _festEnded();
+      if (!st.started || st.ended) return alert('⏳ 不在活动时间内！');
+      if ((userProfile.yuanbao || 0) < ARTIFACT_PRICE) return alert('💎 元宝不足（需' + ARTIFACT_PRICE + '）');
+      userProfile.yuanbao -= ARTIFACT_PRICE;
+      var winIt = Math.random() < 0.10;
+      if (winIt) {
+        if (!userProfile.inventory) userProfile.inventory = {};
+        userProfile.inventory['shenfen'] = (userProfile.inventory['shenfen'] || 0) + 1;
+        queueCloudSave();
+        alert('🌟 恭喜获得神器【面包核心人员身份证】！\n请到背包中点击装备');
+      } else {
+        userProfile.coins = (userProfile.coins || 0) + 200;
+        queueCloudSave();
+        alert('🎁 抽奖结果：💰金币×200\n（身份证概率10%，再接再厉！）');
+      }
+      updateLobbyRankUI();
+      renderFestival();
+    }
+
+    // ---- 7. 黄金烤箱 ----
+    function festOvenHTML(st) {
+      var f = userProfile.festival;
+      var today = _todayStr();
+      if (f.oven.d !== today) f.oven.n = 0;
+      var left = OVEN_DAILY_MAX - f.oven.n;
+      var h = '<div class="signin-head"><h3>🍞 黄金烤箱</h3>' +
+        '<div class="signin-sub">三个烤箱任选其一 · 购买后随机开出礼包（🐱猫头至多×2）· 每日限购 ' + OVEN_DAILY_MAX + ' 次（今日剩余 ' + Math.max(0, left) + ' 次）</div></div>';
+      if (st.ended) {
+        h += '<button class="btn-signin" disabled>⌛ 活动已结束</button>' + _festBackBtn();
+        return h;
+      }
+      if (!st.started) {
+        h += '<button class="btn-signin" disabled>⏳ 活动未开始</button>' + _festBackBtn();
+        return h;
+      }
+      h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px;">';
+      for (var i = 1; i <= 3; i++) {
+        h += '<div onclick="pickOven(' + i + ')" style="background:linear-gradient(135deg,#7d4a1f,#b9772e);border:2px solid rgba(255,217,160,.5);border-radius:14px;padding:22px 8px;text-align:center;cursor:pointer;">' +
+          '<div style="font-size:44px;">🍞</div>' +
+          '<div style="font-size:13px;font-weight:bold;color:#ffe9c0;margin-top:8px;">黄金烤箱 ' + ['一', '二', '三'][i - 1] + '</div>' +
+          '<div style="font-size:11px;color:rgba(255,233,192,.8);margin-top:4px;">💎' + OVEN_PRICE + ' / 次</div></div>';
+      }
+      h += '</div>' +
+        '<div style="margin-top:14px;background:rgba(255,255,255,.05);border:1px solid #444;border-radius:12px;padding:12px;font-size:12px;color:#9aa0a6;line-height:1.9;">' +
+        '🎰 随机礼包：🐱猫头×2 / 🐱猫头×1 / 🍯蜂蜜×5 / 💰金币×800 / 🔮将魂×100 / 💎元宝×5 / 🪪身份证（稀有）等</div>' + _festBackBtn();
+      return h;
+    }
+
+    function pickOven(idx) {
+      ensureFestivalState();
+      var f = userProfile.festival;
+      var st = _festEnded();
+      if (!st.started || st.ended) return alert('⏳ 不在活动时间内！');
+      var today = _todayStr();
+      if (f.oven.d !== today) { f.oven.d = today; f.oven.n = 0; }
+      if (f.oven.n >= OVEN_DAILY_MAX) return alert('🚫 今日烤箱次数已用完（每日限购' + OVEN_DAILY_MAX + '次）');
+      if ((userProfile.yuanbao || 0) < OVEN_PRICE) return alert('💎 元宝不足（需' + OVEN_PRICE + '）');
+      userProfile.yuanbao -= OVEN_PRICE;
+      f.oven.n++;
+      var totalW = 0;
+      OVEN_BOX.forEach(function(b) { totalW += b.w; });
+      var r = Math.random() * totalW,
+        pick = OVEN_BOX[0];
+      for (var i = 0; i < OVEN_BOX.length; i++) {
+        r -= OVEN_BOX[i].w;
+        if (r <= 0) { pick = OVEN_BOX[i]; break; }
+      }
+      if (pick.id === 'shenfen' && (userProfile.inventory && userProfile.inventory['shenfen'] || 0) > 0) pick = OVEN_BOX[0]; // 已有身份证则转为猫头×2
+      var msg = '';
+      if (pick.id === 'cats2') { _festGiveMaotou(2); msg = '🐱 猫头×2'; }
+      else if (pick.id === 'cats1') { _festGiveMaotou(1); msg = '🐱 猫头×1'; }
+      else if (pick.id === 'fm5') { userProfile.inventory['fengmi'] = ((userProfile.inventory && userProfile.inventory['fengmi']) || 0) + 5; msg = '🍯 蜂蜜×5'; }
+      else if (pick.id === 'coins800') { userProfile.coins = (userProfile.coins || 0) + 800; msg = '💰 金币×800'; }
+      else if (pick.id === 'jh100') { userProfile.jianghun = (userProfile.jianghun || 0) + 100; msg = '🔮 将魂×100'; }
+      else if (pick.id === 'yb5') { userProfile.yuanbao = (userProfile.yuanbao || 0) + 5; msg = '💎 元宝×5'; }
+      else if (pick.id === 'shenfen') { if (!userProfile.inventory) userProfile.inventory = {}; userProfile.inventory['shenfen'] = (userProfile.inventory['shenfen'] || 0) + 1; msg = '🪪 面包核心人员身份证（稀有！）'; }
+      else msg = '💨 空空如也…（烤箱里只有面包渣）';
+      queueCloudSave();
+      updateLobbyRankUI();
+      alert('🍞 黄金烤箱 ' + ['一', '二', '三'][idx - 1] + ' 开启结果：\n' + msg);
+      renderFestival();
+    }
+
+    // ---- 8. 猫猫招募 ----
+    function festSlHTML(st) {
+      var f = userProfile.festival;
+      var cats = _festMaotou();
+      var pity = f.slPity || 0;
+      var pct = Math.min(100, pity / SL_PITY_MAX * 100);
+      var h = '<div class="signin-head"><h3>🐱 猫猫招募</h3>' +
+        '<div class="signin-sub">招募全新武将「志·孙量呈」· 第 ' + SL_PITY_MAX + ' 抽必得 · 不可用元宝兑换猫头</div></div>' +
+        '<div style="background:linear-gradient(135deg,#1b3a2d 0%,#2d6a4f 60%,#b33939 100%);border-radius:14px;padding:22px 16px;margin-bottom:14px;text-align:center;">' +
+        '<div style="font-size:22px;font-weight:900;color:#fff;letter-spacing:2px;">猫猫招募 · 志·孙量呈</div>' +
+        '<div style="margin-top:14px;background:rgba(0,0,0,.35);border-radius:10px;padding:10px 12px;">' +
+        '<div style="display:flex;justify-content:space-between;font-size:12px;color:#c8f7d4;margin-bottom:6px;"><span>🐱 猫头 ×' + cats + '</span><span>⭐ 保底 ' + pity + '/' + SL_PITY_MAX + '</span></div>' +
+        '<div style="background:rgba(255,255,255,.15);border-radius:6px;height:10px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#f39c12,#e74c3c);transition:width .3s;"></div></div>' +
+        '<div style="font-size:11px;color:#ffe9a0;margin-top:5px;">' + (pity >= SL_PITY_MAX - 1 ? '下一次招募必得【志·孙量呈】！' : '再招募 ' + (SL_PITY_MAX - pity) + ' 次必得【志·孙量呈】') + '</div></div>' +
+        '<div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">' +
+        '<button onclick="doSlPull(1)" style="flex:1;max-width:150px;padding:12px 0;border:none;border-radius:10px;background:linear-gradient(135deg,#e67e22,#d35400);color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">招募 ×1<br><span style="font-size:11px;font-weight:normal;">🐱 猫头×1</span></button>' +
+        '<button onclick="doSlPull(10)" style="flex:1;max-width:150px;padding:12px 0;border:none;border-radius:10px;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;font-size:15px;font-weight:bold;cursor:pointer;">招募 ×10<br><span style="font-size:11px;font-weight:normal;">🐱 猫头×10</span></button></div></div>';
+      if (window._slResults && window._slResults.length) {
+        h += '<div style="font-size:14px;font-weight:bold;color:#eee;margin:10px 0 8px;">招募结果</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">';
+        window._slResults.forEach(function(r) {
+          h += '<div style="' + (r.grand ? 'background:linear-gradient(135deg,#e67e22,#f39c12);border:2px solid #ffd700;color:#fff;' : 'background:rgba(255,255,255,.07);border:1px solid #444;color:#ddd;') + 'border-radius:8px;padding:8px 4px;text-align:center;font-size:11px;min-height:48px;">' + r.label + '</div>';
+        });
+        h += '</div>';
+      }
+      h += '<div style="margin-top:14px;background:rgba(255,255,255,.05);border:1px solid #444;border-radius:12px;padding:14px;font-size:12px;color:#bbb;line-height:1.9;">' +
+        '<div style="font-size:14px;font-weight:bold;color:#eee;margin-bottom:6px;">🎰 奖池一览</div>' +
+        '<div>🌟 保底大奖：武将【志·孙量呈】（0.08%直接抽中 · 第' + SL_PITY_MAX + '抽必得 · 重复获得转 ⭐命星×10）</div>' +
+        '<div>🎁 普通奖：💰金币×50 ／ 🔮将魂×30 ／ 🍯蜂蜜×1 ／ 💎元宝×2</div>' +
+        '<div style="color:#7f8c8d;">🐱 猫头获取：十日革命 / 每日礼包 / 限定礼包 / 黄金烤箱</div>' +
+        '<div style="color:#7f8c8d;">⛔ 猫猫招募不可用元宝直接兑换猫头</div></div>' + _festBackBtn();
+      return h;
+    }
+
+    function doSlPull(count) {
+      ensureFestivalState();
+      var f = userProfile.festival;
+      var cats = _festMaotou();
+      if (cats < count) return alert('🐱 猫头不足！需要 ' + count + ' 个，当前 ' + cats + ' 个\n（猫猫招募不可用元宝兑换，请通过十日革命/礼包/烤箱获取）');
+      userProfile.inventory['maotou'] = cats - count;
+      window._slResults = [];
+      for (var i = 0; i < count; i++) {
+        var pity = f.slPity || 0;
+        if (Math.random() < SL_HERO_RATE || pity + 1 >= SL_PITY_MAX) {
+          f.slPity = 0;
+          var isNew = _festGiveHero('zhisunliangcheng');
+          window._slResults.push({
+            grand: true,
+            label: '🌟【志·孙量呈】' + (pity + 1 >= SL_PITY_MAX ? '<br>（保底获得）' : '') + (isNew ? '' : '<br>（重复→⭐命星×10）')
+          });
+        } else {
+          f.slPity = pity + 1;
+          var totalW = 0;
+          SL_POOL.forEach(function(p) { totalW += p.w; });
+          var r = Math.random() * totalW,
+            pick = SL_POOL[0];
+          for (var k = 0; k < SL_POOL.length; k++) {
+            r -= SL_POOL[k].w;
+            if (r <= 0) { pick = SL_POOL[k]; break; }
+          }
+          if (pick.id === 'coins50') userProfile.coins = (userProfile.coins || 0) + 50;
+          else if (pick.id === 'jh30') userProfile.jianghun = (userProfile.jianghun || 0) + 30;
+          else if (pick.id === 'fm1') userProfile.inventory['fengmi'] = (userProfile.inventory['fengmi'] || 0) + 1;
+          else if (pick.id === 'yb2') userProfile.yuanbao = (userProfile.yuanbao || 0) + 2;
+          window._slResults.push({ grand: false, label: pick.label });
+        }
+      }
+      queueCloudSave();
+      updateLobbyRankUI();
+      renderFestival();
+    }
+
+    // ---- 9. 7日签到 ----
+    function festSign7HTML(st) {
       var f = userProfile.festival;
       var claimedToday = f.last === _todayStr();
-      var done = f.count >= 10;
-      var h = '<div class="signin-head"><h3>🎁 福利免费送</h3>' +
-        '<div class="signin-sub">每天领取一份豪礼 · 断签不会重置进度 · 累计10天全部拿完</div></div>' +
+      var done = f.count >= 7;
+      var total = SIGN7_REWARDS.reduce(function(a, b) { return a + b; }, 0);
+      var h = '<div class="signin-head"><h3>📅 7日签到</h3>' +
+        '<div class="signin-sub">累计签到7天 · 共 💎' + total + '元宝 + 武将「极·袁煜明」· 断签不会重置进度</div></div>' +
         '<div class="signin-grid">';
-      for (var i = 1; i <= 10; i++) {
+      for (var i = 1; i <= 7; i++) {
         var cls = 'signin-day';
         if (i <= f.count) cls += ' signed';
         else if (!claimedToday && !done && i === f.count + 1) cls += ' today';
         else cls += ' locked';
-        var ic = (cls.indexOf('signed') !== -1) ? '✅' : FESTIVAL_ICONS[i - 1];
+        var ic = (cls.indexOf('signed') !== -1) ? '✅' : '💎';
+        var rw = '💎' + SIGN7_REWARDS[i - 1] + '元宝' + (i === 7 ? '<br>🎖️极·袁煜明' : '');
         h += '<div class="' + cls + '"><div class="d-num">第' + i + '天</div>' +
           '<div class="d-ic">' + ic + '</div>' +
-          '<div class="d-rw">' + FESTIVAL_LABELS[i - 1] + '</div></div>';
+          '<div class="d-rw">' + rw + '</div></div>';
       }
       h += '</div>';
-      if (ended) {
+      if (st.ended) {
         h += '<button class="btn-signin" disabled>⌛ 活动已结束</button>';
-      } else if (!started) {
+      } else if (!st.started) {
         h += '<button class="btn-signin" disabled>⏳ 活动未开始</button>';
       } else if (done) {
-        h += '<button class="btn-signin" disabled>✅ 10天福利已全部领完</button>';
+        h += '<button class="btn-signin" disabled>✅ 7天签到已全部领完</button>';
       } else if (claimedToday) {
         h += '<button class="btn-signin" disabled>✅ 今日已领取 · 明天再来</button>' +
-          '<div class="signin-tip">已累计领取 ' + f.count + ' / 10 天</div>';
+          '<div class="signin-tip">已累计领取 ' + f.count + ' / 7 天</div>';
       } else {
-        h += '<button class="btn-signin" onclick="claimFestivalWelfare()">🖊️ 立即领取（第 ' + (f.count + 1) + ' 天）</button>' +
-          '<div class="signin-tip">已累计领取 ' + f.count + ' / 10 天 · 断签不会重置进度</div>';
+        h += '<button class="btn-signin" onclick="claimSign7()">🖊️ 立即领取（第 ' + (f.count + 1) + ' 天）</button>' +
+          '<div class="signin-tip">已累计领取 ' + f.count + ' / 7 天 · 断签不会重置进度</div>';
       }
-      h += '<button onclick="backFestivalMenu()" style="margin-top:12px;background:rgba(255,255,255,.08);border:1px solid #555;color:#ccc;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;width:100%;">← 返回庆典首页</button>';
+      h += _festBackBtn();
       return h;
     }
 
-    function claimFestivalWelfare() {
+    function claimSign7() {
       ensureFestivalState();
-      var now = new Date();
-      if (now < FESTIVAL_START) return alert('⏳ 活动还未开始，请耐心等待！');
-      if (now > FESTIVAL_END) return alert('⌛ 活动已结束，感谢参与！');
+      var f = userProfile.festival;
+      var st = _festEnded();
+      if (!st.started) return alert('⏳ 活动还未开始，请耐心等待！');
+      if (st.ended) return alert('⌛ 活动已结束，感谢参与！');
       var today = _todayStr();
-      if (userProfile.festival.last === today) return alert('✅ 今日已领取，明天再来！');
-      if (userProfile.festival.count >= 10) return alert('🎉 10天福利已经全部领完啦！');
-      var day = userProfile.festival.count + 1;
-      // 先落库签到进度，再发放奖励：即使奖励发放过程报错也不会重复领同一天
-      userProfile.festival.last = today;
-      userProfile.festival.count = day;
-      try { saveProfileToCloud(); } catch (e) {}
-      var gains = [],
-        extra = '';
-      try {
-        FESTIVAL_REWARDS[day - 1].forEach(function(rw) {
-          if (rw.type === 'coins') {
-            userProfile.coins = (userProfile.coins || 0) + rw.amount;
-            gains.push('💰' + rw.amount + '金币');
-          } else if (rw.type === 'yuanbao') {
-            userProfile.yuanbao = (userProfile.yuanbao || 0) + rw.amount;
-            gains.push('💎' + rw.amount + '元宝');
-          } else if (rw.type === 'item') {
-            if (!userProfile.inventory) userProfile.inventory = {};
-            userProfile.inventory[rw.itemId] = (userProfile.inventory[rw.itemId] || 0) + rw.count;
-            gains.push('🍯蜂蜜×' + rw.count);
-          } else if (rw.type === 'hero') {
-            if (!userProfile.ownedHeroes) userProfile.ownedHeroes = [];
-            if (userProfile.ownedHeroes.indexOf(rw.heroId) === -1) {
-              userProfile.ownedHeroes.push(rw.heroId);
-              try { renderHeroesGrid(); } catch (e) {}
-              gains.push('武将【' + rw.heroName + '】');
-            } else {
-              userProfile.coins = (userProfile.coins || 0) + 1000;
-              gains.push('💰1000金币');
-              extra = '\n（已拥有该武将，自动转化为 💰1000 金币）';
-            }
-          }
-        });
-      } catch (e) {
-        gains.push('⚠️ 部分奖励发放异常：' + e.message);
-      }
-      try { saveProfileToCloud(); } catch (e) {}
-      try { updateLobbyRankUI(); } catch (e) {}
-      try { renderFestival(); } catch (e) {}
-      try {
-        var _fi = [];
-        FESTIVAL_REWARDS[day - 1].forEach(function(rw) {
-          var gi = _signInGainItem(rw);
-          if (rw.type === 'hero' && gains.indexOf('武将【' + rw.heroName + '】') === -1) gi = { icon: '💰', name: '金币', count: 1000 };
-          if (gi) _fi.push(gi);
-        });
-        showGainAnim(_fi);
-      } catch (e) {}
-    }
-
-    // ============ 庆典第四弹：面包之旅（11月2日 ~ 11月22日，每账号限领一次，5% 幸运暴击） ============
-    var TOUR_START = new Date(2026, 10, 2, 0, 0, 0);
-    var TOUR_END = new Date(2026, 10, 22, 23, 59, 59);
-    var TOUR_CRIT_RATE = 0.05;
-
-    function openFestivalTour() {
-      _festView = 'tour';
-      renderFestival();
-    }
-
-    function festivalTourHTML() {
-      ensureFestivalState();
-      var now = new Date(),
-        started = now >= TOUR_START,
-        ended = now > TOUR_END,
-        claimed = !!userProfile.festival.tourClaimed,
-        crit = !!userProfile.festival.tourCrit;
-      var h = '<div class="signin-head"><h3>🍞 面包之旅</h3>' +
-        '<div class="signin-sub">庆典第四弹 · 全程回顾旅程，感恩每一位面包师</div></div>' +
-        '<div style="background:rgba(255,255,255,.06);border:1px solid #444;border-radius:12px;padding:16px;margin-bottom:14px;">' +
-        '<div style="font-size:13px;color:#f1c40f;margin-bottom:10px;">🎁 礼包内容（每账号限领一次）</div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">' +
-        '<div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px 6px;"><div style="font-size:26px;">💎</div><div style="font-size:12px;color:#ccc;margin-top:4px;">元宝×1000</div></div>' +
-        '<div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px 6px;"><div style="font-size:26px;">🎫</div><div style="font-size:12px;color:#ccc;margin-top:4px;">盛世·徐翊峰<br>体验卡×1</div></div>' +
-        '<div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px 6px;"><div style="font-size:26px;">🍯</div><div style="font-size:12px;color:#ccc;margin-top:4px;">蜂蜜×76</div></div>' +
-        '</div>' +
-        '<div style="font-size:12px;color:#e67e22;margin-top:10px;line-height:1.7;">✨ 领取时有 <b>5%</b> 概率触发【幸运暴击】，礼包升级为：<br>💎 元宝×1500 ＋ 💰 金币×10000 ＋ 🎖️ 武将「盛世·徐翊峰」（永久）</div>' +
-        '</div>';
-      if (claimed) {
-        h += '<button class="btn-signin" disabled>✅ 已领取' + (crit ? '（幸运暴击！）' : '') + '</button>';
-      } else if (ended) {
-        h += '<button class="btn-signin" disabled>⌛ 活动已结束，无法领取</button>';
-      } else if (!started) {
-        h += '<button class="btn-signin" disabled>⏳ 活动未开始（11月2日开启）</button>';
-      } else {
-        h += '<button class="btn-signin" onclick="claimFestivalTour()">🖊️ 立即领取面包之旅礼包</button>' +
-          '<div class="signin-tip">领取时间：11月2日 ~ 11月22日 · 每账号限领一次</div>';
-      }
-      h += '<button onclick="backFestivalMenu()" style="margin-top:12px;background:rgba(255,255,255,.08);border:1px solid #555;color:#ccc;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;width:100%;">← 返回庆典首页</button>';
-      return h;
-    }
-
-    function claimFestivalTour() {
-      ensureFestivalState();
-      var now = new Date();
-      if (now < TOUR_START) return alert('⏳ 活动还未开始，请耐心等待！');
-      if (now > TOUR_END) return alert('⌛ 活动已结束，无法领取！');
-      if (userProfile.festival.tourClaimed) return alert('✅ 你已经领取过面包之旅礼包啦！');
-      // 先落库领取标记，再发放奖励：即使发放过程报错也不会重复领取
-      userProfile.festival.tourClaimed = 1;
-      var crit = Math.random() < TOUR_CRIT_RATE;
-      if (crit) userProfile.festival.tourCrit = 1;
-      try { saveProfileToCloud(); } catch (e) {}
-      var gains = [],
-        _gi = [];
-      try {
-        if (crit) {
-          userProfile.yuanbao = (userProfile.yuanbao || 0) + 1500;
-          userProfile.coins = (userProfile.coins || 0) + 10000;
-          gains.push('💎1500元宝', '💰10000金币');
-          _gi.push({ icon: '<img src="yuanbao.png" class="yb-ic">', name: '元宝', count: 1500 }, { icon: '💰', name: '金币', count: 10000 });
-          if (!userProfile.ownedHeroes) userProfile.ownedHeroes = [];
-          if (userProfile.ownedHeroes.indexOf('shengshixuyifeng') === -1) {
-            userProfile.ownedHeroes.push('shengshixuyifeng');
-            try { renderHeroesGrid(); } catch (e) {}
-            gains.push('武将【盛世·徐翊峰】');
-            _gi.push({ icon: '🎖️', name: '盛世·徐翊峰', count: 1 });
-          } else {
-            if (!userProfile.mingXing) userProfile.mingXing = {};
-            userProfile.mingXing['shengshixuyifeng'] = (userProfile.mingXing['shengshixuyifeng'] || 0) + 10;
-            gains.push('⭐盛世·徐翊峰命星×10');
-            _gi.push({ icon: '⭐', name: '命星·盛世·徐翊峰', count: 10 });
-          }
+      if (f.last === today) return alert('✅ 今日已领取，明天再来！');
+      if (f.count >= 7) return alert('🎉 7天签到已经全部领完啦！');
+      var day = f.count + 1;
+      f.last = today;
+      f.count = day;
+      var yb = SIGN7_REWARDS[day - 1];
+      userProfile.yuanbao = (userProfile.yuanbao || 0) + yb;
+      var gains = ['💎' + yb + '元宝'],
+        _gi = [{ icon: '<img src="yuanbao.png" class="yb-ic">', name: '元宝', count: yb }];
+      if (day === 7) {
+        var isNew = _festGiveHero('jiyuanyuming');
+        if (isNew) {
+          gains.push('武将【极·袁煜明】');
+          _gi.push({ icon: '🎖️', name: '极·袁煜明', count: 1 });
         } else {
-          userProfile.yuanbao = (userProfile.yuanbao || 0) + 1000;
-          if (!userProfile.inventory) userProfile.inventory = {};
-          userProfile.inventory['shengshi_trial'] = (userProfile.inventory['shengshi_trial'] || 0) + 1;
-          userProfile.inventory['fengmi'] = (userProfile.inventory['fengmi'] || 0) + 76;
-          gains.push('💎1000元宝', '🎫盛世·徐翊峰体验卡×1', '🍯蜂蜜×76');
-          _gi.push({ icon: '<img src="yuanbao.png" class="yb-ic">', name: '元宝', count: 1000 }, { icon: '🎫', name: '盛世·徐翊峰体验卡', count: 1 }, {
-            icon: '🍯',
-            name: '蜂蜜',
-            count: 76
-          });
+          gains.push('⭐极·袁煜明命星×10');
+          _gi.push({ icon: '⭐', name: '命星·极·袁煜明', count: 10 });
         }
-      } catch (e) {
-        gains.push('⚠️ 部分奖励发放异常：' + e.message);
       }
-      try { saveProfileToCloud(); } catch (e) {}
+      try { queueCloudSave(); } catch (e) {}
       try { updateLobbyRankUI(); } catch (e) {}
       try { renderFestival(); } catch (e) {}
       try { showGainAnim(_gi); } catch (e) {}
-      if (crit) {
-        setTimeout(function() {
-          alert('🌟 【幸运暴击】！！！\n礼包升级为：\n' + gains.join('\n'));
-        }, 400);
-      }
+      setTimeout(function() { alert('🎉 签到成功！\n' + gains.join('\n')); }, 300);
     }
 
     var _shopTab = 'coins';
@@ -23673,7 +23989,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         userProfile.coins -= gd.price;
       }
       userProfile.ownedHeroes.push(heroId);
-      saveProfileToCloud();
+      queueCloudSave();
       renderShop();
       renderHeroesGrid();
       try { showGainAnim([{ icon: '🎖️', name: gd.name }]); } catch (e) {}
@@ -23756,7 +24072,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
             if (!userProfile.inventory) userProfile.inventory = {};
             userProfile.inventory[itemId] = (userProfile.inventory[itemId] || 0) + qty;
           }
-          saveProfileToCloud();
+          queueCloudSave();
           renderShop();
           try { showGainAnim([{ icon: it.icon || '🛍️', name: it.name, count: qty }]); } catch (e) {}
         }
@@ -23990,6 +24306,27 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
     // ============ 群星凝聚 END ============
 
     function useBagItem(itemId) {
+      if (itemId === 'shenfen') {
+        var cnt = (userProfile.inventory && userProfile.inventory[itemId]) || 0;
+        if (cnt <= 0) return;
+        var eq = !!userProfile.shenfenEquipped;
+        showModal('\u{1FAA6} 面包核心人员身份证'.replace('\u{1FAA6}', '\u{1FAA6}'), (eq ? '当前状态：已装备\n\n装备效果：己方场上面包阵营角色体力上限+2；马阵营角色回合摸牌数-1、体力上限-2。\n\n要卸下吗？' : '当前状态：未装备\n\n装备效果：己方场上面包阵营角色体力上限+2；马阵营角色回合摸牌数-1、体力上限-2。\n\n要装备吗？'), [{
+          text: eq ? '卸下' : '\u2705 装备',
+          color: '#27ae60',
+          action: function() {
+            userProfile.shenfenEquipped = !eq;
+            queueCloudSave();
+            closeModal();
+            renderBag();
+            alert(eq ? '\u{1FAA6} 已卸下身份证'.replace('\u{1FAA6}', '\u{1FAA6}') : '\u{1FAA6} 装备成功！进入战斗后光环自动生效'.replace('\u{1FAA6}', '\u{1FAA6}'));
+          }
+        }, {
+          text: '取消',
+          color: '#7f8c8d',
+          action: function() { closeModal(); }
+        }]);
+        return;
+      }
       if (itemId === 'shengshi_trial') {
         var cnt = (userProfile.inventory && userProfile.inventory[itemId]) || 0;
         if (cnt <= 0) return;
@@ -24001,7 +24338,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           action: function() {
             userProfile.shengshiTrialUntil = Math.max(Date.now(), userProfile.shengshiTrialUntil || 0) + 24 * 3600 * 1000;
             userProfile.inventory[itemId] = cnt - 1;
-            saveProfileToCloud();
+            queueCloudSave();
             closeModal();
             renderBag();
             try { renderHeroesGrid(); } catch (e) {}
@@ -25113,6 +25450,10 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         if (!wSealed) return 4;
         return hasW ? 999 : 1;
       }
+      if (heroId === 'zhisunliangcheng') {
+        var _zcOn = (heroId === gameState.heroId) ? !skillSealedMe('致远') : !skillSealedEnemy('致远');
+        return 3 + ((heroConstellation('zhisunliangcheng') >= 4 && _zcOn) ? 1 : 0);
+      }
       if (hasW && heroId !== 'wangsheng') return 999;
       return 1;
     }
@@ -25179,7 +25520,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         } else if (currentGameMode === 'match' && selectedCampaignLevel > 0) {
           firstClear = (userProfile.levelProgress || 0) < selectedCampaignLevel;
         }
-        if (currentGameMode !== 'story' && currentGameMode !== 'tutorial') {
+        if (currentGameMode !== 'story' && currentGameMode !== 'tutorial' && currentGameMode !== 'maotou') {
           if (firstClear) {
             reward = 600;
             ybReward = 10;
@@ -25255,17 +25596,37 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           }
           if ((userProfile.storyProgress || 0) < selectedStoryLevel) userProfile.storyProgress = selectedStoryLevel;
         }
+        if (currentGameMode === 'maotou') {
+          ensureFestivalState();
+          var _mf = userProfile.festival;
+          var _mlv = selectedMaotouLevel || 1;
+          var _mdmg = gameState._maotouDmgMe || 0;
+          var _mFirst = _mf.mtBest[_mlv] === undefined;
+          if (_mFirst) {
+            if (!userProfile.inventory) userProfile.inventory = {};
+            userProfile.inventory['maotou'] = (userProfile.inventory['maotou'] || 0) + 2;
+            if (_mf.mtLvl < _mlv) _mf.mtLvl = _mlv;
+          }
+          if (_mf.mtBest[_mlv] === undefined || _mdmg < _mf.mtBest[_mlv]) _mf.mtBest[_mlv] = _mdmg;
+          unlockMsg += '\n🔥 十日革命 第' + _mlv + '关 通关！' + (_mFirst ? '\n🐱 获得猫头×2' : '\n（重复通关，仅首通送猫头）') +
+            '\n📉 本次掉血 ' + _mdmg + ' 点 · 最低纪录 ' + _mf.mtBest[_mlv] + ' 点';
+          try { queueCloudSave(); } catch (e) {}
+        }
+        try { _mbTrack(true); } catch (e) {}
         if (currentGameMode === 'tutorial') {
           unlockMsg += '\n🎓 教程实战胜利！你已经掌握了基本玩法';
-          saveProfileToCloud();
+          queueCloudSave();
         } else if (currentGameMode === 'arena') {
           unlockMsg += revealHiddenPw(5) || revealNextHiddenPw();
           completeTask('daily', 'arena');
           addXp(80, '演武胜利');
-          saveProfileToCloud();
+          queueCloudSave();
         } else if (currentGameMode === 'story') {
           addXp(60, '面包往事胜利');
-          saveProfileToCloud();
+          queueCloudSave();
+        } else if (currentGameMode === 'maotou') {
+          addXp(60, '十日革命胜利');
+          queueCloudSave();
         } else {
           if (currentGameMode === 'match' && selectedCampaignLevel > 0) completeTask('daily', 'campaign');
           saveRankToCloud(true);
@@ -25313,7 +25674,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
                 gameState.myHp = gameState.myMaxHp;
                 gameState.myHpLossThisTurn = 0;
                 log('💎 复活币生效，满血复活！');
-                saveProfileToCloud();
+                queueCloudSave();
                 closeModal();
                 gameState.isProcessing = false;
                 renderBattle();
@@ -25350,12 +25711,15 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       gameOver = true;
       gameState.isProcessing = false;
       log('💀 败北...');
+      try { _mbTrack(false); } catch (e) {}
       if (currentGameMode === 'tutorial') {
-        saveProfileToCloud(); // 教程落败不计战绩
+        queueCloudSave(); // 教程落败不计战绩
       } else if (currentGameMode === 'arena') {
         completeTask('daily', 'arena');
         addXp(25, '演武落败');
-        saveProfileToCloud();
+        queueCloudSave();
+      } else if (currentGameMode === 'maotou') {
+        queueCloudSave();
       } else {
         saveRankToCloud(false);
       }
@@ -25511,6 +25875,10 @@ var isInitializing2v2 = false;
         if (dmg > capL) dmg = capL;
         seat._hpLossThisTurn = (seat._hpLossThisTurn || 0) + dmg;
       }
+      if (seat.equip.armor && seat.equip.armor.effect === 'armor_baiyin' && dmg > 1) {
+        log('🦁 【白银狮子】' + seat.hero.name + '每次最多受到1点伤害(原' + dmg + '点)');
+        dmg = 1;
+      }
       seat.hp -= dmg;
       // 顾育潼【血祭】：记录本回合是否造成过伤害
       if (typeof sourceSeatIdx === 'number' && seats[sourceSeatIdx] && seats[sourceSeatIdx].alive && seats[sourceSeatIdx]
@@ -25518,6 +25886,13 @@ var isInitializing2v2 = false;
         seats[sourceSeatIdx]._gytDealtDamage = true;
       }
       if (typeof sourceSeatIdx === 'number' && seats[sourceSeatIdx] === seats[my2v2SeatIndex]) _trackDmgTask(dmg);
+      if (typeof sourceSeatIdx === 'number' && seats[sourceSeatIdx] && seats[sourceSeatIdx].alive && seats[sourceSeatIdx]
+        .hero.id === 'zhisunliangcheng' && !skillSealed2v2(seats[sourceSeatIdx], '扬志')) {
+        seats[sourceSeatIdx]._zhiDmgTurn = (seats[sourceSeatIdx]._zhiDmgTurn || 0) + dmg;
+        seats[sourceSeatIdx]._maomao = (seats[sourceSeatIdx]._maomao || 0) + dmg;
+        drawCardToSeat(seats[sourceSeatIdx], dmg);
+        log('🐱 ' + seats[sourceSeatIdx].hero.name + '【扬志】造成' + dmg + '点伤害，摸' + dmg + '张牌(猫猫+' + dmg + ')');
+      }
       playHitEffect(seats.indexOf(seat));
       // 袁煜明【虚弱】：受伤判定
       if (seat.hero.id === 'yuanyuming' && seat.hp > 0) triggerXuruo2v2(seat, sourceSeatIdx);
@@ -25525,12 +25900,37 @@ var isInitializing2v2 = false;
       // 树影：受到伤害获得5层影
       shuyingGain2v2(seat);
       log('💔 ' + seat.hero.name + '受到' + dmg + '点伤害(' + seat.hp + '/' + seat.maxHp + ')');
+      // 志·孙量呈【坚毅】（五命持恒技）
+      if (seat.hero.id === 'zhisunliangcheng' && cons5On('zhisunliangcheng') && dmg > 0 && !gameOver) {
+        var _jy2 = judgeDrawCard();
+        if (_jy2) {
+          discardCard(_jy2);
+          log('🐱 ' + seat.hero.name + '【坚毅】判定' + cardDesc(_jy2));
+          var _foesJ = [0, 1, 2, 3].filter(function(i) {
+            return seats[i] && seats[i].alive && (i < 2) !== (seatIdx < 2);
+          });
+          if (_foesJ.length) {
+            var _pj = _foesJ[Math.floor(Math.random() * _foesJ.length)];
+            if (_jy2.suit === '♠' || _jy2.suit === '♣') {
+              if (seats[_pj].hand.length) {
+                var _jyC2 = seats[_pj].hand.splice(Math.floor(Math.random() * seats[_pj].hand.length), 1)[0];
+                discardCard(_jyC2);
+                log('🐱 【坚毅】黑色判定，' + seats[_pj].hero.name + '弃置' + cardDesc(_jyC2));
+              } else log('🐱 【坚毅】黑色判定，' + seats[_pj].hero.name + '无手牌可弃');
+            } else {
+              log('🐱 【坚毅】红色判定，' + seats[_pj].hero.name + '失去1点体力');
+              loseHpSeat2v2(seats[_pj], 1, '坚毅');
+            }
+          }
+        }
+      }
       if (seat.hero.id === 'chenminghan' && sourceSeatIdx !== undefined && seats[sourceSeatIdx] && seats[sourceSeatIdx]
         .alive) {
         var _srcSeat = seats[sourceSeatIdx];
         var _stolen = [];
         ['weapon', 'armor'].forEach(function(sl) {
           if (_srcSeat.equip[sl]) {
+            if (sl === 'armor') healOnBaiyinLose2v2(_srcSeat, _srcSeat.equip[sl]);
             discardCard(_srcSeat.equip[sl]);
             _stolen.push(_srcSeat.equip[sl].name);
             _srcSeat.equip[sl] = null;
@@ -26719,7 +27119,7 @@ var isInitializing2v2 = false;
         var bcEx = (seat.hero.id === 'manhongyi' && seat._hasUsedBeici) ? 1 : 0;
         var kl2 = getKillLimit2v2(seat.hero.id, hasW) + bcEx;
         var isHajiRedKill = (seat.hero.id === 'hajifeng' && getSuitColor(card.suit) === 'suit-red');
-        if (!gameState.noKillLimitThisTurn && !isHajiRedKill && gameState.killCountThisTurn >= kl2) {
+        if (!gameState.noKillLimitThisTurn && !isHajiRedKill && seat._killCountThisTurn >= kl2) {
           alert('最多' + kl2 + '张杀');
           return;
         }
@@ -26814,6 +27214,7 @@ var isInitializing2v2 = false;
         }
         var c = seat.hand.splice(idx, 1)[0];
         if (seat.equip[sl]) {
+          if (sl === 'armor') healOnBaiyinLose2v2(seat, seat.equip[sl]);
           log('🔧 替换' + cardDesc(seat.equip[sl]));
           discardCard(seat.equip[sl]);
         }
@@ -26873,6 +27274,7 @@ var isInitializing2v2 = false;
             } else if (t.equip.armor) {
               var a = t.equip.armor;
               t.equip.armor = null;
+              healOnBaiyinLose2v2(t, a);
               discardCard(a);
               log('🌉 拆' + cardDesc(a));
             } else if (t.hand.length) {
@@ -26924,6 +27326,7 @@ var isInitializing2v2 = false;
             } else if (t.equip.armor) {
               var a = t.equip.armor;
               t.equip.armor = null;
+              healOnBaiyinLose2v2(t, a);
               seat.hand.push(a);
               log('🐑 牵' + cardDesc(a));
             } else if (t.hand.length) {
@@ -27204,9 +27607,13 @@ var isInitializing2v2 = false;
         dmg += 1;
         log('🎯 ' + seat.hero.name + '【特种装备】红杀伤害+1');
       }
+      if (seat.hero.id === 'zhisunliangcheng' && !skillSealed2v2(seat, '连击') && seat._killCountThisTurn === 1) {
+        dmg += 1;
+        log('🐱 ' + seat.hero.name + '【连击】第2张【杀】伤害+1');
+      }
       log('⚔️ ' + seat.hero.name + '打出' + cardDesc(actualCard));
       if (!seat._maNoKillCount && !(seat.hero.id === 'hajifeng' && getSuitColor(actualCard.suit) === 'suit-red')) {
-        gameState.killCountThisTurn++;
+        seat._killCountThisTurn++;
       }
       var pcc = seat.hand.splice(idx, 1)[0];
       tangyuCheck2v2(pcc);
@@ -27239,6 +27646,8 @@ var isInitializing2v2 = false;
       }
       // 马丁【蜀中有我】2v2
       var _maNoDodge2 = (seat.hero.id === 'mading' && seat._disabledSkills.indexOf('蜀中有我') === -1);
+      var _lcNoDodge = (seat.hero.id === 'zhisunliangcheng' && !skillSealed2v2(seat, '连击') && seat
+        ._killCountThisTurn === 1);
       var isPlayer = (seat === seats[0]);
       var doTarget = function(tIdx) {
         if (_maZicaiSelf2) {
@@ -27325,7 +27734,7 @@ var isInitializing2v2 = false;
             render2v2Battle();
             doBeici(true);
           }
-        } else doBeici(_tgtNoDodge);
+        } else doBeici(_tgtNoDodge || _lcNoDodge);
       };
       if (enemySeats.length === 1) doTarget(enemySeats[0]);
       else if (!isPlayer) {
@@ -27928,7 +28337,10 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
       var curAV2 = seat.equip.armor ? aiGearValue(seat.equip.armor) : -1;
       if (aIdx !== -1 && aBestV > curAV2) {
         var ac2 = h.splice(aIdx, 1)[0];
-        if (seat.equip.armor) discardCard(seat.equip.armor);
+        if (seat.equip.armor) {
+          healOnBaiyinLose2v2(seat, seat.equip.armor);
+          discardCard(seat.equip.armor);
+        }
         seat.equip.armor = ac2;
         log('🛡️ ' + seat.hero.name + '装备' + cardDesc(ac2));
       }
@@ -27989,6 +28401,7 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
             } else if (t.equip.armor) {
               var a = t.equip.armor;
               t.equip.armor = null;
+              healOnBaiyinLose2v2(t, a);
               discardCard(a);
               log('🌉 ' + seat.hero.name + '拆' + t.hero.name + cardDesc(a));
             } else if (t.hand.length) {
@@ -28023,6 +28436,7 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
             } else if (t.equip.armor) {
               var a = t.equip.armor;
               t.equip.armor = null;
+              healOnBaiyinLose2v2(t, a);
               seat.hand.push(a);
               log('🐑 ' + seat.hero.name + '牵' + t.hero.name + cardDesc(a));
             } else if (t.hand.length) {
@@ -28406,6 +28820,8 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
       if (hasW && seat.hero.id !== 'wangsheng') kl = 999;
       if (seat.hero.id === 'chenqilong' && (seat._dwdDiamond || seat._tunshiBasicTurn)) kl = 999;
       if (seat.hero.id === 'manhongyi' && seat._hasUsedBeici) kl += 1;
+      if (seat.hero.id === 'zhisunliangcheng') kl = 3 + ((heroConstellation('zhisunliangcheng') >= 4 && !
+        skillSealed2v2(seat, '致远')) ? 1 : 0);
       if (seat._killCountThisTurn >= kl && !seat._bazhangFree) {
         if (cb) cb();
         return;
@@ -28453,6 +28869,10 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
         dmg += 1;
         log('🎯 ' + seat.hero.name + '【特种装备】红杀伤害+1');
       }
+      if (seat.hero.id === 'zhisunliangcheng' && !skillSealed2v2(seat, '连击') && seat._killCountThisTurn === 2) {
+        dmg += 1;
+        log('🐱 ' + seat.hero.name + '【连击】第2张【杀】伤害+1');
+      }
       // 智能酒杀：目标残血或牌少难闪，且AI自身状态安全时饮酒加伤（2v2 AI原本从不用酒）
       if (!seat._usedWineAi && seat.hp >= 3) {
         var _tSeatW = seats[target];
@@ -28472,6 +28892,10 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
       log('⚔️ ' + seat.hero.name + '对' + seats[target].hero.name + '打出' + cardDesc(kc));
       render2v2Battle();
       var noDodge = false;
+      if (seat.hero.id === 'zhisunliangcheng' && !skillSealed2v2(seat, '连击') && seat._killCountThisTurn === 1) {
+        noDodge = true;
+        log('🐱 ' + seat.hero.name + '【连击】第一张【杀】不可响应');
+      }
       if (seat.hero.id === 'manhongyi' && seat.armor > 0 && !seat._hasUsedBeici && seat._disabledSkills.indexOf(
           '背刺') === -1) {
         seat.armor--;
@@ -28523,15 +28947,17 @@ gameOver = false;      my2v2SeatIndex = mySeatIndex;
       var myH = HEROES.find(function(h) {
         return h.id === myHeroId;
       });
+      if (myH) myH = Object.assign({}, myH, { id: heroLogicId(myH.id), name: myH.name, title: myH.title });
       var tmHeroId = mySeatIndex === 0 ? roomState.guest_hero : roomState.host_hero;
       var tmH = HEROES.find(function(h) {
         return h.id === tmHeroId;
       });
+      if (tmH) tmH = Object.assign({}, tmH, { id: heroLogicId(tmH.id), name: tmH.name, title: tmH.title });
       if (!myH) myH = HEROES[0];
       if (!tmH) tmH = HEROES[1] || HEROES[0];
       var avail = HEROES.filter(function(h) {
         
-        return h.id !== myHeroId && h.id !== tmHeroId && !isShopExclusiveHero(h.id) && h.id !== 'chenminghan' && h.id !== 'shengshixuyifeng' && h.id !== 'mading' && h.id !== 'sunjiayuan' && h.id !== 'zhangchenrui' && h.id !== 'chenqilong';
+        return h.id !== myHeroId && h.id !== tmHeroId && !isShopExclusiveHero(h.id) && !HERO_VARIANT_BASE[h.id] && h.id !== 'huasichen' && h.id !== 'chenminghan' && h.id !== 'shengshixuyifeng' && h.id !== 'mading' && h.id !== 'sunjiayuan' && h.id !== 'zhangchenrui' && h.id !== 'chenqilong';
       });
       var e1H = avail.length ? avail[Math.floor(Math.random() * avail.length)] : HEROES[0];
       var e2Arr = avail.filter(function(h) {
@@ -28615,6 +29041,22 @@ gameOver = false;      my2v2SeatIndex = mySeatIndex;
           _immuneKill: false
         }
       ];
+      // 身份证光环（仅己方座位0）：面包+2上限 / 马-2上限且摸牌-1
+      try {
+        if (userProfile.shenfenEquipped && ((userProfile.inventory && userProfile.inventory['shenfen']) || 0) > 0 && seats[0]) {
+          var _sfH = seats[0].hero;
+          if (_sfH && _sfH.faction === '面') {
+            seats[0].maxHp += 2;
+            seats[0].hp += 2;
+            log('🪪【身份证】' + _sfH.name + '（面包阵营）体力上限+2');
+          } else if (_sfH && _sfH.faction === '马') {
+            seats[0]._sfMaCut = true;
+            seats[0].maxHp = Math.max(1, seats[0].maxHp - 2);
+            if (seats[0].hp > seats[0].maxHp) seats[0].hp = seats[0].maxHp;
+            log('🪪【身份证】' + _sfH.name + '（马阵营）体力上限-2，摸牌-1');
+          }
+        }
+      } catch (e) {}
       gameState = {
         myHand: seats[0].hand,
         myHp: seats[0].hp,
@@ -28831,6 +29273,7 @@ gameOver = false;      my2v2SeatIndex = mySeatIndex;
       }
 
       seat._killCountThisTurn = 0;
+      seat._zhiDmgTurn = 0;
       seat._usedWineAi = false;
       seat._gytDealtDamage = false;
       seat._bazhangFree = false;
@@ -29081,8 +29524,12 @@ gameOver = false;      my2v2SeatIndex = mySeatIndex;
                 drawCardToSeat(seat, 2);
                 log('📚 ' + seat.hero.name + '摸2');
               } else {
-                drawCardToSeat(seat, 2 + _consB);
-                log('📚 ' + seat.hero.name + '摸' + (2 + _consB) + '张牌' + (_consB ? '(命星+1)' : ''));
+                var _sfCutB = (seat._sfMaCut ? 1 : 0);
+                var _zhiB = (seat.hero.id === 'zhisunliangcheng') ? (2 + (heroConstellation(
+                  'zhisunliangcheng') >= 4 && !skillSealed2v2(seat, '致远') ? 1 : 0)) : 0;
+                drawCardToSeat(seat, 2 + _consB - _sfCutB + _zhiB);
+                log('📚 ' + seat.hero.name + '摸' + (2 + _consB - _sfCutB + _zhiB) + '张牌' + (_consB ? '(命星+1)' :
+                  '') + (_sfCutB ? '(身份证-1)' : '') + (_zhiB ? '🐱【志昂】+' + _zhiB : ''));
               }
               proceedAfterDraw();
             }
@@ -29389,6 +29836,12 @@ sync2v2State();
         return;
       }
       seat._turnFinished = true;
+      if (seat.hero.id === 'zhisunliangcheng' && (seat._zhiDmgTurn || 0) >= 3 && seat.alive) {
+        drawCardToSeat(seat, 3);
+        var _jcB = seat.hp < seat.maxHp;
+        if (_jcB) seat.hp = Math.min(seat.maxHp, seat.hp + 1);
+        log('🐱 ' + seat.hero.name + '【竟选】本回合造成' + seat._zhiDmgTurn + '点伤害，摸3张牌' + (_jcB ? '并回复1点体力' : ''));
+      }
       log('⏭️ ' + seat.hero.name + '结束出牌');
       gameState.isMyTurn = false;
       gameState.isProcessing = false;
@@ -29752,6 +30205,10 @@ sync2v2State();
           if (cons4On('liyucheng')) mk2v2Btn('⚖️制衡', '#16a085', canUse && !seats[0]._usedZhiheng && seats[0].hand
             .length > 0, use2v2Skill_Zhiheng);
         }
+        if (hid0 === 'zhisunliangcheng') {
+          mk2v2Btn('🐱猫猫头(' + (seats[0]._maomao || 0) + ')', '#e17055', canUse && (seats[0]._maomao || 0) > 0,
+            use2v2Skill_Maomaotou);
+        }
         if (hid0 === 'guyutong') {
           mk2v2Btn('🥖八丈', '#a0522d', canUse && seats[0].hand.some(function(c) {
             return isWeapon(c);
@@ -29844,10 +30301,48 @@ sync2v2State();
     }
 
     
+    function use2v2Skill_Maomaotou() {
+      var seat = seats[0];
+      if (!seat || !seat.alive || seat._disabledSkills.indexOf('猫猫头') !== -1) return;
+      if (!isMyTurn || gameOver || (seat._maomao || 0) <= 0) return;
+      showModal('🐱 猫猫头(' + seat._maomao + ')', '失去1层猫猫：', [{
+        text: '夺敌方1手牌',
+        color: '#e17055',
+        action: function() {
+          seat._maomao--;
+          var foes = getAliveEnemySeats(0).filter(function(i) {
+            return seats[i].hand.length;
+          });
+          if (foes.length) {
+            var fs = seats[foes[Math.floor(Math.random() * foes.length)]];
+            var sc = fs.hand.splice(Math.floor(Math.random() * fs.hand.length), 1)[0];
+            seat.hand.push(sc);
+            log('🐱 ' + seat.hero.name + '【猫猫头】获得' + fs.hero.name + '的' + cardDesc(sc));
+          } else {
+            drawCardToSeat(seat, 1);
+            log('🐱 ' + seat.hero.name + '【猫猫头】敌方无手牌，摸1张');
+          }
+          closeModal();
+          render2v2Battle();
+        }
+      }, {
+        text: '视为【无中生有】',
+        color: '#2ecc71',
+        action: function() {
+          seat._maomao--;
+          drawCardToSeat(seat, 2);
+          log('🐱 ' + seat.hero.name + '【猫猫头】视为使用【无中生有】，摸2张牌');
+          closeModal();
+          render2v2Battle();
+        }
+      }]);
+    }
+
     function init2v2SeatSkills(seat) {
       var hid = seat.hero.id;
       seat._disabledSkills = [];
       seat._shouban = 0;
+      seat._maomao = (hid === 'zhisunliangcheng' && heroConstellation('zhisunliangcheng') >= 6) ? 3 : 0;
       seat._hajiChoice = null;
       seat._hasShiwang = false;
       seat._hasChuxin = false;
@@ -30008,6 +30503,7 @@ sync2v2State();
       }
       if (hid === 'xuzongwei' || hid === 'yuchengxiao' || hid === 'hajifeng') return 999;
       if (hid === 'wangsheng') return 4;
+      if (hid === 'zhisunliangcheng') return 3 + (heroConstellation('zhisunliangcheng') >= 4 ? 1 : 0);
       return hasW ? 999 : 1;
     }
 
@@ -30190,6 +30686,7 @@ sync2v2State();
               tt.equip.weapon = null;
             } else if (tt.equip.armor) {
               nm.push(tt.equip.armor.name);
+              healOnBaiyinLose2v2(tt, tt.equip.armor);
               discardCard(tt.equip.armor);
               tt.equip.armor = null;
             } else if (tt.hand.length) {
@@ -30204,6 +30701,7 @@ sync2v2State();
               tt.equip.weapon = null;
             } else if (tt.equip.armor) {
               nm.push(tt.equip.armor.name);
+              healOnBaiyinLose2v2(tt, tt.equip.armor);
               seat.hand.push(tt.equip.armor);
               tt.equip.armor = null;
             } else if (tt.hand.length) {
@@ -31656,7 +32154,7 @@ sync2v2State();
         var hasW2 = !!(seat.equip.weapon && seat.equip.weapon.effect === 'weapon_zhuge');
         var kl2 = getKillLimit2v2(seat.hero.id, hasW2);
         if (kind === 'kill') {
-          if (!gameState.noKillLimitThisTurn && gameState.killCountThisTurn >= kl2) {
+          if (!gameState.noKillLimitThisTurn && seat._killCountThisTurn >= kl2) {
             alert('最多' + kl2 + '张杀');
             return;
           }
@@ -31673,7 +32171,7 @@ sync2v2State();
         var pc = seat.hand.splice(pi2, 1)[0];
         discardCard(pc);
         if (kind === 'kill') {
-          gameState.killCountThisTurn++;
+          seat._killCountThisTurn++;
           var fk = {};
           var src = cardEffects.kill;
           for (var k in src) fk[k] = src[k];
@@ -32247,7 +32745,7 @@ sync2v2State();
           gameState.myHp = gameState.myMaxHp;
           gameState.myHpLossThisTurn = 0;
           log('💎 复活币生效，满血复活！');
-          saveProfileToCloud();
+          queueCloudSave();
           gameState.isProcessing = false;
           renderBattle();
           var _hadAd = !!gameState._afterDying;
@@ -33280,6 +33778,56 @@ sync2v2State();
       initBattle();
     }
 
+    function applyShenfenAura1v1() {
+      gameState._sfMaCut = false;
+      try {
+        if (!userProfile.shenfenEquipped) return;
+        if (!((userProfile.inventory && userProfile.inventory['shenfen']) || 0)) return;
+        var _hh = null;
+        HEROES.forEach(function(x) {
+          if (x.id === gameState.heroId) _hh = x;
+        });
+        var _fac = _hh ? (_hh.faction || '') : '';
+        if (_fac === '面') {
+          gameState.myMaxHp += 2;
+          gameState.myHp += 2;
+          log('🪪【身份证】面包阵营：你的体力上限+2（' + gameState.myHp + '/' + gameState.myMaxHp + '）');
+        } else if (_fac === '马') {
+          gameState._sfMaCut = true;
+          gameState.myMaxHp = Math.max(1, gameState.myMaxHp - 2);
+          if (gameState.myHp > gameState.myMaxHp) gameState.myHp = gameState.myMaxHp;
+          log('🪪【身份证】马阵营：你的体力上限-2，回合摸牌数-1');
+        }
+      } catch (e) {}
+    }
+
+    function healOnBaiyinLose1v1(who, card) {
+      try {
+        if (!card || card.effect !== 'armor_baiyin') return;
+        if (who === 'me') {
+          if (gameState.myHp < gameState.myMaxHp) {
+            gameState.myHp = Math.min(gameState.myMaxHp, gameState.myHp + 1);
+            log('🦁 你失去【白银狮子】，回复1点体力(' + gameState.myHp + '/' + gameState.myMaxHp + ')');
+          }
+        } else {
+          if (gameState.enemyHp < gameState.enemyMaxHp) {
+            gameState.enemyHp = Math.min(gameState.enemyMaxHp, gameState.enemyHp + 1);
+            log('🦁 敌失去【白银狮子】，回复1点体力(' + gameState.enemyHp + '/' + gameState.enemyMaxHp + ')');
+          }
+        }
+      } catch (e) {}
+    }
+
+    function healOnBaiyinLose2v2(seat, card) {
+      try {
+        if (!seat || !card || card.effect !== 'armor_baiyin') return;
+        if (seat.hp < seat.maxHp) {
+          seat.hp = Math.min(seat.maxHp, seat.hp + 1);
+          log('🦁 ' + seat.hero.name + '失去【白银狮子】，回复1点体力(' + seat.hp + '/' + seat.maxHp + ')');
+        }
+      } catch (e) {}
+    }
+
     function takeDamage(who, dmg) {
       if (gameOver) return true;
       var isMe = who === 'me',
@@ -33359,10 +33907,28 @@ sync2v2State();
         if (dmg > capLeft) dmg = capLeft;
         gameState[lossKey] = (gameState[lossKey] || 0) + dmg;
       }
-      if (isMe) gameState.myHp -= dmg;
-      else {
+      var _byEq = isMe ? gameState.myEquipment.armor : gameState.enemyEquipment.armor;
+      var _byIa = false;
+      if (gameState._killSrc) {
+        var _atkW = isMe ? gameState.enemyEquipment.weapon : gameState.myEquipment.weapon;
+        if (_atkW && _atkW.effect === 'weapon_qinggang') _byIa = true;
+      }
+      if (!_byIa && _byEq && _byEq.effect === 'armor_baiyin' && dmg > 1) {
+        log('🦁 【白银狮子】' + nm + '每次最多受到1点伤害(原' + dmg + '点)');
+        dmg = 1;
+      }
+      if (isMe) {
+        gameState.myHp -= dmg;
+        gameState._maotouDmgMe = (gameState._maotouDmgMe || 0) + dmg;
+      } else {
         gameState.enemyHp -= dmg;
         _trackDmgTask(dmg);
+        if (gameState.heroId === 'zhisunliangcheng' && !skillSealedMe('扬志')) {
+          gameState.zhiDmgTurn = (gameState.zhiDmgTurn || 0) + dmg;
+          gameState.myMaomao = (gameState.myMaomao || 0) + dmg;
+          drawCard('me', dmg);
+          log('🐱 【扬志】你造成' + dmg + '点伤害，摸' + dmg + '张牌(猫猫+' + dmg + ')');
+        }
       }
       // 顾育潼【血祭】：记录本回合是否造成过伤害（用于弃牌阶段结算）
       if (isMe) gameState.gytDealtByEnemy = true;
@@ -33381,6 +33947,25 @@ sync2v2State();
       var curHp = isMe ? gameState.myHp : gameState.enemyHp,
         maxHp = isMe ? gameState.myMaxHp : gameState.enemyMaxHp;
       log('💔 ' + nm + '受到' + dmg + '点伤害(' + curHp + '/' + maxHp + ')');
+      // 志·孙量呈【坚毅】（五命持恒技）：受伤判定
+      if (isMe && gameState.heroId === 'zhisunliangcheng' && cons5On('zhisunliangcheng') && dmg > 0 && !gameOver) {
+        var _jyP = judgeDrawCard();
+        if (_jyP) {
+          discardCard(_jyP);
+          log('🐱 【坚毅】判定' + cardDesc(_jyP));
+          if (_jyP.suit === '♠' || _jyP.suit === '♣') {
+            if (gameState.enemyHand.length) {
+              var _jyC = gameState.enemyHand.splice(Math.floor(Math.random() * gameState.enemyHand.length), 1)[0];
+              discardCard(_jyC);
+              enemyLoseCard(_jyC, 'discard');
+              log('🐱 【坚毅】黑色判定，敌人弃置' + cardDesc(_jyC));
+            } else log('🐱 【坚毅】黑色判定，敌人无手牌可弃');
+          } else {
+            log('🐱 【坚毅】红色判定，敌人失去1点体力');
+            loseHp('enemy', 1, '坚毅');
+          }
+        }
+      }
       // 马丁【治政·阳】：造成伤害时摸2张
       if (dmg > 0 && !gameOver) {
         if (!isMe && gameState.heroId === 'mading' && gameState.maZhizhengYang) {
@@ -33421,6 +34006,7 @@ sync2v2State();
         var _stolenNames = [];
         ['weapon', 'armor'].forEach(function(sl) {
           if (gameState.enemyEquipment[sl]) {
+            if (sl === 'armor') healOnBaiyinLose1v1('enemy', gameState.enemyEquipment[sl]);
             discardCard(gameState.enemyEquipment[sl]);
             _stolenNames.push(gameState.enemyEquipment[sl].name);
             gameState.enemyEquipment[sl] = null;
@@ -33867,6 +34453,8 @@ sync2v2State();
       if (gameState.heroId === 'yuchengxiao') pe.innerHTML = '🐟如鱼得水|🎀手办<span class="shouban-badge">' + gameState
         .myShouban + '</span>|🎵初音|📡电线杆';
       else if (gameState.heroId === 'wangsheng') pe.innerHTML = '🧠无谋|👻武魂|🦴狂骨|⚔️连斩|🔄反客为主';
+      else if (gameState.heroId === 'zhisunliangcheng') pe.innerHTML = '🌟志昂|⚔️连击|🔥扬志|🐱猫猫头(' + (gameState
+        .myMaomao || 0) + ')|🏁竟选';
       else if (gameState.heroId === 'manhongyi') pe.innerHTML = '🍯糖浆|🍬糖衣|🗡️背刺|🚫禁桃';
       else if (gameState.heroId === 'liyucheng') pe.innerHTML = '😎彦祖|🔥豪情|🎁好施|🗡️藏刀';
       else if (gameState.heroId === 'xuzongwei') pe.innerHTML = '👑皇威|❤️归心|🚫放逐|🌟盛哉|⚔️当先';
@@ -33987,6 +34575,16 @@ sync2v2State();
         b1.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.myShouban <= 0;
         b1.onclick = useSkill_Shouban;
         bar.appendChild(b1);
+      }
+      if (gameState.heroId === 'zhisunliangcheng') {
+        var bmt = document.createElement('button');
+        bmt.className = 'skill-btn';
+        bmt.style.background = '#e17055';
+        bmt.innerText = '🐱猫猫头(' + (gameState.myMaomao || 0) + ')';
+        bmt.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || (gameState
+          .myMaomao || 0) <= 0;
+        bmt.onclick = useSkill_Maomaotou;
+        bar.appendChild(bmt);
       }
       if (gameState.heroId === 'yuanyuming') {
         var bkz = document.createElement('button');
@@ -34732,6 +35330,9 @@ sync2v2State();
       }, {
         type: 'tengjia',
         count: 3
+      }, {
+        type: 'baiyinshizi',
+        count: 1
       }];
       if (Math.random() < 0.05) dc.push({
         type: 'hezuo_xiufu',
@@ -35474,6 +36075,7 @@ sync2v2State();
     }
 
     function startFirstTurnAfterMulligan() {
+      applyShenfenAura1v1();
       triggerChuyin('me');
       triggerXianshangZuozhe('me', function() {
         if (checkWin()) return;
@@ -35488,8 +36090,11 @@ sync2v2State();
             drawCard('me', 3);
             log('🍬 【装糖】场上有糖阵营角色，摸3');
           } else {
-            drawCard('me', 2);
-            log('📚 摸2');
+            var _sfCut0 = (gameState._sfMaCut ? 1 : 0);
+            var _zhiA0 = (gameState.heroId === 'zhisunliangcheng') ? (2 + (heroConstellation(
+              'zhisunliangcheng') >= 4 && !skillSealedMe('致远') ? 1 : 0)) : 0;
+            drawCard('me', 2 - _sfCut0 + _zhiA0);
+            log('📚 摸' + (2 - _sfCut0 + _zhiA0) + (_sfCut0 ? '(身份证-1)' : '') + (_zhiA0 ? '🐱【志昂】+' + _zhiA0 : ''));
           }
         }
         gameState.isProcessing = false;
@@ -35523,6 +36128,7 @@ sync2v2State();
       _fxPrevHp = null;
       ensureBattleWatchdog();
       var hero = currentHero;
+      hero = Object.assign({}, hero, { id: heroLogicId(hero.id) }); // 变体武将：战斗逻辑用本体
       
       var lvEnemyId = null;
       if (currentGameMode === 'match' && selectedCampaignLevel > 0) {
@@ -35536,6 +36142,12 @@ sync2v2State();
         });
       }
       if (currentGameMode === 'tutorial') lvEnemyId = 'default'; // 新手教程：敌方固定1星初始英雄
+      if (currentGameMode === 'maotou') {
+        var _mLv = MAOTOU_LEVELS.filter(function(l) {
+          return l.lv === selectedMaotouLevel;
+        })[0];
+        lvEnemyId = _mLv ? _mLv.enemy : 'default';
+      }
       var eh = null;
       if (lvEnemyId) {
         HEROES.forEach(function(h) {
@@ -35553,7 +36165,7 @@ sync2v2State();
           if (h.id === selectedHeroId) return false;
           if (h.hidden) return false; // 隐藏武将不会被AI使用
           if (currentGameMode === 'arena') return (arenaEnemyCfg.ban || []).indexOf(h.id) === -1; // 演武随机池：全部武将，仅受禁用池限制
-          return !isShopExclusiveHero(h.id) && h.id !== 'chenminghan' && h.id !== 'shengshixuyifeng' && h.id !== 'mading' && h.id !== 'zhangchenrui' && h.id !== 'chenqilong';
+          return !isShopExclusiveHero(h.id) && !HERO_VARIANT_BASE[h.id] && h.id !== 'huasichen' && h.id !== 'chenminghan' && h.id !== 'shengshixuyifeng' && h.id !== 'mading' && h.id !== 'zhangchenrui' && h.id !== 'chenqilong';
         });
         eh = avail[Math.floor(Math.random() * avail.length)];
       }
@@ -35653,6 +36265,7 @@ sync2v2State();
         },
         heroId: hero.id,
         turnNumber: 1,
+        myMaomao: (hero.id === 'zhisunliangcheng' && heroConstellation('zhisunliangcheng') >= 6) ? 3 : 0,
         myShouban: 0,
         enemyShouban: 0,
         myImmuneKill: false,
@@ -35968,6 +36581,7 @@ sync2v2State();
             var sl = slots[Math.floor(Math.random() * slots.length)];
             var eq = gameState.myEquipment[sl];
             gameState.myEquipment[sl] = null;
+            if (sl === 'armor') healOnBaiyinLose1v1('me', eq);
             discardCard(eq);
             log('🛡️ 敌【守门】弃置你的' + cardDesc(eq));
             renderBattle();
@@ -35992,6 +36606,7 @@ sync2v2State();
         var sl = slots[Math.floor(Math.random() * slots.length)];
         var eq = gameState.enemyEquipment[sl];
         gameState.enemyEquipment[sl] = null;
+        if (sl === 'armor') healOnBaiyinLose1v1('enemy', eq);
         discardCard(eq);
         log('🛡️ 【守门】弃置来源的' + cardDesc(eq));
         renderBattle();
@@ -36037,6 +36652,7 @@ sync2v2State();
         b.style.fontSize = '12px';
         b.onclick = function() {
           gameState.enemyEquipment[sl] = null;
+          if (sl === 'armor') healOnBaiyinLose1v1('enemy', eq);
           discardCard(eq);
           log('🛡️ 【守门】你弃置来源的' + cardDesc(eq));
           done();
@@ -36450,6 +37066,13 @@ sync2v2State();
         return;
       }
       if (!gameState.isMyTurn || gameState.phase !== 'play') return;
+      // 志·孙量呈【竟成】：结束阶段，本回合伤害≥3则摸3回1
+      if (gameState.heroId === 'zhisunliangcheng' && (gameState.zhiDmgTurn || 0) >= 3 && gameState.myHp > 0) {
+        drawCard('me', 3);
+        var _jcHeal = gameState.myHp < gameState.myMaxHp;
+        if (_jcHeal) gameState.myHp = Math.min(gameState.myMaxHp, gameState.myHp + 1);
+        log('🐱 【竟选】本回合造成' + gameState.zhiDmgTurn + '点伤害，摸3张牌' + (_jcHeal ? '并回复1点体力' : ''));
+      }
       // 顾育潼【血祭】：弃牌阶段，本回合未造成任意伤害则失去1点体力
       if (gameState.heroId === 'guyutong' && !gameState.gytXuejiMeDone) {
         gameState.gytXuejiMeDone = true;
@@ -36974,6 +37597,7 @@ sync2v2State();
           return;
         }
         if (gameState.myEquipment[sl]) {
+          if (sl === 'armor') healOnBaiyinLose1v1('me', gameState.myEquipment[sl]);
           log('🔧 替换' + cardDesc(gameState.myEquipment[sl]));
           discardCard(gameState.myEquipment[sl]);
         }
@@ -37021,6 +37645,10 @@ sync2v2State();
         dmg += 1;
         log('🌳 【树影】杀伤害+1');
       }
+      if (gameState.heroId === 'zhisunliangcheng' && !skillSealedMe('连击') && gameState.killCountThisTurn === 1) {
+        dmg += 1;
+        log('🐱 【连击】本回合第2张【杀】伤害+1');
+      }
       log('⚔️ ' + cardDesc(actualCard));
       if (!gameState._maNoKillCount && !(gameState.heroId === 'hajifeng' && getSuitColor(actualCard.suit) === 'suit-red')) {
         gameState.killCountThisTurn++;
@@ -37052,8 +37680,14 @@ sync2v2State();
       }
       // 马丁【蜀中有我】：目标弃一张装备或一项非锁定技失效，且无法响应此杀
       var _maNoDodge = false;
+      if (gameState.heroId === 'zhisunliangcheng' && !skillSealedMe('连击') && gameState.killCountThisTurn === 1) {
+        _maNoDodge = true;
+        gameState._lcNoDodge = true;
+        log('🐱 【连击】你的第一张【杀】不可响应');
+      }
       if (gameState.heroId === 'mading' && !skillSealedMe('蜀中有我')) {
         _maNoDodge = true;
+        gameState._lcNoDodge = true;
         var _maEqs = ['weapon', 'armor'].filter(function(sl) {
           return gameState.enemyEquipment[sl] && !gameState.enemyEquipment[sl].virtual;
         });
@@ -37061,6 +37695,7 @@ sync2v2State();
           var _maSl = _maEqs[Math.floor(Math.random() * _maEqs.length)];
           var _maEq = gameState.enemyEquipment[_maSl];
           gameState.enemyEquipment[_maSl] = null;
+          if (_maSl === 'armor') healOnBaiyinLose1v1('enemy', _maEq);
           discardCard(_maEq);
           enemyLoseCard(_maEq, 'discard');
           log('🗡️【蜀中有我】目标弃置' + cardDesc(_maEq));
@@ -37119,6 +37754,40 @@ sync2v2State();
           enemyDefend(d, a, _maNoDodge);
         });
       }
+    }
+
+    function useSkill_Maomaotou() {
+      if (skillSealedMe('猫猫头')) { alert('【猫猫头】已被封禁'); return; }
+      if (!gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || (gameState.myMaomao || 0) <= 0)
+        return;
+      showModal('🐱 猫猫头(' + gameState.myMaomao + ')', '失去1层猫猫：', [{
+        text: '夺敌方1手牌',
+        color: '#e17055',
+        action: function() {
+          gameState.myMaomao--;
+          if (gameState.enemyHand.length) {
+            var ri = Math.floor(Math.random() * gameState.enemyHand.length);
+            var sc = gameState.enemyHand.splice(ri, 1)[0];
+            gameState.myHand.push(sc);
+            log('🐱 【猫猫头】你获得' + cardDesc(sc));
+          } else {
+            drawCard('me', 1);
+            log('🐱 【猫猫头】敌方无手牌，你摸1张');
+          }
+          closeModal();
+          renderBattle();
+        }
+      }, {
+        text: '视为【无中生有】',
+        color: '#2ecc71',
+        action: function() {
+          gameState.myMaomao--;
+          drawCard('me', 2);
+          log('🐱 【猫猫头】视为使用【无中生有】，摸2张牌');
+          closeModal();
+          renderBattle();
+        }
+      }]);
     }
 
     function useSkill_Shouban() {
@@ -38092,6 +38761,7 @@ sync2v2State();
         b2.onclick = function() {
           var a = gameState.enemyEquipment.armor;
           gameState.enemyEquipment.armor = null;
+          healOnBaiyinLose1v1('enemy', a);
           discardCard(a);
           log('🌉 拆' + cardDesc(a));
           closeModal();
@@ -38199,6 +38869,7 @@ sync2v2State();
         b2.onclick = function() {
           var a = gameState.enemyEquipment.armor;
           gameState.enemyEquipment.armor = null;
+          healOnBaiyinLose1v1('enemy', a);
           gameState.myHand.push(a);
           enemyLoseCard(a, 'play');
           log('🐑 牵' + cardDesc(a));
@@ -38366,6 +39037,8 @@ sync2v2State();
     function enemyDefend(dmg, ac) {
       gameState.isProcessing = true;
       gameState.pendingFankeDamage = 0;
+      var _noResp = !!gameState._lcNoDodge;
+      gameState._lcNoDodge = false;
       // 袁煜明【尊老爱幼】：被【杀】指定时，来源需额外弃置1张基本牌，否则本次杀无效
       if (gameState.enemyHeroId === 'yuanyuming' && !skillSealedEnemy('尊老爱幼')) {
         var _zIdx = gameState.myHand.findIndex(isBasicCard);
@@ -38421,7 +39094,8 @@ sync2v2State();
             } else log('☯️ 黑色无效');
           }
         }
-        if (gameState.enemyHeroId === 'wangsheng' && !gameState.enemyHasUsedFanke && !skillSealedEnemy('反客为主') && gameState.enemyHand.some(
+        if (!_noResp && gameState.enemyHeroId === 'wangsheng' && !gameState.enemyHasUsedFanke && !skillSealedEnemy(
+            '反客为主') && gameState.enemyHand.some(
             function(c) {
               return isKill(c);
             })) {
@@ -38437,13 +39111,15 @@ sync2v2State();
           handleKillDodged(dmg, ac);
           return;
         }
-        if (gameState.enemyHeroId === 'yuchengxiao' && gameState.enemyShouban > 0 && !skillSealedEnemy('手办') && Math.random() > 0.3) {
+        if (!_noResp && gameState.enemyHeroId === 'yuchengxiao' && gameState.enemyShouban > 0 && !skillSealedEnemy(
+            '手办') && Math.random() > 0.3) {
           gameState.enemyShouban--;
           log('🎀 敌人打出手办闪避');
           handleKillDodged(dmg, ac);
           return;
         }
-        var dIdx = gameState.enemyHand.findIndex(function(c) {
+        if (_noResp) log('🚫 此杀不可响应');
+        var dIdx = _noResp ? -1 : gameState.enemyHand.findIndex(function(c) {
           return c.effect === 'dodge';
         });
         if (dIdx !== -1) {
@@ -38688,6 +39364,7 @@ sync2v2State();
       gameState.enemyHand = [];
       ['weapon', 'armor'].forEach(function(sl) {
         if (gameState.enemyEquipment[sl]) {
+          if (sl === 'armor') healOnBaiyinLose1v1('enemy', gameState.enemyEquipment[sl]);
           discardCard(gameState.enemyEquipment[sl]);
           gameState.enemyEquipment[sl] = null;
         }
@@ -39050,6 +39727,11 @@ sync2v2State();
       gameState.myHpLossThisTurn = 0;
       gameState.gytDealtByMe = false;
       gameState.gytXuejiMeDone = false;
+      gameState.zhiDmgTurn = 0;
+      if (gameState.heroId === 'zhisunliangcheng' && (gameState.myMaomao || 0) > 0 && !gameState._shizhiLogged) {
+        gameState._shizhiLogged = true;
+        log('🐱 【失志】你获得3层猫猫');
+      }
       gameState.usedQiangxi = false;
       gameState.maDongUsed = false;
       gameState.maJingUsed = false;
@@ -39190,8 +39872,12 @@ sync2v2State();
                       log('🐉【大胃袋·方片】摸' + (4 + _cons2));
                     } else {
                       var _whCut = gameState.wenhaoTarget === 'me' ? 1 : 0;
-                      drawCard('me', 2 + _cons2 - _whCut);
-                      log('📚 摸' + (2 + _cons2 - _whCut) + (_cons2 ? '(命星+1)' : '') + (_whCut ? ' ❓【问号】-1' : ''));
+                      var _sfCut = (gameState._sfMaCut ? 1 : 0);
+                      var _zhiAng = (gameState.heroId === 'zhisunliangcheng') ? (2 + (heroConstellation(
+                        'zhisunliangcheng') >= 4 && !skillSealedMe('致远') ? 1 : 0)) : 0;
+                      drawCard('me', 2 + _cons2 - _whCut - _sfCut + _zhiAng);
+                      log('📚 摸' + (2 + _cons2 - _whCut - _sfCut + _zhiAng) + (_cons2 ? '(命星+1)' : '') + (_whCut ?
+                        ' ❓【问号】-1' : '') + (_sfCut ? '(身份证-1)' : '') + (_zhiAng ? '🐱【志昂】+' + _zhiAng : ''));
                     }
                   }
                   
@@ -41022,6 +41708,7 @@ sync2v2State();
           gameState.myHand = [];
           ['weapon', 'armor'].forEach(function(sl) {
             if (gameState.myEquipment[sl]) {
+              if (sl === 'armor') healOnBaiyinLose1v1('me', gameState.myEquipment[sl]);
               discardCard(gameState.myEquipment[sl]);
               gameState.myEquipment[sl] = null;
             }
@@ -41551,6 +42238,7 @@ sync2v2State();
             } else if (gameState.myEquipment.armor && !gameState.myEquipment.armor.virtual) {
               var a = gameState.myEquipment.armor;
               gameState.myEquipment.armor = null;
+              healOnBaiyinLose1v1('me', a);
               gameState.enemyHand.push(a);
               playerLoseCard(a, 'play');
               log('🐑 牵' + cardDesc(a));
@@ -41593,6 +42281,7 @@ sync2v2State();
             } else if (gameState.myEquipment.armor && !gameState.myEquipment.armor.virtual) {
               var a = gameState.myEquipment.armor;
               gameState.myEquipment.armor = null;
+              healOnBaiyinLose1v1('me', a);
               discardCard(a);
               log('🌉 拆' + cardDesc(a));
             } else if (gameState.myHand.length) {
@@ -41727,7 +42416,10 @@ sync2v2State();
       var curAV = gameState.enemyEquipment.armor ? aiGearValue(gameState.enemyEquipment.armor) : -1;
       if (aI !== -1 && aV > curAV) {
         var c2 = gameState.enemyHand.splice(aI, 1)[0];
-        if (gameState.enemyEquipment.armor) discardCard(gameState.enemyEquipment.armor);
+        if (gameState.enemyEquipment.armor) {
+          healOnBaiyinLose1v1('enemy', gameState.enemyEquipment.armor);
+          discardCard(gameState.enemyEquipment.armor);
+        }
         gameState.enemyEquipment.armor = c2;
         log('🛡️ 敌装备' + cardDesc(c2));
         renderBattle();
