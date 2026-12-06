@@ -19577,10 +19577,34 @@ Resources:`;
         title: '梦境三角洲',
         hp: 4,
         maxHp: 4,
-        faction: '面',
+        faction: '群',
         portrait: '🌙',
         portraitImg: 'hero_chensicong.png',
-        skills: [] // 技能数据映射本体陈思聪，由下方变体表渲染时填充
+        skills: [{
+          name: '易主',
+          type: 'active',
+          desc: '出牌阶段限一次，你可以与一名角色交换一张手牌，然后按换来的牌结算：基本牌——你本回合对其使用牌无距离限制；锦囊牌——你从弃牌堆获得至多4张锦囊牌，然后其失去1点体力；装备牌——你装备诸葛连弩与白银狮子，获得2点护甲。'
+        }, {
+          name: '回收',
+          type: 'active',
+          desc: '你可以弃置一张防具牌，获得1点护甲。'
+        }, {
+          name: '守衡',
+          type: 'lock',
+          desc: '锁定技，你每失去1张牌，摸一张牌。'
+        }, {
+          name: '墙头草',
+          type: 'active',
+          desc: '出牌阶段限一次，你可以让场上所有其他角色依次猜测你的手里有没有【杀】，猜错者你视为对其使用一张雷杀。'
+        }, {
+          name: '低矮植物',
+          type: 'lock',
+          desc: '锁定技，游戏开始（调度结束）时你进行判定：黑桃——一名角色体力上限降至4；红桃——你的体力上限与对面相等；梅花——你获得对面所有手牌；方片——你获得一张【无中生有】。'
+        }, {
+          name: '反叛',
+          type: 'lock',
+          desc: '锁定技，你对阵营为【面】的角色的伤害永久+1。'
+        }]
       },
       {
         id: 'huasichen',
@@ -19681,6 +19705,7 @@ Resources:`;
     // 战斗逻辑用本体id（技能判定全部按本体走）
     function heroLogicId(id) {
       if (id === 'zhisunliangcheng') return 'zhisunliangcheng'; // 志·孙量呈独立技能组
+      if (id === 'mengchensicong') return 'mengchensicong'; // 梦·陈思聪独立技能组
       return HERO_VARIANT_BASE[id] || id;
     }
 
@@ -23226,6 +23251,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       enemy: 'shengshixuyifeng'
     }];
     var selectedMaotouLevel = 0;
+    var maotouRun = null; // 十日革命·十关连闯共用一条命：{level, carry:{hp,maxHp,hand}, chuangxin, hajiChoice}
     var MUBING_HEROES = ['mengchensicong', 'xuyifeng', 'huasichen'];
     var SIGN7_REWARDS = [1000, 1500, 1500, 2000, 2000, 2500, 2500];
     var SL_PITY_MAX = 231;
@@ -23449,7 +23475,8 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       var clearedCnt = 0;
       MAOTOU_LEVELS.forEach(function(l) { if (f.mtBest[l.lv] !== undefined) clearedCnt++; });
       var h = '<div class="signin-head"><h3>🔥 十日革命</h3>' +
-        '<div class="signin-sub">共十关 · 每关首通送 🐱猫头×2（总计20个）· 已通关 ' + clearedCnt + '/10 · 记录每场掉血，挑战最低掉血纪录</div></div>';
+        '<div class="signin-sub">十关连闯 · 共用一条命 · 仅第1关可选将并锁定 · 通关后血量与手牌沿用至下一关 · 每关首通送 🐱猫头×2 · 已通关 ' + clearedCnt + '/10</div></div>' +
+        '<div style="background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.4);border-radius:10px;padding:10px 12px;margin:10px 2px 0;font-size:12px;color:#f5b7b1;line-height:1.8;">⚔️ 从第1关开始连续挑战10关：武将仅在第1关选择一次并锁定；每关胜利时的<b style="color:#fff">血量与手牌原样带入下一关</b>；任意一关落败则革命失败，需从第1关重新起事。</div>';
       if (st.ended) h += '<button class="btn-signin" disabled>⌛ 活动已结束</button>';
       else if (!st.started) h += '<button class="btn-signin" disabled>⏳ 活动未开始</button>';
       h += '<div class="level-list" style="margin-top:12px;">';
@@ -23462,13 +23489,16 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           '<div class="lv-num">' + l.lv + '</div>' +
           '<div class="lv-name">第' + l.lv + '关</div>' +
           '<div class="lv-enemy">敌方：' + _heroName(l.enemy) + '</div>' +
-          '<div class="lv-reward">' + (cleared ? ('✅ 已通关 · 最低掉血 ' + best + ' 点') : (open ? '🐱 首通奖励：猫头×2' : '🔒 需先通关第 ' + (l.lv - 1) + ' 关')) + '</div></div>';
+          '<div class="lv-reward">' + (cleared ? ('✅ 已通关 · 最低掉血 ' + best + ' 点') : (l.lv === 1 ? '🔥 点此开始革命' : (open ? '🐱 首通奖励：猫头×2' : '🔒 随革命进程解锁'))) + '</div></div>';
       });
       h += '</div>' + _festBackBtn();
       setTimeout(function() {
         document.querySelectorAll('#activity-content .level-node').forEach(function(node) {
           var lvId = parseInt(node.getAttribute('data-lv'), 10);
-          node.onclick = function() { startMaotouLevel(lvId); };
+          node.onclick = function() {
+            if (lvId === 1) startMaotouLevel(1);
+            else alert('🔥 十日革命为十关连闯：从第1关起事，通关后血量与手牌沿用至下一关，无法单关直接进入');
+          };
         });
       }, 0);
       return h;
@@ -23476,12 +23506,12 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
 
     function startMaotouLevel(lv) {
       ensureFestivalState();
-      var f = userProfile.festival;
-      if (lv > f.mtLvl + 1) return alert('🔒 需先通关第 ' + (lv - 1) + ' 关');
+      if (lv !== 1) return alert('🔥 十日革命为十关连闯：仅第1关可选择武将，从第1关开始连续通关10关');
       var st = _festEnded();
       if (!st.started) return alert('⏳ 活动还未开始，请耐心等待！');
       if (st.ended) return alert('⌛ 活动已结束，感谢参与！');
-      selectedMaotouLevel = lv;
+      maotouRun = { level: 1, carry: null };
+      selectedMaotouLevel = 1;
       currentGameMode = 'maotou';
       document.getElementById('activity-page').classList.remove('active');
       enterHeroSelect('maotou');
@@ -25420,14 +25450,30 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           _wdQuietSince = Date.now();
           if (gameState.isMyTurn) {
             if (!gameState.isProcessing) return;
+            // 玩家濒死未决：优先恢复濒死/复活流程，而不是盲目解锁操作
+            if (gameState.myHp <= 0) {
+              try {
+                if (gameState._reviveAsking) showReviveCoinModal(gameState._afterDying);
+                else promptForDying();
+              } catch (e) {}
+              return;
+            }
             gameState.isProcessing = false;
             gameState._pts = 0;
-            log('⚠️ 操作超时，已恢复操作');
+            log('⚠️【操作超时】已恢复操作');
             renderBattle();
             return;
           }
+          // 玩家濒死在敌方回合被中断：恢复濒死流程而不是强推敌方回合
+          if (gameState.myHp <= 0) {
+            try {
+              if (gameState._reviveAsking) showReviveCoinModal(gameState._afterDying);
+              else promptForDying();
+            } catch (e) {}
+            return;
+          }
           gameState.isProcessing = false;
-          log('⚠️ 敌方行动超时，已自动结束其回合');
+          log('⚠️【敌方超时】已自动结束其回合');
           renderBattle();
           setTimeout(function() {
             if (!gameOver && !gameState.isMyTurn && !gameState.isProcessing) finishEnemyTurnWithExtraCheck();
@@ -25451,6 +25497,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         return hasW ? 999 : 1;
       }
       if (heroId === 'zhisunliangcheng') {
+        if (hasW) return 999; // 诸葛连弩：出杀无次数限制
         var _zcOn = (heroId === gameState.heroId) ? !skillSealedMe('致远') : !skillSealedEnemy('致远');
         return 3 + ((heroConstellation('zhisunliangcheng') >= 4 && _zcOn) ? 1 : 0);
       }
@@ -25494,6 +25541,57 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         !skillSealedMe('哈基峰')) return true;
       if (gameState.heroId === 'shengshixuyifeng' && !gameState.hasUsedDayun && !skillSealedMe('大运')) return true;
       return false;
+    }
+
+    // 复活币弹窗（带看门狗：被其他流程意外关闭时自动重新弹出，避免永久卡死）
+    function showReviveCoinModal(_adRevive) {
+      showModal('💎 复活币', '你已濒死！是否消耗 1 枚复活币立即满血复活并继续战斗？（当前拥有 ' + userProfile
+        .inventory['fuhuo'] + ' 枚）', [{
+        text: '💎 使用复活币',
+        color: '#e67e22',
+        action: function() {
+          gameState._reviveAsking = false;
+          clearTimeout(gameState._reviveGuardT);
+          userProfile.inventory['fuhuo']--;
+          gameState.myHp = gameState.myMaxHp;
+          gameState.myHpLossThisTurn = 0;
+          log('💎 复活币生效，满血复活！');
+          queueCloudSave();
+          closeModal();
+          gameState.isProcessing = false;
+          renderBattle();
+          if (_adRevive) {
+            setAfterDying(_adRevive);
+            resumeAfterDying();
+          } else if (!gameState.isMyTurn) {
+            scheduleTurn(function() {
+              if (!gameOver && !gameState.isMyTurn && !gameState.isProcessing)
+                finishEnemyTurnWithExtraCheck();
+            }, 800);
+          }
+        }
+      }, {
+        text: '不用，接受败北',
+        color: '#7f8c8d',
+        action: function() {
+          gameState._reviveAsking = false;
+          clearTimeout(gameState._reviveGuardT);
+          closeModal();
+          clearAfterDying();
+          playerDefeat();
+        }
+      }]);
+      // 看门狗：12秒后若仍未决断且弹窗已不在（被异常关闭），重新弹出
+      clearTimeout(gameState._reviveGuardT);
+      gameState._reviveGuardT = setTimeout(function() {
+        try {
+          if (gameOver || !gameState._reviveAsking || gameState.myHp > 0) return;
+          var m = document.getElementById('response-modal');
+          if (m && m.style.display === 'flex') return;
+          log('⚠️【复活询问】弹窗被异常关闭，重新弹出');
+          showReviveCoinModal(gameState._afterDying);
+        } catch (e) {}
+      }, 12000);
     }
 
     function checkWin() {
@@ -25555,6 +25653,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
               log('🔓 解锁第 ' + nextLv.id + ' 关「' + nextLv.name + '」');
             }
           }
+          unlockMsg += revealNextHiddenPw();
         }
         if (currentGameMode === 'story') {
           var slv = STORY_LEVELS.filter(function(l) {
@@ -25610,6 +25709,8 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           if (_mf.mtBest[_mlv] === undefined || _mdmg < _mf.mtBest[_mlv]) _mf.mtBest[_mlv] = _mdmg;
           unlockMsg += '\n🔥 十日革命 第' + _mlv + '关 通关！' + (_mFirst ? '\n🐱 获得猫头×2' : '\n（重复通关，仅首通送猫头）') +
             '\n📉 本次掉血 ' + _mdmg + ' 点 · 最低纪录 ' + _mf.mtBest[_mlv] + ' 点';
+          if (_mlv < 10) unlockMsg += '\n➡️ 即将进入第 ' + (_mlv + 1) + ' 关：血量(' + gameState.myHp + '/' + gameState.myMaxHp + ')与手牌(' + gameState.myHand.length + '张)沿用';
+          else unlockMsg += '\n🏆 十日革命十关全部通关，革命胜利！';
           try { queueCloudSave(); } catch (e) {}
         }
         try { _mbTrack(true); } catch (e) {}
@@ -25617,7 +25718,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           unlockMsg += '\n🎓 教程实战胜利！你已经掌握了基本玩法';
           queueCloudSave();
         } else if (currentGameMode === 'arena') {
-          unlockMsg += revealHiddenPw(5) || revealNextHiddenPw();
+          unlockMsg += revealNextHiddenPw();
           completeTask('daily', 'arena');
           addXp(80, '演武胜利');
           queueCloudSave();
@@ -25643,6 +25744,19 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           var winMsg = '🎉 获胜！' + unlockMsg;
           if (isOfflineMode) winMsg += '\n（离线模式，进度与金币退出后不保留）';
           alert(winMsg);
+          if (currentGameMode === 'maotou') {
+            var _runLv = selectedMaotouLevel || 1;
+            if (_runLv < 10) {
+              // 十关共用一条命：血量/上限/手牌沿用至下一关，直接开下一关（不返回大厅）
+              maotouRun = maotouRun || { level: _runLv };
+              maotouRun.carry = { hp: gameState.myHp, maxHp: gameState.myMaxHp, hand: gameState.myHand.slice() };
+              maotouRun.level = _runLv + 1;
+              selectedMaotouLevel = _runLv + 1;
+              initBattle();
+              return;
+            }
+            maotouRun = null; // 第10关通关：革命胜利
+          }
           if (currentGameMode === 'story' && selectedStoryLevel === 1) {
             startStorySegment(STORY_LEVEL1_POST, '🍞 面包往事 · 第一关 通关', function() {
               backToLobby();
@@ -25661,43 +25775,9 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         if (gameState._reviveAsking) return true;
         // 玩家还有复活技可选：不判负，等待濒死弹窗的抉择
         if (playerReviveAvailable()) return true;
-        if (currentGameMode !== 'tutorial' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) {
-          var _adRevive = gameState._afterDying;
+        if (currentGameMode !== 'tutorial' && currentGameMode !== 'maotou' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) {
           gameState._reviveAsking = true;
-          showModal('💎 复活币', '你已濒死！是否消耗 1 枚复活币立即满血复活并继续战斗？（当前拥有 ' + userProfile
-            .inventory['fuhuo'] + ' 枚）', [{
-              text: '💎 使用复活币',
-              color: '#e67e22',
-              action: function() {
-                gameState._reviveAsking = false;
-                userProfile.inventory['fuhuo']--;
-                gameState.myHp = gameState.myMaxHp;
-                gameState.myHpLossThisTurn = 0;
-                log('💎 复活币生效，满血复活！');
-                queueCloudSave();
-                closeModal();
-                gameState.isProcessing = false;
-                renderBattle();
-                if (_adRevive) {
-                  setAfterDying(_adRevive);
-                  resumeAfterDying();
-                } else if (!gameState.isMyTurn) {
-                  scheduleTurn(function() {
-                    if (!gameOver && !gameState.isMyTurn && !gameState.isProcessing)
-                      finishEnemyTurnWithExtraCheck();
-                  }, 800);
-                }
-              }
-            }, {
-              text: '不用，接受败北',
-              color: '#7f8c8d',
-              action: function() {
-                gameState._reviveAsking = false;
-                closeModal();
-                clearAfterDying();
-                playerDefeat();
-              }
-            }]);
+          showReviveCoinModal(gameState._afterDying);
           return true;
         }
         playerDefeat();
@@ -25724,7 +25804,12 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         saveRankToCloud(false);
       }
       setTimeout(function() {
-        alert('💀 落败...');
+        if (currentGameMode === 'maotou') {
+          maotouRun = null;
+          alert('💀 革命失败...十日革命共用一条命，需从第1关重新起事');
+        } else {
+          alert('💀 落败...');
+        }
         backToLobby();
       }, 1000);
     }
@@ -25843,6 +25928,13 @@ var isInitializing2v2 = false;
         dmg += seats[sourceSeatIdx]._dwdDamageBonus;
         log('🐉 ' + seats[sourceSeatIdx].hero.name + '【大胃袋】伤害+' + seats[sourceSeatIdx]._dwdDamageBonus + '(共' +
           dmg + '点)');
+      }
+      // 梦·陈思聪【反叛】2v2：对【面】阵营角色的伤害永久+1
+      if (typeof sourceSeatIdx === 'number' && seats[sourceSeatIdx] && seats[sourceSeatIdx].alive &&
+        seats[sourceSeatIdx].hero.id === 'mengchensicong' && !skillSealed2v2(seats[sourceSeatIdx], '反叛') && seat.hero
+        .faction === '面') {
+        dmg += 1;
+        log('🌙 ' + seats[sourceSeatIdx].hero.name + '【反叛】对【面】阵营伤害+1(共' + dmg + '点)');
       }
       // 马丁【治政·阳】2v2：来源造成的伤害+1
       if (typeof sourceSeatIdx === 'number' && seats[sourceSeatIdx] && seats[sourceSeatIdx].alive &&
@@ -28498,10 +28590,228 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
           drawCardToSeat(seat, 2);
         }
       }
+      /* ===== 2v2 AI主动技·最大利益决策 ===== */
+      // 马丁AI：静(命星6)/动(命星5)/盒中无果(命星4限定)
+      if (seat.hero.id === 'mading') {
+        if (cons6On('mading') && !seat._maJingUsed && seat._disabledSkills.indexOf('静') === -1) {
+          seat._maJingUsed = true;
+          if (seat.hp < seat.maxHp) {
+            seat.hp = Math.min(seat.maxHp, seat.hp + 1);
+            log('🧘 ' + seat.hero.name + '【静】回复1点体力(' + seat.hp + '/' + seat.maxHp + ')');
+          } else {
+            drawCardToSeat(seat, 2);
+            log('🧘 ' + seat.hero.name + '【静】摸2张牌');
+          }
+          render2v2Battle();
+        }
+        if (cons5On('mading') && !seat._maDongUsed && seat._disabledSkills.indexOf('动') === -1 && aliveEnemies.length) {
+          seat._maDongUsed = true;
+          var _mdT = aliveEnemies.slice().sort(function(a, b) {
+            return seats[a].hp - seats[b].hp;
+          })[0];
+          log('🔥 ' + seat.hero.name + '【动】对' + seats[_mdT].hero.name + '造成1点火焰伤害');
+          takeDamage2v2(_mdT, 1, seatIdx);
+          if (gameOver || !seat.alive) return;
+        }
+        if (cons4On('mading') && !seat._maHzgUsed && seat._disabledSkills.indexOf('盒中无果') === -1 && aliveEnemies.length) {
+          var _hzT = aliveEnemies.slice().sort(function(a, b) {
+            return seats[b].hand.length - seats[a].hand.length;
+          })[0];
+          if (seats[_hzT].hand.length >= 3 || seats[_hzT].hp >= seats[_hzT].maxHp) {
+            seat._maHzgUsed = true;
+            seats[_hzT]._zicai = true;
+            log('📦 ' + seat.hero.name + '【盒中无果】' + seats[_hzT].hero.name + '进入【自裁】！');
+            render2v2Battle();
+          }
+        }
+      }
+      // 哈基峰AI：失望
+      if (seat.hero.id === 'hajifeng' && seat._hasShiwang && !seat._hasUsedShiwang && seat._disabledSkills.indexOf(
+          '失望') === -1 && aliveEnemies.length) {
+        seat._hasUsedShiwang = true;
+        var _swT = aliveEnemies.slice().sort(function(a, b) {
+          return seats[a].hp - seats[b].hp;
+        })[0];
+        log('😞 ' + seat.hero.name + '【失望】' + seats[_swT].hero.name + '失去1体力');
+        loseHpSeat2v2(seats[_swT], 1, '失望', seatIdx);
+        if (gameOver || !seat.alive) return;
+        if (seat.hp < seat.maxHp) {
+          seat.hp = Math.min(seat.maxHp, seat.hp + 1);
+          log('😞 ' + seat.hero.name + '【失望】回复1体力');
+        }
+        drawCardToSeat(seat, 2);
+        log('😞 ' + seat.hero.name + '【失望】摸2张牌');
+        render2v2Battle();
+      }
+      // 李昱诚AI：豪情
+      if (seat.hero.id === 'liyucheng' && seat.hp < seat.maxHp && h.length >= 4 && seat._disabledSkills.indexOf('豪情') ===
+        -1) {
+        var _hq = h.map(function(c, i) {
+          return {
+            i: i,
+            v: getCardValue2v2(c)
+          };
+        }).sort(function(a, b) {
+          return a.v - b.v;
+        }).slice(0, 2).sort(function(a, b) {
+          return b.i - a.i;
+        });
+        _hq.forEach(function(o) {
+          discardCard(h.splice(o.i, 1)[0]);
+        });
+        seat.hp = Math.min(seat.maxHp, seat.hp + 1);
+        log('🔥 ' + seat.hero.name + '【豪情】弃2张回1血(' + seat.hp + '/' + seat.maxHp + ')');
+        render2v2Battle();
+      }
+      // 志·孙量呈AI：猫猫头
+      if (seat.hero.id === 'zhisunliangcheng' && (seat._maomao || 0) > 0 && seat._disabledSkills.indexOf('猫猫头') === -
+        1) {
+        while ((seat._maomao || 0) > 0) {
+          var _mtEn = aliveEnemies.filter(function(i) {
+            return seats[i].hand.length > 0;
+          });
+          if (_mtEn.length && h.length >= 4) {
+            var _mtT = _mtEn.slice().sort(function(a, b) {
+              return seats[b].hand.length - seats[a].hand.length;
+            })[0];
+            seat._maomao--;
+            var _mcard = randomCardsFrom2v2(seats[_mtT], 1)[0];
+            h.push(_mcard);
+            log('🐱 ' + seat.hero.name + '【猫猫头】获得' + seats[_mtT].hero.name + '的' + cardDesc(_mcard));
+          } else {
+            seat._maomao--;
+            drawCardToSeat(seat, 2);
+            log('🐱 ' + seat.hero.name + '【猫猫头】视为【无中生有】，摸2张牌');
+          }
+        }
+        render2v2Battle();
+      }
+      // 陈铭瀚AI：灵动→飞升
+      if (seat.hero.id === 'chenminghan') {
+        if ((seat._shanbi || 0) >= 4 && !seat._hasFeisheng) {
+          seat._shanbi -= 4;
+          seat._hasFeisheng = true;
+          log('💨 ' + seat.hero.name + '【灵动】4层闪避转化为限定技【飞升】！');
+        }
+        if (seat._hasFeisheng && !seat._usedFeisheng && aliveEnemies.length) {
+          var _fsT = aliveEnemies.slice().sort(function(a, b) {
+            var va = seats[a].hp + (seats[a].hand.some(function(c) {
+              return isTrickCard(c);
+            }) ? 2 : 0) + (seats[a].equip.weapon || seats[a].equip.armor ? 2 : 0);
+            var vb = seats[b].hp + (seats[b].hand.some(function(c) {
+              return isTrickCard(c);
+            }) ? 2 : 0) + (seats[b].equip.weapon || seats[b].equip.armor ? 2 : 0);
+            return va - vb;
+          })[0];
+          if (_fsT !== undefined && (seats[_fsT].hp <= 2 || seats[_fsT].hand.some(function(c) {
+              return isTrickCard(c);
+            }) || seats[_fsT].equip.weapon || seats[_fsT].equip.armor)) {
+            aiDoFeisheng2v2(seatIdx, _fsT);
+            if (gameOver || !seat.alive || seat.hp <= 0) return;
+          }
+        }
+      }
+      // 俞程潇AI：手办→杀
+      if (seat.hero.id === 'yuchengxiao' && (seat._shouban || 0) > 0 && seat._disabledSkills.indexOf('手办') === -1 &&
+        !h.some(function(c) {
+          return isKill(c);
+        }) && aliveEnemies.length) {
+        seat._shouban--;
+        var _sbk = {};
+        var _sbs2 = cardEffects.kill;
+        for (var _sk2 in _sbs2) _sbk[_sk2] = _sbs2[_sk2];
+        _sbk.id = Date.now() + 71;
+        _sbk.virtual = true;
+        h.push(_sbk);
+        log('🎀 ' + seat.hero.name + '【手办】消耗1手办，视为【杀】');
+      }
+      // 梦·陈思聪AI：易主/回收/墙头草
+      if (seat.hero.id === 'mengchensicong') {
+        if (!seat._usedYizhu && h.length && aliveEnemies.some(function(i) {
+            return seats[i].hand.length > 0;
+          })) {
+          var _yzT = aliveEnemies.slice().sort(function(a, b) {
+            return seats[b].hand.length - seats[a].hand.length;
+          })[0];
+          seat._usedYizhu = true;
+          var _mi2 = Math.floor(Math.random() * h.length);
+          var _ei2 = Math.floor(Math.random() * seats[_yzT].hand.length);
+          var _myC2 = h.splice(_mi2, 1)[0];
+          var _enC2 = seats[_yzT].hand.splice(_ei2, 1)[0];
+          h.push(_enC2);
+          seats[_yzT].hand.push(_myC2);
+          log('🌙 ' + seat.hero.name + '【易主】用' + cardDesc(_myC2) + '与' + seats[_yzT].hero.name + '交换了' +
+            cardDesc(_enC2));
+          if (isKill(_enC2) || isBasicEffect(_enC2.effect)) {
+            log('🌙 【易主】换来基本牌：本回合对其使用牌无距离限制');
+          } else if (isTrickCard(_enC2)) {
+            var _gt2 = 0,
+              _gn2 = [];
+            for (var _t3 = 0; _t3 < discardPile.length && _gt2 < 4;) {
+              if (isTrickCard(discardPile[_t3])) {
+                var _tc2 = discardPile.splice(_t3, 1)[0];
+                h.push(_tc2);
+                _gn2.push(_tc2.name);
+                _gt2++;
+              } else _t3++;
+            }
+            log('🌙 【易主】从弃牌堆获得' + (_gt2 ? _gn2.join('、') : '0张（弃牌堆无锦囊）'));
+            log('🌙 【易主】' + seats[_yzT].hero.name + '失去1点体力');
+            loseHpSeat2v2(seats[_yzT], 1, '易主', seatIdx);
+            if (gameOver || !seat.alive) return;
+          } else if (_enC2.effect && (_enC2.effect.indexOf('weapon') === 0 || _enC2.effect.indexOf('armor') === 0)) {
+            var _wv2 = {};
+            for (var _k4 in cardEffects.zhugeliannu) _wv2[_k4] = cardEffects.zhugeliannu[_k4];
+            _wv2.id = Date.now() + 51;
+            _wv2.virtual = true;
+            var _av2 = {};
+            for (var _k5 in cardEffects.baiyinshizi) _av2[_k5] = cardEffects.baiyinshizi[_k5];
+            _av2.id = Date.now() + 52;
+            _av2.virtual = true;
+            seat.equip.weapon = _wv2;
+            seat.equip.armor = _av2;
+            seat.armor = (seat.armor || 0) + 2;
+            log('🌙 【易主】换来装备牌：装备【诸葛连弩】【白银狮子】，获得2点护甲');
+          } else {
+            log('🌙 【易主】换来的牌没有对应效果');
+          }
+          render2v2Battle();
+        }
+        if ((seat.armor || 0) < 2) {
+          var _hsIdx2 = h.findIndex(function(c) {
+            return c.effect && c.effect.indexOf('armor') === 0;
+          });
+          if (_hsIdx2 !== -1) {
+            var _hsC2 = h.splice(_hsIdx2, 1)[0];
+            discardCard(_hsC2);
+            seat.armor = (seat.armor || 0) + 1;
+            log('♻️ ' + seat.hero.name + '【回收】弃置' + cardDesc(_hsC2) + '，获得1点护甲(共' + seat.armor + '点)');
+            render2v2Battle();
+          }
+        }
+        if (!seat._usedQiangtoucao && aliveEnemies.length &&
+          !h.some(function(c) {
+            return isKill(c);
+          })) {
+          seat._usedQiangtoucao = true;
+          log('🌿 ' + seat.hero.name + '【墙头草】令所有敌方猜测其手里有没有【杀】（实际没有）');
+          getAliveEnemySeats(seatIdx).forEach(function(_qi) {
+            if (!seats[_qi].alive) return;
+            if (Math.random() < 0.5) {
+              log('🌿 ' + seats[_qi].hero.name + '猜有——猜错了！视为对其使用一张【雷杀】');
+              takeDamage2v2(_qi, 1, seatIdx);
+            } else {
+              log('🌿 ' + seats[_qi].hero.name + '猜没有——猜对了，无事发生');
+            }
+          });
+          if (gameOver || !seat.alive) return;
+          render2v2Battle();
+        }
+      }
       var duIdx = h.findIndex(function(c) {
         return c.effect === 'duel';
       });
-      
+
       if (seat.hero.id === 'chensicong') {
         if (!seat._hasUsedXiujia && seat.hp > 2 && seat.armor < 2) {
           seat._hasUsedXiujia = true;
@@ -29123,6 +29433,9 @@ gameOver = false;      my2v2SeatIndex = mySeatIndex;
         drawCardToSeat(s, 4 + (s === seats[0] ? _cons2v2 : 0));
       });
       if (_cons2v2) log('⭐ 命星2层生效：初始手牌+2');
+      seats.forEach(function(s) {
+        if (s.hero.id === 'mengchensicong' && s._disabledSkills.indexOf('低矮植物') === -1) triggerSkill_DiaiwuZhiwu2v2(s);
+      });
       gameState.myHand = seats[0].hand;
       document.getElementById('battle-page').classList.add('mode-2v2');
       document.getElementById('battle-2v2-top').style.display = 'grid';
@@ -29274,6 +29587,8 @@ gameOver = false;      my2v2SeatIndex = mySeatIndex;
 
       seat._killCountThisTurn = 0;
       seat._zhiDmgTurn = 0;
+      seat._usedYizhu = false;
+      seat._usedQiangtoucao = false;
       seat._usedWineAi = false;
       seat._gytDealtDamage = false;
       seat._bazhangFree = false;
@@ -29938,6 +30253,12 @@ sync2v2State();
       // 守恒：每失去X张手牌摸X张（通过手牌数变化检测）
       seats.forEach(function(s) {
         if (!s) return;
+        if (s.alive && s.hero.id === 'mengchensicong' && s._consPrevHand !== undefined && s._consPrevHand - s.hand
+          .length > 0 && s._disabledSkills.indexOf('守衡') === -1) {
+          var _kc3 = s._consPrevHand - s.hand.length;
+          drawCardToSeat(s, _kc3);
+          log('⚖️ ' + s.hero.name + '【守衡】失去' + _kc3 + '张牌，摸' + _kc3 + '张');
+        }
         if (s.alive && s.hero.id === 'shengshixuyifeng' && s._consPrevHand !== undefined && s._consPrevHand - s.hand
           .length > 0) {
           var _kc = s._consPrevHand - s.hand.length;
@@ -30209,6 +30530,14 @@ sync2v2State();
           mk2v2Btn('🐱猫猫头(' + (seats[0]._maomao || 0) + ')', '#e17055', canUse && (seats[0]._maomao || 0) > 0,
             use2v2Skill_Maomaotou);
         }
+        if (hid0 === 'mengchensicong') {
+          mk2v2Btn('🌙易主', '#8e44ad', canUse && !seats[0]._usedYizhu && seats[0].hand.length > 0,
+            use2v2Skill_Yizhu);
+          mk2v2Btn('♻️回收', '#16a085', canUse && seats[0].hand.some(function(c) {
+            return c.effect.indexOf('armor') === 0;
+          }), use2v2Skill_Huishou);
+          mk2v2Btn('🌿墙头草', '#27ae60', canUse && !seats[0]._usedQiangtoucao, use2v2Skill_Qiangtoucao);
+        }
         if (hid0 === 'guyutong') {
           mk2v2Btn('🥖八丈', '#a0522d', canUse && seats[0].hand.some(function(c) {
             return isWeapon(c);
@@ -30336,6 +30665,170 @@ sync2v2State();
           render2v2Battle();
         }
       }]);
+    }
+
+    function triggerSkill_DiaiwuZhiwu2v2(seat) {
+      var sIdx = seats.indexOf(seat);
+      var jc = judgeDrawCard();
+      if (!jc) return;
+      discardCard(jc);
+      log('🌿 ' + seat.hero.name + '【低矮植物】判定' + cardDesc(jc));
+      var foes = seats.map(function(x, i) {
+        return i;
+      }).filter(function(i) {
+        return seats[i] && seats[i].alive && (i < 2) !== (sIdx < 2);
+      });
+      if (jc.suit === '♠') {
+        if (!foes.length) return;
+        var _tp = foes[0];
+        foes.forEach(function(i) {
+          if (seats[i].maxHp < seats[_tp].maxHp) _tp = i;
+        });
+        seats[_tp].maxHp = Math.min(seats[_tp].maxHp, 4);
+        if (seats[_tp].hp > seats[_tp].maxHp) seats[_tp].hp = seats[_tp].maxHp;
+        log('🌿 【低矮植物】黑桃：' + seats[_tp].hero.name + '体力上限降至' + seats[_tp].maxHp);
+      } else if (jc.suit === '♥') {
+        if (!foes.length) return;
+        seat.maxHp = seats[foes[0]].maxHp;
+        if (seat.hp > seat.maxHp) seat.hp = seat.maxHp;
+        log('🌿 【低矮植物】红桃：' + seat.hero.name + '体力上限与对面相等(' + seat.maxHp + ')');
+      } else if (jc.suit === '♣') {
+        var n = 0;
+        foes.forEach(function(i) {
+          while (seats[i].hand.length) {
+            seat.hand.push(seats[i].hand.pop());
+            n++;
+          }
+        });
+        log('🌿 【低矮植物】梅花：' + seat.hero.name + '获得对面所有手牌(' + n + '张)');
+      } else {
+        var c = {};
+        var src = cardEffects.wuzhongshengyou;
+        for (var k in src) c[k] = src[k];
+        c.id = Date.now() + 40;
+        c.suit = SUITS[Math.floor(Math.random() * 4)];
+        c.rank = RANKS[Math.floor(Math.random() * 13)];
+        seat.hand.push(c);
+        log('🌿 【低矮植物】方片：' + seat.hero.name + '获得一张【无中生有】');
+      }
+      render2v2Battle();
+    }
+
+    function _mcsYizhuResult2v2(seat, tIdx, enC) {
+      if (isKill(enC) || isBasicEffect(enC.effect)) {
+        log('🌙 ' + seat.hero.name + '【易主】换来基本牌：本回合使用牌无距离限制');
+      } else if (isTrickCard(enC)) {
+        var got = 0,
+          names = [];
+        for (var t = 0; t < discardPile.length && got < 4;) {
+          if (isTrickCard(discardPile[t])) {
+            var tc = discardPile.splice(t, 1)[0];
+            seat.hand.push(tc);
+            names.push(tc.name);
+            got++;
+          } else t++;
+        }
+        log('🌙 ' + seat.hero.name + '【易主】换来锦囊牌：从弃牌堆获得' + (got ? names.join('、') : '0张'));
+        if (seats[tIdx] && seats[tIdx].alive) {
+          log('🌙 ' + seat.hero.name + '【易主】' + seats[tIdx].hero.name + '失去1点体力');
+          loseHpSeat2v2(seats[tIdx], 1, '易主');
+        }
+      } else if (enC.effect.indexOf('weapon') === 0 || enC.effect.indexOf('armor') === 0) {
+        var wv = {};
+        for (var k1 in cardEffects.zhugeliannu) wv[k1] = cardEffects.zhugeliannu[k1];
+        wv.id = Date.now() + 51;
+        wv.virtual = true;
+        var av = {};
+        for (var k2 in cardEffects.baiyinshizi) av[k2] = cardEffects.baiyinshizi[k2];
+        av.id = Date.now() + 52;
+        av.virtual = true;
+        seat.equip.weapon = wv;
+        seat.equip.armor = av;
+        seat.armor = (seat.armor || 0) + 2;
+        log('🌙 ' + seat.hero.name + '【易主】换来装备牌：装备【诸葛连弩】【白银狮子】，获得2点护甲');
+      } else {
+        log('🌙 ' + seat.hero.name + '【易主】换来的牌没有对应效果');
+      }
+    }
+
+    function use2v2Skill_Yizhu() {
+      var seat = seats[0];
+      if (!seat || !seat.alive || seat._disabledSkills.indexOf('易主') !== -1) return;
+      if (currentTurnSeat !== 0 || gameOver || seat._usedYizhu || !seat.hand.length) return;
+      var targets = seats.map(function(x, i) {
+        return i;
+      }).filter(function(i) {
+        return i !== 0 && seats[i] && seats[i].alive && seats[i].hand.length;
+      });
+      if (!targets.length) return alert('🌙 【易主】没有可交换手牌的目标');
+      var doSwap = function(tIdx) {
+        seat._usedYizhu = true;
+        var mi = Math.floor(Math.random() * seat.hand.length);
+        var ei = Math.floor(Math.random() * seats[tIdx].hand.length);
+        var myC = seat.hand.splice(mi, 1)[0];
+        var enC = seats[tIdx].hand.splice(ei, 1)[0];
+        seat.hand.push(enC);
+        seats[tIdx].hand.push(myC);
+        log('🌙 ' + seat.hero.name + '【易主】用' + cardDesc(myC) + '与' + seats[tIdx].hero.name + '交换了' +
+          cardDesc(enC));
+        _mcsYizhuResult2v2(seat, tIdx, enC);
+        render2v2Battle();
+      };
+      if (targets.length === 1) doSwap(targets[0]);
+      else show2v2TargetSelect('🌙 易主 · 选择交换目标', '随机交换对方一张手牌，按换来的牌结算', true, true, false, doSwap);
+    }
+
+    function use2v2Skill_Huishou() {
+      var seat = seats[0];
+      if (!seat || !seat.alive || seat._disabledSkills.indexOf('回收') !== -1) return;
+      if (currentTurnSeat !== 0 || gameOver) return;
+      var ai = -1;
+      for (var i = 0; i < seat.hand.length; i++) {
+        if (seat.hand[i].effect.indexOf('armor') === 0) { ai = i; break; }
+      }
+      if (ai === -1) return alert('♻️ 【回收】需要一张防具牌');
+      var c = seat.hand.splice(ai, 1)[0];
+      discardCard(c);
+      seat.armor = (seat.armor || 0) + 1;
+      log('♻️ ' + seat.hero.name + '【回收】弃置' + cardDesc(c) + '，获得1点护甲(共' + seat.armor + '点)');
+      render2v2Battle();
+    }
+
+    function use2v2Skill_Qiangtoucao() {
+      var seat = seats[0];
+      if (!seat || !seat.alive || seat._disabledSkills.indexOf('墙头草') !== -1) return;
+      if (currentTurnSeat !== 0 || gameOver || seat._usedQiangtoucao) return;
+      seat._usedQiangtoucao = true;
+      var hasKill = seat.hand.some(function(c) {
+        return isKill(c);
+      });
+      var queue = getAliveEnemySeats(0).slice();
+      log('🌿 ' + seat.hero.name + '【墙头草】让' + queue.length + '名敌人猜测其手里有没有【杀】（实际' + (hasKill ?
+        '有' : '没有') + '）');
+      var step = function() {
+        if (!queue.length || gameOver) {
+          render2v2Battle();
+          return;
+        }
+        var t = queue.shift();
+        var guessHas = Math.random() < 0.5;
+        var correct = guessHas === hasKill;
+        log('🌿 ' + seats[t].hero.name + '猜' + (guessHas ? '有' : '没有') + '——猜' + (correct ? '对，无事发生' : '错！'));
+        if (correct) {
+          setTimeout(step, 350);
+          return;
+        }
+        var lk = {};
+        var src = cardEffects.thunder_kill;
+        for (var k in src) lk[k] = src[k];
+        lk.id = Date.now() + 60 + t;
+        lk.virtual = true;
+        log('🌿 【墙头草】视为对' + seats[t].hero.name + '使用一张【雷杀】');
+        defend2v2(t, 1, lk, 0, function() {
+          setTimeout(step, 350);
+        }, false);
+      };
+      step();
     }
 
     function init2v2SeatSkills(seat) {
@@ -30503,7 +30996,10 @@ sync2v2State();
       }
       if (hid === 'xuzongwei' || hid === 'yuchengxiao' || hid === 'hajifeng') return 999;
       if (hid === 'wangsheng') return 4;
-      if (hid === 'zhisunliangcheng') return 3 + (heroConstellation('zhisunliangcheng') >= 4 ? 1 : 0);
+      if (hid === 'zhisunliangcheng') {
+        if (hasW) return 999; // 诸葛连弩：出杀无次数限制
+        return 3 + (heroConstellation('zhisunliangcheng') >= 4 ? 1 : 0);
+      }
       return hasW ? 999 : 1;
     }
 
@@ -32737,7 +33233,7 @@ sync2v2State();
           triggerSkill_Dayun();
         }
       });
-      if ((userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) altBtns.push({
+      if (currentGameMode !== 'maotou' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) altBtns.push({
         text: '💎 复活币(满血复活)',
         color: '#f39c12',
         action: function() {
@@ -33780,6 +34276,8 @@ sync2v2State();
 
     function applyShenfenAura1v1() {
       gameState._sfMaCut = false;
+      // 十日革命十关共用一条命：身份证光环仅第1关生效（体力上限随血量沿用，不重复叠加）
+      if (currentGameMode === 'maotou' && maotouRun && maotouRun.level > 1) return;
       try {
         if (!userProfile.shenfenEquipped) return;
         if (!((userProfile.inventory && userProfile.inventory['shenfen']) || 0)) return;
@@ -33851,6 +34349,16 @@ sync2v2State();
         dmg += gameState.enemyDwdDamageBonus;
         log('🐉【大胃袋】敌伤害+' + gameState.enemyDwdDamageBonus + '(共' + dmg + '点)');
       }
+      // 梦·陈思聪【反叛】：对【面】阵营角色的伤害永久+1
+      if (!isMe && gameState.heroId === 'mengchensicong' && !skillSealedMe('反叛')) {
+        var _ehM = HEROES.find(function(x) {
+          return x.id === gameState.enemyHeroId;
+        });
+        if (_ehM && _ehM.faction === '面') {
+          dmg += 1;
+          log('🌙 【反叛】对【面】阵营伤害+1(共' + dmg + '点)');
+        }
+      }
       // 马丁【治政·阳】：造成的伤害+1
       if (!isMe && gameState.heroId === 'mading' && gameState.maZhizhengYang && gameState.myHp > 0) {
         dmg += 1;
@@ -33863,6 +34371,21 @@ sync2v2State();
         log('🌌【飞升】免疫了' + dmg + '点伤害！');
         renderBattle();
         return false;
+      }
+      if (!isMe && gameState.enemyHeroId === 'chenminghan' && (gameState.enemyChenFeishengTurns || 0) > 0) {
+        log('🌌 敌【飞升】免疫了' + dmg + '点伤害！');
+        renderBattle();
+        return false;
+      }
+      // 梦·陈思聪【反叛】（敌方持有）：对【面】阵营伤害+1
+      if (isMe && gameState.enemyHeroId === 'mengchensicong' && !skillSealedEnemy('反叛')) {
+        var _pmM = HEROES.find(function(x) {
+          return x.id === gameState.heroId;
+        });
+        if (_pmM && _pmM.faction === '面') {
+          dmg += 1;
+          log('🌙 敌【反叛】对【面】阵营伤害+1(共' + dmg + '点)');
+        }
       }
       if (!isMe && gameState.heroId === 'chenminghan' && chenHasJuejue()) {
         log('⚔️【绝决】你造成的伤害视为失去体力（无视免疫伤害）');
@@ -33920,6 +34443,12 @@ sync2v2State();
       if (isMe) {
         gameState.myHp -= dmg;
         gameState._maotouDmgMe = (gameState._maotouDmgMe || 0) + dmg;
+        if (gameState.enemyHeroId === 'zhisunliangcheng' && !skillSealedEnemy('扬志')) {
+          gameState.zhiDmgTurnEnemy = (gameState.zhiDmgTurnEnemy || 0) + dmg;
+          gameState.enemyMaomao = (gameState.enemyMaomao || 0) + dmg;
+          drawCard('enemy', dmg);
+          log('🐱 敌【扬志】造成' + dmg + '点伤害，摸' + dmg + '张牌(猫猫+' + dmg + ')');
+        }
       } else {
         gameState.enemyHp -= dmg;
         _trackDmgTask(dmg);
@@ -34113,6 +34642,11 @@ sync2v2State();
       }
       if (isMe && gameState.heroId === 'chenminghan' && (gameState.chenFeishengTurns || 0) > 0) {
         log('🌌【飞升】免疫了【' + skillName + '】的体力流失！');
+        renderBattle();
+        return 0;
+      }
+      if (!isMe && gameState.enemyHeroId === 'chenminghan' && (gameState.enemyChenFeishengTurns || 0) > 0) {
+        log('🌌 敌【飞升】免疫了【' + skillName + '】的体力流失！');
         renderBattle();
         return 0;
       }
@@ -34455,6 +34989,7 @@ sync2v2State();
       else if (gameState.heroId === 'wangsheng') pe.innerHTML = '🧠无谋|👻武魂|🦴狂骨|⚔️连斩|🔄反客为主';
       else if (gameState.heroId === 'zhisunliangcheng') pe.innerHTML = '🌟志昂|⚔️连击|🔥扬志|🐱猫猫头(' + (gameState
         .myMaomao || 0) + ')|🏁竟选';
+      else if (gameState.heroId === 'mengchensicong') pe.innerHTML = '🌙易主|♻️回收|⚖️守衡|🌿墙头草|🎋低矮植物|🔥反叛';
       else if (gameState.heroId === 'manhongyi') pe.innerHTML = '🍯糖浆|🍬糖衣|🗡️背刺|🚫禁桃';
       else if (gameState.heroId === 'liyucheng') pe.innerHTML = '😎彦祖|🔥豪情|🎁好施|🗡️藏刀';
       else if (gameState.heroId === 'xuzongwei') pe.innerHTML = '👑皇威|❤️归心|🚫放逐|🌟盛哉|⚔️当先';
@@ -34575,6 +35110,34 @@ sync2v2State();
         b1.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.myShouban <= 0;
         b1.onclick = useSkill_Shouban;
         bar.appendChild(b1);
+      }
+      if (gameState.heroId === 'mengchensicong') {
+        var byz = document.createElement('button');
+        byz.className = 'skill-btn';
+        byz.style.background = '#8e44ad';
+        byz.innerText = '🌙易主';
+        byz.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.usedYizhu ||
+          !gameState.myHand.length || !gameState.enemyHand.length;
+        byz.onclick = useSkill_Yizhu;
+        bar.appendChild(byz);
+        var bhs = document.createElement('button');
+        bhs.className = 'skill-btn';
+        bhs.style.background = '#16a085';
+        bhs.innerText = '♻️回收';
+        bhs.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || !gameState.myHand
+          .some(function(c) {
+            return c.effect.indexOf('armor') === 0;
+          });
+        bhs.onclick = useSkill_Huishou;
+        bar.appendChild(bhs);
+        var bqt = document.createElement('button');
+        bqt.className = 'skill-btn';
+        bqt.style.background = '#27ae60';
+        bqt.innerText = '🌿墙头草';
+        bqt.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState
+          .usedQiangtoucao;
+        bqt.onclick = useSkill_Qiangtoucao;
+        bar.appendChild(bqt);
       }
       if (gameState.heroId === 'zhisunliangcheng') {
         var bmt = document.createElement('button');
@@ -36076,6 +36639,8 @@ sync2v2State();
 
     function startFirstTurnAfterMulligan() {
       applyShenfenAura1v1();
+      triggerSkill_DiaiwuZhiwu();
+      triggerSkill_DiaiwuZhiwuEnemy();
       triggerChuyin('me');
       triggerXianshangZuozhe('me', function() {
         if (checkWin()) return;
@@ -36364,16 +36929,29 @@ sync2v2State();
         gameState.enemyHp += 1;
         gameState.enemyMaxHp += 1;
       }
-      drawCard('me', 4);
-      if (heroConstellation(hero.id) >= 2) {
-        drawCard('me', 2);
-        log('⭐ 命星2层生效：初始手牌+2');
-      }
-      if (hero.id === 'yuanyuming' && yumTangActive(true) && !skillSealedMe('装糖')) {
-        drawCard('me', 5);
-        log('🍬 【装糖】初始手牌+5');
+      var _mtCarry = (currentGameMode === 'maotou' && typeof maotouRun !== 'undefined' && maotouRun && maotouRun.carry) ?
+        maotouRun.carry : null;
+      if (!_mtCarry) {
+        drawCard('me', 4);
+        if (heroConstellation(hero.id) >= 2) {
+          drawCard('me', 2);
+          log('⭐ 命星2层生效：初始手牌+2');
+        }
+        if (hero.id === 'yuanyuming' && yumTangActive(true) && !skillSealedMe('装糖')) {
+          drawCard('me', 5);
+          log('🍬 【装糖】初始手牌+5');
+        }
       }
       drawCard('enemy', 4);
+      if (_mtCarry) {
+        gameState.myHp = Math.max(1, Math.min(_mtCarry.maxHp, _mtCarry.hp));
+        gameState.myMaxHp = _mtCarry.maxHp;
+        gameState.myHand = _mtCarry.hand.slice();
+        if ((hero.faction || '') === '马') gameState._sfMaCut = true; // 身份证光环仅首关结算，沿用其效果
+        if (maotouRun) maotouRun.carry = null;
+        log('🔥 十日革命 第' + (maotouRun ? maotouRun.level : '?') + '关：沿用上一关 血量' + gameState.myHp + '/' + gameState.myMaxHp +
+          ' · 手牌' + gameState.myHand.length + '张');
+      }
       if (AI_CONS_LEVEL >= 2) {
         drawCard('enemy', 2);
       }
@@ -36386,7 +36964,7 @@ sync2v2State();
       document.getElementById('battle-2v2-right').style.display = 'none';
       document.getElementById('battle-1v1-top').style.display = 'flex';
       renderBattle();
-      var mt = currentGameMode === 'rank' ? '2v2' : (currentGameMode === 'arena' ? '演武' : (currentGameMode === 'tutorial' ? '新手教程' : '主线'));
+      var mt = currentGameMode === 'rank' ? '2v2' : (currentGameMode === 'arena' ? '演武' : (currentGameMode === 'tutorial' ? '新手教程' : (currentGameMode === 'maotou' ? '十日革命·第' + (selectedMaotouLevel || 1) + '关' : '主线')));
       document.getElementById('battle-title').innerHTML = '⚔️ ' + mt + ' | ' + getDisplayNickname() + '【' + hero.name +
         '】VS【' + eh.name + '】';
       if (currentGameMode === 'arena' && AI_CONS_LEVEL > 0) {
@@ -36403,7 +36981,7 @@ sync2v2State();
       if (eh.id === 'chenqilong') {
         chen1v1DwdJudge('enemy');
       }
-      if (hero.id === 'zhangchenrui') {
+      if (hero.id === 'zhangchenrui' && !_mtCarry) {
         gameState.isProcessing = true;
         setTimeout(function() {
           showModal('🚀 创新', '游戏开始：标记一名角色，你对其造成的任意伤害永久+1', [{
@@ -36411,6 +36989,7 @@ sync2v2State();
             color: '#e74c3c',
             action: function() {
               gameState.chuangxinTarget = 'enemy';
+              if (currentGameMode === 'maotou' && maotouRun) maotouRun.chuangxin = 'enemy';
               log('🚀 【创新】标记了' + eh.name);
               closeModal();
               gameState.isProcessing = false;
@@ -36422,6 +37001,7 @@ sync2v2State();
             color: '#3498db',
             action: function() {
               gameState.chuangxinTarget = 'me';
+              if (currentGameMode === 'maotou' && maotouRun) maotouRun.chuangxin = 'me';
               log('🚀 【创新】标记了自己');
               closeModal();
               gameState.isProcessing = false;
@@ -36432,7 +37012,7 @@ sync2v2State();
         }, 300);
         return;
       }
-      if (hero.id === 'hajifeng') {
+      if (hero.id === 'hajifeng' && !_mtCarry) {
         gameState.isProcessing = true;
         setTimeout(function() {
           showModal('🐝 抉择', '选择你的路线：', [{
@@ -36440,6 +37020,7 @@ sync2v2State();
             color: '#e74c3c',
             action: function() {
               gameState.hajiChoice = 'backstab';
+              if (currentGameMode === 'maotou' && maotouRun) maotouRun.hajiChoice = 'backstab';
               log('🐝 【抉择】选择背刺，获得[杀人蜂]');
               closeModal();
               gameState.isProcessing = false;
@@ -36451,6 +37032,7 @@ sync2v2State();
             color: '#3498db',
             action: function() {
               gameState.hajiChoice = 'disarm';
+              if (currentGameMode === 'maotou' && maotouRun) maotouRun.hajiChoice = 'disarm';
               log('🐝 【抉择】选择缴械，获得[哈基峰]限定技');
               closeModal();
               gameState.isProcessing = false;
@@ -36463,6 +37045,19 @@ sync2v2State();
       }
       if (hero.id === 'chenqilong') {
         chen1v1DwdJudge('me');
+      }
+      if (_mtCarry) {
+        // 十日革命连闯：沿用第1关的开局选择，跳过调度直接进入回合
+        if (hero.id === 'zhangchenrui' && maotouRun && maotouRun.chuangxin) {
+          gameState.chuangxinTarget = maotouRun.chuangxin;
+          if (gameState.chuangxinTarget === 'enemy') log('🚀 【创新】标记了' + eh.name);
+        }
+        if (hero.id === 'hajifeng' && maotouRun && maotouRun.hajiChoice) {
+          gameState.hajiChoice = maotouRun.hajiChoice;
+          log('🐝 【抉择】沿用第1关选择：' + (maotouRun.hajiChoice === 'backstab' ? '背刺' : '缴械'));
+        }
+        startFirstTurnAfterMulligan();
+        return;
       }
       showMulliganPanel();
     }
@@ -36731,6 +37326,10 @@ sync2v2State();
         drawCard('me', 1);
         log('⚖️ 【守恒】失去' + card.name + '，摸1张');
       }
+      if (gameState.heroId === 'mengchensicong' && card && !skillSealedMe('守衡')) {
+        drawCard('me', 1);
+        log('⚖️ 【守衡】失去' + card.name + '，摸1张');
+      }
     }
 
     function enemyLoseCard(card, reason) {
@@ -36746,6 +37345,10 @@ sync2v2State();
       if (gameState.enemyHeroId === 'shengshixuyifeng' && card && !card.virtual) {
         drawCard('enemy', 1);
         log('⚖️ 敌【守恒】失去' + card.name + '，摸1张');
+      }
+      if (gameState.enemyHeroId === 'mengchensicong' && !skillSealedEnemy('守衡')) {
+        drawCard('enemy', 1);
+        log('🌙 敌【守衡】每失去1张牌摸1张');
       }
     }
 
@@ -37788,6 +38391,130 @@ sync2v2State();
           renderBattle();
         }
       }]);
+    }
+
+    function triggerSkill_DiaiwuZhiwu() {
+      if (gameState.heroId !== 'mengchensicong' || skillSealedMe('低矮植物')) return;
+      var jc = judgeDrawCard();
+      if (!jc) return;
+      discardCard(jc);
+      log('🌿 【低矮植物】判定' + cardDesc(jc));
+      if (jc.suit === '♠') {
+        gameState.enemyMaxHp = Math.min(gameState.enemyMaxHp, 4);
+        if (gameState.enemyHp > gameState.enemyMaxHp) gameState.enemyHp = gameState.enemyMaxHp;
+        log('🌿 【低矮植物】黑桃：敌人体力上限降至' + gameState.enemyMaxHp);
+      } else if (jc.suit === '♥') {
+        gameState.myMaxHp = gameState.enemyMaxHp;
+        if (gameState.myHp > gameState.myMaxHp) gameState.myHp = gameState.myMaxHp;
+        log('🌿 【低矮植物】红桃：你的体力上限与敌人相等(' + gameState.myMaxHp + ')');
+      } else if (jc.suit === '♣') {
+        var _n = gameState.enemyHand.length;
+        while (gameState.enemyHand.length) gameState.myHand.push(gameState.enemyHand.pop());
+        log('🌿 【低矮植物】梅花：你获得敌人所有手牌(' + _n + '张)');
+      } else {
+        var c = {};
+        var src = cardEffects.wuzhongshengyou;
+        for (var k in src) c[k] = src[k];
+        c.id = Date.now() + 40;
+        c.suit = SUITS[Math.floor(Math.random() * 4)];
+        c.rank = RANKS[Math.floor(Math.random() * 13)];
+        gameState.myHand.push(c);
+        log('🌿 【低矮植物】方片：你获得一张【无中生有】');
+      }
+      renderBattle();
+    }
+
+    function useSkill_Yizhu() {
+      if (skillSealedMe('易主')) { alert('【易主】已被封禁'); return; }
+      _skillResetTimer();
+      if (!gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.skipPlay) return;
+      if (gameState.usedYizhu) return;
+      if (!gameState.myHand.length || !gameState.enemyHand.length) return alert('🌙 【易主】双方都需要有手牌才能交换');
+      gameState.usedYizhu = true;
+      var mi = Math.floor(Math.random() * gameState.myHand.length);
+      var ei = Math.floor(Math.random() * gameState.enemyHand.length);
+      var myC = gameState.myHand.splice(mi, 1)[0];
+      var enC = gameState.enemyHand.splice(ei, 1)[0];
+      gameState.myHand.push(enC);
+      gameState.enemyHand.push(myC);
+      playerLoseCard(myC, 'discard');
+      log('🌙 【易主】你用' + cardDesc(myC) + '与敌人交换了' + cardDesc(enC));
+      if (isKill(enC) || isBasicEffect(enC.effect)) {
+        log('🌙 【易主】换来基本牌：你本回合对其使用牌无距离限制');
+      } else if (isTrickCard(enC)) {
+        var got = 0,
+          names = [];
+        for (var t = 0; t < discardPile.length && got < 4;) {
+          if (isTrickCard(discardPile[t])) {
+            var tc = discardPile.splice(t, 1)[0];
+            gameState.myHand.push(tc);
+            names.push(tc.name);
+            got++;
+          } else t++;
+        }
+        log('🌙 【易主】换来锦囊牌：从弃牌堆获得' + (got ? names.join('、') : '0张（弃牌堆无锦囊）'));
+        log('🌙 【易主】敌人失去1点体力');
+        loseHp('enemy', 1, '易主');
+      } else if (enC.effect.indexOf('weapon') === 0 || enC.effect.indexOf('armor') === 0) {
+        var wv = {};
+        for (var k1 in cardEffects.zhugeliannu) wv[k1] = cardEffects.zhugeliannu[k1];
+        wv.id = Date.now() + 51;
+        wv.virtual = true;
+        var av = {};
+        for (var k2 in cardEffects.baiyinshizi) av[k2] = cardEffects.baiyinshizi[k2];
+        av.id = Date.now() + 52;
+        av.virtual = true;
+        gameState.myEquipment.weapon = wv;
+        gameState.myEquipment.armor = av;
+        gameState.myArmor = (gameState.myArmor || 0) + 2;
+        log('🌙 【易主】换来装备牌：装备【诸葛连弩】【白银狮子】，获得2点护甲');
+      } else {
+        log('🌙 【易主】换来的牌没有对应效果');
+      }
+      renderBattle();
+    }
+
+    function useSkill_Huishou() {
+      if (skillSealedMe('回收')) { alert('【回收】已被封禁'); return; }
+      _skillResetTimer();
+      if (!gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.skipPlay) return;
+      var ai = -1;
+      for (var i = 0; i < gameState.myHand.length; i++) {
+        if (gameState.myHand[i].effect.indexOf('armor') === 0) { ai = i; break; }
+      }
+      if (ai === -1) return alert('♻️ 【回收】需要一张防具牌');
+      var c = gameState.myHand.splice(ai, 1)[0];
+      discardCard(c);
+      playerLoseCard(c, 'discard');
+      gameState.myArmor = (gameState.myArmor || 0) + 1;
+      log('♻️ 【回收】弃置' + cardDesc(c) + '，获得1点护甲(共' + gameState.myArmor + '点)');
+      renderBattle();
+    }
+
+    function useSkill_Qiangtoucao() {
+      if (skillSealedMe('墙头草')) { alert('【墙头草】已被封禁'); return; }
+      _skillResetTimer();
+      if (!gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.skipPlay) return;
+      if (gameState.usedQiangtoucao) return;
+      gameState.usedQiangtoucao = true;
+      var hasKill = gameState.myHand.some(function(c) {
+        return isKill(c);
+      });
+      var guessHas = Math.random() < 0.5;
+      log('🌿 【墙头草】敌人猜测你手里' + (guessHas ? '有' : '没有') + '【杀】（实际' + (hasKill ? '有' : '没有') + '）');
+      if (guessHas === hasKill) {
+        log('🌿 【墙头草】猜对了，无事发生');
+        renderBattle();
+        return;
+      }
+      log('🌿 【墙头草】猜错了！视为对其使用一张【雷杀】');
+      var lk = {};
+      var src = cardEffects.thunder_kill;
+      for (var k in src) lk[k] = src[k];
+      lk.id = Date.now() + 60;
+      lk.virtual = true;
+      renderBattle();
+      enemyDefend(1, lk);
     }
 
     function useSkill_Shouban() {
@@ -39115,6 +39842,7 @@ sync2v2State();
             '手办') && Math.random() > 0.3) {
           gameState.enemyShouban--;
           log('🎀 敌人打出手办闪避');
+          aiEnemyGainShanbi1v1('【手办闪避】');
           handleKillDodged(dmg, ac);
           return;
         }
@@ -39147,18 +39875,21 @@ sync2v2State();
               discardCard(c2);
               tangyuCheck1v1(c2);
               log('🛡️ 【' + twoDodgeLbl + '】敌人打出两张闪抵御！');
+              aiEnemyGainShanbi1v1('【杀】');
               handleKillDodged(dmg, ac);
             } else {
               var c = gameState.enemyHand.splice(dIdx, 1)[0];
               discardCard(c);
               tangyuCheck1v1(c);
               log('⚠️ 【' + twoDodgeLbl + '】敌人仅一张闪，无法抵御！');
+              aiEnemyGainShanbi1v1('【杀】');
               handleKillHit(dmg, ac);
             }
           } else {
             var c = gameState.enemyHand.splice(dIdx, 1)[0];
             discardCard(c);
             log('🛡️ 敌人打出' + cardDesc(c) + '闪避');
+            aiEnemyGainShanbi1v1('【杀】');
             handleKillDodged(dmg, ac);
           }
         } else {
@@ -39728,6 +40459,8 @@ sync2v2State();
       gameState.gytDealtByMe = false;
       gameState.gytXuejiMeDone = false;
       gameState.zhiDmgTurn = 0;
+      gameState.usedYizhu = false;
+      gameState.usedQiangtoucao = false;
       if (gameState.heroId === 'zhisunliangcheng' && (gameState.myMaomao || 0) > 0 && !gameState._shizhiLogged) {
         gameState._shizhiLogged = true;
         log('🐱 【失志】你获得3层猫猫');
@@ -40742,6 +41475,14 @@ sync2v2State();
       gameState.enemyUsedQiangxi = false;
       gameState.enemyMaDongUsed = false;
       gameState.enemyMaJingUsed = false;
+      gameState.enemyUsedYizhu = false;
+      gameState.enemyUsedQiangtoucao = false;
+      gameState._enemyYinjianTurnUsed = false;
+      if ((gameState.enemyChenFeishengTurns || 0) > 0) {
+        gameState.enemyChenFeishengTurns--;
+        if (gameState.enemyChenFeishengTurns === 0) log('🌌 敌【飞升】保护效果结束');
+        else log('🌌 敌【飞升】免疫体力减少，剩余 ' + gameState.enemyChenFeishengTurns + ' 回合');
+      }
       gameState.gytDealtByEnemy = false;
       gameState.gytXuejiEnemyDone = false;
       gameState.enemyBazhangFree = false;
@@ -41675,6 +42416,76 @@ sync2v2State();
       return false;
     }
 
+    // AI辅助：敌方陈铭瀚响应时叠加闪避（灵动）
+    function aiEnemyGainShanbi1v1(reason) {
+      if (gameState.enemyHeroId !== 'chenminghan' || skillSealedEnemy('灵动')) return;
+      gameState.enemyShanbi = (gameState.enemyShanbi || 0) + 1;
+      log('💨 敌【灵动】响应' + reason + '，叠加1层闪避(共' + gameState.enemyShanbi + '层)');
+    }
+
+    // AI辅助：2v2飞升（任意座位发动）
+    function aiDoFeisheng2v2(srcIdx, tIdx) {
+      var seat = seats[srcIdx];
+      var t = seats[tIdx];
+      if (!seat || !t) return;
+      seat._usedFeisheng = true;
+      seat._feishengTurns = 2;
+      log('🌌【飞升】' + seat.hero.name + '发动！接下来2回合其免疫体力减少');
+      var dumped = [];
+      ['weapon', 'armor'].forEach(function(sl) {
+        if (t.equip[sl]) {
+          discardCard(t.equip[sl]);
+          dumped.push(t.equip[sl].name);
+          t.equip[sl] = null;
+        }
+      });
+      for (var i = t.hand.length - 1; i >= 0; i--) {
+        if (isTrickCard(t.hand[i])) {
+          discardCard(t.hand[i]);
+          dumped.push(t.hand[i].name);
+          t.hand.splice(i, 1);
+        }
+      }
+      log('🌌【飞升】' + t.hero.name + '弃置所有装备与锦囊牌' + (dumped.length ? '：' + dumped.join('、') : '(无)'));
+      t.hp = 0;
+      render2v2Battle();
+      promptForDying2v2(tIdx, srcIdx);
+    }
+
+    // AI辅助：敌方梦·陈思聪【低矮植物】开局判定
+    function triggerSkill_DiaiwuZhiwuEnemy() {
+      if (gameState.enemyHeroId !== 'mengchensicong' || skillSealedEnemy('低矮植物')) return;
+      var jc = judgeDrawCard();
+      if (!jc) return;
+      discardCard(jc);
+      log('🌿 敌【低矮植物】判定' + cardDesc(jc));
+      if (jc.suit === '♠') {
+        gameState.myMaxHp = Math.min(gameState.myMaxHp, 4);
+        if (gameState.myHp > gameState.myMaxHp) gameState.myHp = gameState.myMaxHp;
+        log('🌿 敌【低矮植物】黑桃：你的体力上限降至' + gameState.myMaxHp);
+        renderBattle();
+      } else if (jc.suit === '♥') {
+        gameState.enemyMaxHp = gameState.myMaxHp;
+        if (gameState.enemyHp > gameState.enemyMaxHp) gameState.enemyHp = gameState.enemyMaxHp;
+        log('🌿 敌【低矮植物】红桃：敌人体力上限与你相等(' + gameState.enemyMaxHp + ')');
+        renderBattle();
+      } else if (jc.suit === '♣') {
+        var _n = gameState.myHand.length;
+        for (var i = 0; i < _n; i++) gameState.enemyHand.push(gameState.myHand[i]);
+        gameState.myHand = [];
+        log('🌿 敌【低矮植物】梅花：敌人获得你的所有手牌(' + _n + '张)');
+        renderBattle();
+      } else {
+        var _wz = {};
+        for (var k in cardEffects.wuzhongshengyou) _wz[k] = cardEffects.wuzhongshengyou[k];
+        _wz.id = Date.now() + 80;
+        _wz.virtual = true;
+        gameState.enemyHand.push(_wz);
+        log('🌿 敌【低矮植物】方片：敌人获得一张【无中生有】');
+        renderBattle();
+      }
+    }
+
     function enemyAI_Skill(cb) {
       // 盛世徐翊峰AI：强袭（出牌阶段限一次，弃1张最低价值牌令你失去1点体力）
       if (gameState.enemyHeroId === 'shengshixuyifeng' && !gameState.enemyUsedQiangxi && !skillSealedEnemy('强袭') &&
@@ -42011,6 +42822,251 @@ sync2v2State();
           log('🥐 敌【烤颂】2张手牌当【无中生有】，摸2张');
           drawCard('enemy', 2);
           renderBattle();
+        }
+      }
+      /* ===== AI主动技·最大利益决策补全 ===== */
+      // 马丁AI：静(命星6)/动(命星5)/盒中无果(命星4限定)
+      if (gameState.enemyHeroId === 'mading') {
+        if (cons6On('mading', 'enemy') && !gameState.enemyMaJingUsed && (gameState.enemyDisabledSkills || []).indexOf(
+            '静') === -1) {
+          gameState.enemyMaJingUsed = true;
+          if (gameState.enemyHp < gameState.enemyMaxHp) {
+            gameState.enemyHp = Math.min(gameState.enemyMaxHp, gameState.enemyHp + 1);
+            log('🧘 敌【静】回复1点体力(' + gameState.enemyHp + '/' + gameState.enemyMaxHp + ')');
+          } else {
+            drawCard('enemy', 2);
+            log('🧘 敌【静】摸2张牌');
+          }
+          renderBattle();
+        }
+        if (cons5On('mading', 'enemy') && !gameState.enemyMaDongUsed && (gameState.enemyDisabledSkills || []).indexOf(
+            '动') === -1 && gameState.myHp > 0) {
+          gameState.enemyMaDongUsed = true;
+          log('🔥 敌【动】对你造成1点火焰伤害');
+          var _mdDead = takeDamage('me', 1);
+          renderBattle();
+          if (_mdDead || gameOver) {
+            resumeEnemyChain();
+            return;
+          }
+        }
+        if (cons4On('mading', 'enemy') && !gameState.enemyMaHzgUsed && (gameState.enemyDisabledSkills || []).indexOf(
+            '盒中无果') === -1 && gameState.myHp > 0 &&
+          (gameState.myHand.length >= 3 || gameState.myHp >= gameState.myMaxHp)) {
+          gameState.enemyMaHzgUsed = true;
+          gameState.myZicai = true;
+          log('📦 敌【盒中无果】你进入【自裁】！');
+          renderBattle();
+        }
+      }
+      // 哈基峰AI：失望（背刺路线获得；令玩家失去1体力、自回1体力、摸2张）
+      if (gameState.enemyHeroId === 'hajifeng' && gameState.enemyHasShiwang && !gameState.enemyHasUsedShiwang &&
+        !skillSealedEnemy('失望') && gameState.myHp > 0) {
+        gameState.enemyHasUsedShiwang = true;
+        var _swDead = takeDamage('me', 1);
+        log('😞 敌【失望】你失去1体力');
+        if (gameState.enemyHp < gameState.enemyMaxHp) {
+          gameState.enemyHp++;
+          log('😞 敌【失望】回复1体力(' + gameState.enemyHp + '/' + gameState.enemyMaxHp + ')');
+        }
+        drawCard('enemy', 2);
+        log('😞 敌【失望】摸2张牌');
+        renderBattle();
+        if (_swDead || gameOver) {
+          resumeEnemyChain();
+          return;
+        }
+      }
+      // 陈佳葳AI：阴间（窥视你的手牌并记住闪/杀数，辅助后续决策）
+      if (gameState.enemyHeroId === 'chenjiawei' && (gameState.enemyGhost || 0) >= 7 && !skillSealedEnemy('阴间') &&
+        !gameState._enemyYinjianTurnUsed) {
+        gameState._enemyYinjianTurnUsed = true;
+        var _pkDodge = gameState.myHand.filter(function(c) {
+          return c.effect === 'dodge';
+        }).length;
+        var _pkKill = gameState.myHand.filter(function(c) {
+          return isKill(c);
+        }).length;
+        gameState._aiPeek = {
+          dodge: _pkDodge,
+          kill: _pkKill,
+          turn: gameState.turnNumber
+        };
+        log('👁️ 敌【阴间】窥视了你的手牌（闪' + _pkDodge + '/杀' + _pkKill + '），知己知彼');
+      }
+      // 李昱诚AI：豪情（弃2张最低价值牌回1血）
+      if (gameState.enemyHeroId === 'liyucheng' && gameState.enemyHp < gameState.enemyMaxHp && gameState.enemyHand.length >=
+        4 && (gameState.enemyDisabledSkills || []).indexOf('豪情') === -1) {
+        var _hq2 = gameState.enemyHand.map(function(c, i) {
+          return {
+            i: i,
+            v: getCardValue(c)
+          };
+        }).sort(function(a, b) {
+          return a.v - b.v;
+        }).slice(0, 2).sort(function(a, b) {
+          return b.i - a.i;
+        });
+        _hq2.forEach(function(o) {
+          var _hc = gameState.enemyHand.splice(o.i, 1)[0];
+          discardCard(_hc);
+          enemyLoseCard(_hc, 'discard');
+        });
+        gameState.enemyHp = Math.min(gameState.enemyMaxHp, gameState.enemyHp + 1);
+        log('🔥 敌【豪情】弃2张回1血(' + gameState.enemyHp + '/' + gameState.enemyMaxHp + ')');
+        renderBattle();
+      }
+      // 志·孙量呈AI：猫猫头（牌少则无中生有，敌有牌则夺牌）
+      if (gameState.enemyHeroId === 'zhisunliangcheng' && (gameState.enemyMaomao || 0) > 0 && !skillSealedEnemy(
+          '猫猫头')) {
+        while ((gameState.enemyMaomao || 0) > 0) {
+          if (gameState.myHand.length && gameState.enemyHand.length >= 4) {
+            gameState.enemyMaomao--;
+            var _ri2 = Math.floor(Math.random() * gameState.myHand.length);
+            var _sc2 = gameState.myHand.splice(_ri2, 1)[0];
+            gameState.enemyHand.push(_sc2);
+            log('🐱 敌【猫猫头】获得你的' + cardDesc(_sc2));
+          } else {
+            gameState.enemyMaomao--;
+            drawCard('enemy', 2);
+            log('🐱 敌【猫猫头】视为【无中生有】，摸2张牌');
+          }
+        }
+        renderBattle();
+      }
+      // 陈铭瀚AI：灵动攒闪避→4层转飞升→对玩家发动
+      if (gameState.enemyHeroId === 'chenminghan') {
+        if ((gameState.enemyShanbi || 0) >= 4 && !gameState.enemyChenHasFeisheng) {
+          gameState.enemyShanbi -= 4;
+          gameState.enemyChenHasFeisheng = true;
+          log('💨 敌【灵动】4层闪避转化为限定技【飞升】！');
+        }
+        if (gameState.enemyChenHasFeisheng && !gameState.enemyChenUsedFeisheng && gameState.myHp > 0 &&
+          (gameState.myHp <= 2 || gameState.myEquipment.weapon || gameState.myEquipment.armor ||
+            gameState.myHand.some(function(c) {
+              return isTrickCard(c);
+            }))) {
+          gameState.enemyChenUsedFeisheng = true;
+          gameState.enemyChenFeishengTurns = 2;
+          log('🌌 敌【飞升】发动！接下来2回合免疫体力减少');
+          var _dumped = [];
+          ['weapon', 'armor'].forEach(function(sl) {
+            if (gameState.myEquipment[sl]) {
+              discardCard(gameState.myEquipment[sl]);
+              _dumped.push(gameState.myEquipment[sl].name);
+              gameState.myEquipment[sl] = null;
+            }
+          });
+          for (var _fi = gameState.myHand.length - 1; _fi >= 0; _fi--) {
+            if (isTrickCard(gameState.myHand[_fi])) {
+              discardCard(gameState.myHand[_fi]);
+              _dumped.push(gameState.myHand[_fi].name);
+              gameState.myHand.splice(_fi, 1);
+            }
+          }
+          log('🌌 敌【飞升】你弃置所有装备与锦囊牌' + (_dumped.length ? '：' + _dumped.join('、') : '(无)'));
+          gameState.myHp = 0;
+          renderBattle();
+          promptForDying();
+          return;
+        }
+      }
+      // 俞程潇AI：手办→杀（没杀时消耗1手办转化）
+      if (gameState.enemyHeroId === 'yuchengxiao' && gameState.enemyShouban > 0 && !skillSealedEnemy('手办') &&
+        !gameState.enemyHand.some(function(c) {
+          return isKill(c);
+        }) && gameState.myHp > 0) {
+        gameState.enemyShouban--;
+        var _sbv = {};
+        var _sbs = cardEffects.kill;
+        for (var _sk in _sbs) _sbv[_sk] = _sbs[_sk];
+        _sbv.id = Date.now() + 71;
+        _sbv.virtual = true;
+        gameState.enemyHand.push(_sbv);
+        log('🎀 敌【手办】消耗1手办，视为【杀】');
+      }
+      // 梦·陈思聪AI：易主/回收/墙头草
+      if (gameState.enemyHeroId === 'mengchensicong') {
+        if (!gameState.enemyUsedYizhu && gameState.enemyHand.length && gameState.myHand.length) {
+          gameState.enemyUsedYizhu = true;
+          var _mi = Math.floor(Math.random() * gameState.enemyHand.length);
+          var _ei = Math.floor(Math.random() * gameState.myHand.length);
+          var _myC = gameState.enemyHand.splice(_mi, 1)[0];
+          var _enC = gameState.myHand.splice(_ei, 1)[0];
+          gameState.enemyHand.push(_enC);
+          gameState.myHand.push(_myC);
+          enemyLoseCard(_myC, 'discard');
+          log('🌙 敌【易主】用' + cardDesc(_myC) + '与你交换了' + cardDesc(_enC));
+          if (isKill(_enC) || isBasicEffect(_enC.effect)) {
+            log('🌙 敌【易主】换来基本牌：本回合对你使用牌无距离限制');
+          } else if (isTrickCard(_enC)) {
+            var _gt = 0,
+              _gn = [];
+            for (var _t2 = 0; _t2 < discardPile.length && _gt < 4;) {
+              if (isTrickCard(discardPile[_t2])) {
+                var _tc = discardPile.splice(_t2, 1)[0];
+                gameState.enemyHand.push(_tc);
+                _gn.push(_tc.name);
+                _gt++;
+              } else _t2++;
+            }
+            log('🌙 敌【易主】换来锦囊牌：从弃牌堆获得' + (_gt ? _gn.join('、') : '0张（弃牌堆无锦囊）'));
+            log('🌙 敌【易主】你失去1点体力');
+            loseHp('me', 1, '易主');
+            if (gameOver) return;
+          } else if (_enC.effect && (_enC.effect.indexOf('weapon') === 0 || _enC.effect.indexOf('armor') === 0)) {
+            var _wv = {};
+            for (var _k1 in cardEffects.zhugeliannu) _wv[_k1] = cardEffects.zhugeliannu[_k1];
+            _wv.id = Date.now() + 51;
+            _wv.virtual = true;
+            var _av = {};
+            for (var _k2 in cardEffects.baiyinshizi) _av[_k2] = cardEffects.baiyinshizi[_k2];
+            _av.id = Date.now() + 52;
+            _av.virtual = true;
+            gameState.enemyEquipment.weapon = _wv;
+            gameState.enemyEquipment.armor = _av;
+            gameState.enemyArmor = (gameState.enemyArmor || 0) + 2;
+            log('🌙 敌【易主】换来装备牌：装备【诸葛连弩】【白银狮子】，获得2点护甲');
+          } else {
+            log('🌙 敌【易主】换来的牌没有对应效果');
+          }
+          renderBattle();
+        }
+        if ((gameState.enemyArmor || 0) < 2) {
+          var _hsIdx = gameState.enemyHand.findIndex(function(c) {
+            return c.effect && c.effect.indexOf('armor') === 0;
+          });
+          if (_hsIdx !== -1) {
+            var _hsC = gameState.enemyHand.splice(_hsIdx, 1)[0];
+            discardCard(_hsC);
+            enemyLoseCard(_hsC, 'discard');
+            gameState.enemyArmor = (gameState.enemyArmor || 0) + 1;
+            log('♻️ 敌【回收】弃置' + cardDesc(_hsC) + '，获得1点护甲(共' + gameState.enemyArmor + '点)');
+            renderBattle();
+          }
+        }
+        if (!gameState.enemyUsedQiangtoucao && gameState.myHp > 0 &&
+          !gameState.enemyHand.some(function(c) {
+            return isKill(c);
+          })) {
+          gameState.enemyUsedQiangtoucao = true;
+          log('🌿 敌【墙头草】让你猜测其手里有没有【杀】（实际没有）');
+          if (Math.random() < 0.5) {
+            log('🌿 你猜有——猜错了！视为对你使用一张【雷杀】');
+            var _lk = {};
+            var _src = cardEffects.thunder_kill;
+            for (var _k3 in _src) _lk[_k3] = _src[_k3];
+            _lk.id = Date.now() + 60;
+            _lk.virtual = true;
+            var _qtDead = takeDamage('me', 1);
+            renderBattle();
+            if (_qtDead || gameOver) {
+              resumeEnemyChain();
+              return;
+            }
+          } else {
+            log('🌿 你猜没有——猜对了，无事发生');
+          }
         }
       }
       if (cb) cb();
@@ -42763,6 +43819,14 @@ sync2v2State();
         gameState.skipDraw = true;
         log('🐱【猫叫】你被跳过了摸牌与出牌阶段');
       }
+      if (gameState.enemyHeroId === 'zhisunliangcheng' && (gameState.zhiDmgTurnEnemy || 0) >= 3 && gameState.enemyHp > 0) {
+        drawCard('enemy', 3);
+        var _jcE = cons4On('zhisunliangcheng', 'enemy') && !skillSealedEnemy('致远');
+        if (_jcE && gameState.enemyHp < gameState.enemyMaxHp) gameState.enemyHp++;
+        log('🐱 敌【竟选】本回合造成' + gameState.zhiDmgTurnEnemy + '点伤害，摸3张牌' + (_jcE ? '并回复1点体力' : ''));
+        renderBattle();
+      }
+      gameState.zhiDmgTurnEnemy = 0;
       gameState.enemyQixinDamageBonus = 0;
       log('--- 敌回合结束 ---');
       renderBattle();
