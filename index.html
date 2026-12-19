@@ -10930,10 +10930,36 @@ Resources:`;
       border-color: rgba(220, 180, 255, .4)
     }
 
-    .btn-puzzle {
+        .btn-puzzle {
       background: linear-gradient(165deg, #34d3b1 0%, #16a085 48%, #0b6e5d 100%);
       border-color: rgba(170, 255, 230, .45)
     }
+
+    .btn-expedition {
+      background: linear-gradient(165deg, #f7b733 0%, #e67e22 48%, #b9500f 100%);
+      border-color: rgba(255, 220, 130, .55)
+    }
+    .btn-expedition .bb-label { font-size: 18px; letter-spacing: 1px; padding-left: 1px }
+    .ym-dot { display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #f06a9b 0%, #b51d52 45%, #6b0b2d 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 1px 2px rgba(0,0,0,.4); }
+    #expedition-page { background: linear-gradient(180deg, rgba(18,24,38,.96), rgba(28,20,36,.96)); }
+    .exp-wrap { width: 100%; height: 100%; overflow-y: auto; padding: 18px 20px 40px; box-sizing: border-box; max-width: 980px; margin: 0 auto; }
+    .exp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .exp-head h2 { margin: 0; color: #ffd166; font-size: 24px; }
+    .exp-btn { background: linear-gradient(135deg, #f39c12, #d35400); border: none; border-radius: 10px; color: #fff; font-weight: 800; padding: 11px 20px; font-size: 15px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+    .exp-btn:disabled { filter: grayscale(.7); opacity: .55; cursor: not-allowed; }
+    .exp-btn-sub { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); box-shadow: none; font-weight: 600; }
+    .exp-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .exp-card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,209,102,.28); border-radius: 14px; padding: 16px 14px; cursor: pointer; transition: transform .12s, background .12s; color: #eee; }
+    .exp-card:hover { transform: translateY(-3px); background: rgba(255,209,102,.12); }
+    .exp-card .exp-ic { font-size: 32px; }
+    .exp-card h4 { margin: 8px 0 6px; color: #ffd166; font-size: 17px; }
+    .exp-card p { margin: 0; font-size: 12px; color: #c7cdd8; line-height: 1.6; }
+    .exp-panel { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 14px 16px; margin-top: 12px; color: #ddd; font-size: 13px; line-height: 1.8; }
+    .exp-track { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0; }
+    .exp-track span { flex: 1; min-width: 34px; text-align: center; padding: 6px 0; border-radius: 7px; font-size: 12px; background: rgba(255,255,255,.07); color: #999; }
+    .exp-track span.done { background: rgba(46,204,113,.28); color: #7bed9f; }
+    .exp-track span.cur { background: rgba(241,196,15,.3); color: #ffe082; font-weight: 800; }
+    @media (max-width: 720px) { .exp-grid3 { grid-template-columns: 1fr; } .main-content { flex-wrap: wrap; gap: 10px; align-content: center; } .main-content .big-btn { width: 29%; min-width: 94px; height: 116px; } }
 
     .btn-puzzle .bb-label {
       font-size: 17px;
@@ -15982,7 +16008,7 @@ Resources:`;
                 id="lobby-rank-change" class="rank-change"></span><span id="lobby-coins"
                 style="margin-left:8px;color:#f1c40f;">💰 0</span><span id="lobby-yuanbao"
                 style="margin-left:8px;color:#e67e22;"><img src="yuanbao.png" class="yb-ic"> 0</span><span id="lobby-jianghun"
-                style="margin-left:8px;color:#9b59b6;">🔮 0</span></span>
+                style="margin-left:8px;color:#9b59b6;">🔮 0</span><span id="lobby-yangmei" style="margin-left:8px;color:#ff6b9d;" title="杨梅：面包远征入场道具"></span></span>
             <div class="xp-bar-wrap" title="经验值">
               <div class="xp-bar-fill" id="xp-bar-fill"></div>
               <span class="xp-bar-text" id="xp-bar-text">0/115</span>
@@ -15992,8 +16018,7 @@ Resources:`;
       </div>
       <div class="main-content"><button class="big-btn btn-arena" onclick="openArenaMode()"><span class="bb-icon">⚔️</span><span class="bb-label">演武</span><span class="bb-sub">人机切磋</span></button><button
           class="big-btn btn-match" onclick="openLevelSelect()"><span class="bb-icon">🗡️</span><span class="bb-label">主线</span><span class="bb-sub">剧情关卡</span></button><button
-          class="big-btn btn-rank" onclick="open2v2Invite()"><span class="bb-icon">👥</span><span class="bb-label">2v2</span><span class="bb-sub">好友开黑</span></button><button
-          class="big-btn btn-puzzle" onclick="openPuzzleSelect()"><span class="bb-icon">🧩</span><span class="bb-label">残局破阵</span><span class="bb-sub">残局挑战</span></button></div>
+          class="big-btn btn-rank" onclick="open2v2Invite()"><span class="bb-icon">👥</span><span class="bb-label">2v2</span><span class="bb-sub">好友开黑</span></button><button class="big-btn btn-puzzle" onclick="openPuzzleSelect()"><span class="bb-icon">🧩</span><span class="bb-label">残局破阵</span><span class="bb-sub">残局挑战</span></button><button class="big-btn btn-expedition" onclick="openExpeditionPage()"><span class="bb-icon">🧭</span><span class="bb-label">面包远征</span><span class="bb-sub" id="lobby-exp-sub">肉鸽连闯</span></button></div>
       <div class="bottom-nav">
         <div class="nav-item" onclick="showHeroesPage()"><i>⚔️</i>武将</div>
         <div class="nav-item" onclick="openShopPage()"><i>🛒</i>商城</div>
@@ -16019,6 +16044,9 @@ Resources:`;
           <button class="modal-btn" style="background:#27ae60;" onclick="confirmArenaEnemy()">🚀 开始演武</button>
         </div>
       </div>
+    </div>
+        <div id="expedition-page" class="page">
+      <div class="exp-wrap" id="expedition-content"></div>
     </div>
     <div id="activity-page" class="page">
       <div class="activity-body">
@@ -16203,6 +16231,39 @@ Resources:`;
       <div class="level-list" id="level-list"></div>
     </div>
 
+    <style>
+      #tutorial-coach{display:none;margin:8px auto;padding:12px 16px;max-width:760px;border:1px solid #f1c40f;border-radius:12px;background:linear-gradient(135deg,rgba(42,32,12,.97),rgba(20,27,38,.97));box-shadow:0 5px 22px rgba(0,0,0,.35);text-align:left}
+      #tutorial-coach.show{display:block}
+      .tutorial-coach-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      #tutorial-coach-step{color:#f1c40f;font-weight:700;white-space:nowrap}
+      #tutorial-coach-goal{color:#fff;font-weight:700;flex:1;min-width:220px}
+      #tutorial-coach-exit{border:1px solid #8b95a5;border-radius:6px;background:transparent;color:#cbd3df;padding:4px 10px;cursor:pointer}
+      #tutorial-coach-why{margin:7px 0 0;color:#c8d2e1;font-size:13px;line-height:1.6}
+      #tutorial-coach-tip{margin:5px 0 0;color:#7ee2b8;font-size:13px;min-height:20px}
+      .tutorial-target{outline:3px solid #f1c40f!important;outline-offset:3px;animation:tutorialPulse 1s ease-in-out infinite alternate;position:relative;z-index:3}
+      @keyframes tutorialPulse{from{filter:brightness(1);box-shadow:0 0 4px rgba(241,196,15,.3)}to{filter:brightness(1.25);box-shadow:0 0 20px rgba(241,196,15,.85)}}
+      @media(max-width:600px){#tutorial-coach{margin:6px 4px;padding:10px}.tutorial-coach-head{gap:6px}#tutorial-coach-goal{min-width:160px;font-size:14px}#tutorial-coach-why{font-size:12px}}
+      #battle-sfx-toggle{border:1px solid rgba(241,196,15,.45);border-radius:999px;background:rgba(20,28,48,.9);color:#ffe082;padding:3px 10px;font-size:12px;cursor:pointer;margin-left:6px;vertical-align:middle}
+      #battle-sfx-toggle.off{color:#aeb7c6;border-color:rgba(174,183,198,.3)}
+      #combat-event-strip{display:none;max-width:680px;margin:6px auto 2px;padding:6px 12px;border-left:4px solid #f1c40f;border-radius:7px;background:rgba(14,21,36,.94);color:#fff;font-size:13px;font-weight:700;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+      #combat-event-strip.show{display:block}
+      #combat-event-strip.damage{border-left-color:#e74c3c}#combat-event-strip.heal{border-left-color:#2ecc71}#combat-event-strip.skill{border-left-color:#9b59b6}#combat-event-strip.card{border-left-color:#3498db}
+      #combat-float-layer{position:fixed;inset:0;z-index:180;pointer-events:none;overflow:hidden}
+      .combat-float{position:absolute;transform:translate(-50%,0);font-size:34px;font-weight:900;line-height:1;letter-spacing:1px;white-space:nowrap;text-shadow:0 2px 2px #000,0 0 12px rgba(0,0,0,.85);animation:combatFloatUp 1.12s cubic-bezier(.2,.8,.3,1) forwards}
+      .combat-float.damage{color:#ff6657}.combat-float.heal{color:#69f0ae;font-size:30px}
+      @keyframes combatFloatUp{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}16%{opacity:1;transform:translate(-50%,-10px) scale(1.16)}32%{transform:translate(-50%,-18px) scale(1)}100%{opacity:0;transform:translate(-50%,-88px) scale(.96)}}
+      #combat-event-banner{position:fixed;left:50%;top:84px;z-index:175;pointer-events:none;min-width:230px;max-width:min(430px,86vw);padding:10px 18px;border:1px solid rgba(241,196,15,.7);border-radius:12px;background:linear-gradient(135deg,rgba(35,24,52,.97),rgba(17,29,48,.97));box-shadow:0 8px 28px rgba(0,0,0,.48),0 0 18px rgba(241,196,15,.2);text-align:center;opacity:0;transform:translate(-50%,-12px) scale(.94);transition:opacity .18s ease,transform .2s ease}
+      #combat-event-banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+      #combat-event-banner.skill{border-color:rgba(187,143,255,.75)}#combat-event-banner.win{border-color:#f1c40f;background:linear-gradient(135deg,rgba(100,66,10,.97),rgba(45,31,15,.97))}#combat-event-banner.down{border-color:#e74c3c}
+      #combat-event-banner .ceb-main{display:block;color:#ffe082;font-size:20px;font-weight:900;letter-spacing:1px}
+      #combat-event-banner .ceb-sub{display:block;margin-top:4px;color:#e5ecf5;font-size:12px;line-height:1.4}
+      #low-hp-vignette{position:fixed;inset:0;z-index:155;pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 68px 18px rgba(192,39,45,.62)}
+      #low-hp-vignette.show{opacity:1;animation:combatDangerPulse 1.8s ease-in-out infinite}
+      @keyframes combatDangerPulse{0%,100%{opacity:.48}50%{opacity:.95}}
+      #battle-page.combat-screen-shake{animation:combatPageShake .28s ease}
+      @keyframes combatPageShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+      @media(max-width:600px){#combat-event-banner{top:64px;padding:8px 12px;min-width:200px}.combat-float{font-size:29px}#combat-event-strip{font-size:12px;padding:5px 9px}}
+    </style>
     <div id="battle-page" class="page">
       <div class="battle-2v2-grid" id="battle-2v2-top" style="display:none;">
         <div class="enemy-zone-wrap small" style="width:100%;">
@@ -16264,11 +16325,16 @@ Resources:`;
             style="color:#f1c40f;"></span></div>
         <div class="deck-info">📚 摸牌堆: <span id="draw-pile-count">0</span> | 🗑️ 弃牌堆: <span
             id="discard-pile-count">0</span></div>
-        <div id="phase-indicator"></div>
+        <div id="phase-indicator"><button id="battle-sfx-toggle" type="button" onclick="toggleBattleSfx()" title="切换对局音效（设置中会同步）">🔊 对局音效</button></div>
+        <div id="combat-event-strip" aria-live="polite"></div>
         <div id="turn-timer">
           <div id="turn-timer-fill"></div><span id="turn-timer-text"></span>
         </div>
         <div id="battle-title"></div>
+        <div id="tutorial-coach" aria-live="polite">
+          <div class="tutorial-coach-head"><span id="tutorial-coach-step"></span><span id="tutorial-coach-goal"></span><button id="tutorial-coach-exit" onclick="exitTutorial()">退出教程</button></div>
+          <p id="tutorial-coach-why"></p><p id="tutorial-coach-tip"></p>
+        </div>
         <div id="table-area"></div>
         <div id="log"></div>
         <div id="discard-tip"></div>
@@ -16297,6 +16363,9 @@ Resources:`;
       <div id="bottom-bar"><button id="btn-back-lobby" onclick="backToLobby()">退出对局</button></div>
     </div>
   </div>
+  <div id="combat-float-layer" aria-hidden="true"></div>
+  <div id="combat-event-banner" role="status" aria-live="polite"><span class="ceb-main"></span><span class="ceb-sub"></span></div>
+  <div id="low-hp-vignette" aria-hidden="true"></div>
   <div id="response-modal">
     <div class="modal-content">
       <h2 id="modal-title" style="color:#e74c3c;margin-top:0;">提示</h2>
@@ -16332,7 +16401,8 @@ Resources:`;
       <div class="set-row"><span class="set-label">🔊 音乐音量</span><input type="range" id="set-volume" min="0" max="100" step="5" oninput="onSetVolume(this.value)"><b class="set-val" id="set-volume-num">40</b></div>
       <div class="set-row"><span class="set-label">🔇 静音</span><input type="checkbox" id="set-mute" onchange="onSetMute(this.checked)"></div>
       <div class="set-row"><span class="set-label">🔅 画面亮度</span><input type="range" id="set-brightness" min="60" max="130" step="5" oninput="onSetBrightness(this.value)"><b class="set-val" id="set-brightness-num">100%</b></div>
-      <div class="set-row"><span class="set-label">💥 战斗特效</span><input type="checkbox" id="set-battlefx" onchange="onSetBattleFx(this.checked)" checked><span class="set-hint">受击晃动/血印/治疗光环</span></div>
+      <div class="set-row"><span class="set-label">💥 战斗特效</span><input type="checkbox" id="set-battlefx" onchange="onSetBattleFx(this.checked)" checked><span class="set-hint">受击晃动/数值飘字/技能横幅</span></div>
+      <div class="set-row"><span class="set-label">🎮 对局音效</span><input type="checkbox" id="set-battlesfx" onchange="onSetBattleSfx(this.checked)" checked><span class="set-hint">伤害、治疗、技能与胜利提示音</span></div>
       <div class="set-row" style="margin-bottom:2px;"><span class="set-label" style="color:#f1c40f;">🎵 主页音乐</span><span class="set-hint">点歌曲名选择 · 点 ▶ 试听</span></div>
       <div class="music-list" id="set-lobby-music-list"></div>
       <div class="set-row" style="margin-bottom:2px;"><span class="set-label" style="color:#f1c40f;">⚔️ 战斗音乐</span><span class="set-hint">点歌曲名选择 · 点 ▶ 试听</span></div>
@@ -16340,7 +16410,7 @@ Resources:`;
       <div style="text-align:center;margin-top:14px;"><button class="action-btn" onclick="closeSettings()">关 闭</button></div>
     </div>
   </div>
-  <audio id="lobby-bgm" loop preload="auto" src="Salder4cash - 【FREE】lucky.mp3"></audio>
+  <audio id="lobby-bgm" loop preload="none" src="Salder4cash - 【FREE】lucky.mp3"></audio>
   <audio id="battle-bgm" loop preload="none"></audio>
   <div id="summon-anim">
     <video id="summon-anim-video" src="麦田流星与面包.mp4" poster="麦田流星与面包.png" playsinline webkit-playsinline preload="auto" onended="finishSummonAnim()" onerror="finishSummonAnim()"></video>
@@ -16656,6 +16726,7 @@ Resources:`;
       muted: false,
       brightness: 100,
       battleFx: true,
+      battleSfx: true,
       lobbyMusic: 'lucky',
       battleMusic: 'jiahao',
       skipSummonAnim: false
@@ -16690,6 +16761,9 @@ Resources:`;
       if (bn) bn.innerText = SETTINGS.brightness + '%';
       var fEl = document.getElementById('set-battlefx');
       if (fEl) fEl.checked = SETTINGS.battleFx !== false;
+      var sfxEl = document.getElementById('set-battlesfx');
+      if (sfxEl) sfxEl.checked = SETTINGS.battleSfx !== false;
+      if (typeof syncBattleSfxButton === 'function') syncBattleSfxButton();
       var lm = document.getElementById('set-lobby-music-list');
       if (lm) lm.innerHTML = buildMusicListHtml('lobby');
       var bm = document.getElementById('set-battle-music-list');
@@ -16733,7 +16807,26 @@ Resources:`;
 
     function onSetBattleFx(on) {
       SETTINGS.battleFx = !!on;
+      if (!on) {
+        var strip = document.getElementById('combat-event-strip');
+        if (strip) strip.classList.remove('show');
+        var vig = document.getElementById('low-hp-vignette');
+        if (vig) vig.classList.remove('show');
+      }
       saveSettings();
+    }
+
+    function onSetBattleSfx(on) {
+      SETTINGS.battleSfx = !!on;
+      saveSettings();
+      syncBattleSfxButton();
+      if (on) playBattleSfx('card');
+    }
+
+    function toggleBattleSfx() {
+      onSetBattleSfx(SETTINGS.battleSfx === false);
+      var cb = document.getElementById('set-battlesfx');
+      if (cb) cb.checked = SETTINGS.battleSfx !== false;
     }
 
     function onSetLobbyMusic(v) {
@@ -17054,9 +17147,18 @@ Resources:`;
         signInLast: '',
         signInStreak: 0,
         signInLoop: 0,
-        flourDaily: {
+                flourDaily: {
           date: '',
           count: 0
+        },
+        yangmeiDaily: {
+          date: '',
+          count: 0
+        },
+        expeditionStats: {
+          runs: 0,
+          clears: 0,
+          bestFloor: 0
         },
         moneyTree: null,
         shenfenEquipped: false,
@@ -17685,9 +17787,18 @@ Resources:`;
           userProfile.jianghun = typeof d.jianghun === 'number' ? d.jianghun : 0;
           userProfile.recruitPity = typeof d.recruitPity === 'number' ? d.recruitPity : 0;
           userProfile.summonPity = typeof d.summonPity === 'number' ? d.summonPity : 0;
-          userProfile.flourDaily = (typeof d.flourDaily === 'object' && d.flourDaily !== null) ? d.flourDaily : {
+                    userProfile.flourDaily = (typeof d.flourDaily === 'object' && d.flourDaily !== null) ? d.flourDaily : {
             date: '',
             count: 0
+          };
+          userProfile.yangmeiDaily = (typeof d.yangmeiDaily === 'object' && d.yangmeiDaily !== null) ? d.yangmeiDaily : {
+            date: '',
+            count: 0
+          };
+          userProfile.expeditionStats = (typeof d.expeditionStats === 'object' && d.expeditionStats !== null) ? d.expeditionStats : {
+            runs: 0,
+            clears: 0,
+            bestFloor: 0
           };
           userProfile.signInLast = typeof d.signInLast === 'string' ? d.signInLast : '';
           userProfile.signInStreak = typeof d.signInStreak === 'number' ? d.signInStreak : 0;
@@ -18451,7 +18562,7 @@ Resources:`;
         }
       }
       roomPollTimer = setInterval(async function() {
-        if (!currentRoomId || !sb || !roomId) return;
+        if (!currentRoomId || !sb || !roomId || document.hidden) return;
         try {
           var r = await safeQuery(sb.from('game_rooms').select('*').eq('id', roomId).single(), 'room_poll');
           if (r.error) return;
@@ -18699,7 +18810,9 @@ Resources:`;
     function startInvitePolling() {
       if (invitePollTimer) clearInterval(invitePollTimer);
       invitePollTimer = setInterval(async function() {
-        if (!currentUserId || !sb || isOfflineMode) return;
+        if (!currentUserId || !sb || isOfflineMode || document.hidden) return;
+        var _bpIv = document.getElementById('battle-page');
+        if (_bpIv && _bpIv.classList.contains('active') && typeof gameState !== 'undefined' && gameState && gameState.initialized && (typeof gameOver === 'undefined' || !gameOver)) return;
         try {
           var r = await safeQuery(sb.from('game_rooms').select('id,host_id,status').eq('guest_id', currentUserId)
             .eq('status', 'lobby').order('updated_at', {
@@ -19027,7 +19140,9 @@ Resources:`;
     function updateLobbyRankUI(ct) {
       document.getElementById('lobby-level').innerText = userProfile.level;
       var ce0 = document.getElementById('lobby-coins');
-      if (ce0) ce0.innerText = '💰 ' + (userProfile.coins || 0);
+            if (ce0) ce0.innerText = '💰 ' + (userProfile.coins || 0);
+      var ym0 = document.getElementById('lobby-yangmei');
+      if (ym0) ym0.innerHTML = '<span class="ym-dot"></span> ' + ((userProfile.inventory && userProfile.inventory['yangmei']) || 0);
       var yb0 = document.getElementById('lobby-yuanbao');
       if (yb0) yb0.innerHTML = '<img src="yuanbao.png" class="yb-ic"> ' + (userProfile.yuanbao || 0);
       var jh0 = document.getElementById('lobby-jianghun');
@@ -19721,7 +19836,13 @@ Resources:`;
         maxHp: 4,
         faction: '面',
         portrait: '🥢',
-        skills: []
+        skills: [{
+          name: '同心', type: 'active',
+          desc: '出牌阶段限一次，你可以摸2张牌；若你的体力不大于2，再回复1点体力。'
+        }, {
+          name: '筷影', type: 'active',
+          desc: '出牌阶段限一次，你可以弃置一张黑色手牌，对一名敌方角色造成1点伤害。'
+        }]
       },
       {
         id: 'zhisunliangcheng',
@@ -19776,13 +19897,18 @@ Resources:`;
         faction: '面',
         portrait: '🎋',
         portraitImg: 'hero_yuanyuming.png',
-        skills: []
+        skills: [{
+          name: '极竹', type: 'active',
+          desc: '出牌阶段限一次，你可以弃置一张手牌，对一名敌方角色造成1点伤害；若你的体力不大于其体力，改为造成2点伤害。'
+        }, {
+          name: '回旋', type: 'active',
+          desc: '出牌阶段限一次，若你的手牌数小于当前体力值，你可以将手牌摸至与体力值相等。'
+        }]
       }
     ];
     var HERO_VARIANT_BASE = {
       mengchensicong: 'chensicong',
-      zhisunliangcheng: 'sunliangcheng',
-      jiyuanyuming: 'yuanyuming'
+      zhisunliangcheng: 'sunliangcheng'
     };
     var HEROES = [],
       cardEffects = {},
@@ -19857,6 +19983,9 @@ Resources:`;
           if (HEROES[i].id === lh.id) {
             f = true;
             
+            if ((!HEROES[i].skills || !HEROES[i].skills.length) && lh.skills && lh.skills.length) {
+              HEROES[i].skills = JSON.parse(JSON.stringify(lh.skills));
+            }
             if (!HEROES[i].portraitImg && lh.portraitImg) HEROES[i].portraitImg = lh.portraitImg;
             if (!HEROES[i].portrait && lh.portrait) HEROES[i].portrait = lh.portrait;
             break;
@@ -20224,7 +20353,8 @@ Resources:`;
         rank: '2v2·选武将',
         arena: '演武·选武将',
         match: '主线·选武将',
-        maotou: '十日革命·选武将',
+                maotou: '十日革命·选武将',
+        expedition: '面包远征·选武将',
         story: (function() {
           var _slT = STORY_LEVELS.filter(function(l) { return l.id === selectedStoryLevel; })[0] || {};
           if (_slT.allowHeroes) return '面包往事·选武将（本关限定武将）';
@@ -20236,7 +20366,8 @@ Resources:`;
         rank: '确认选择',
         arena: '开始演武',
         match: '开始主线',
-        maotou: '开始革命',
+                maotou: '开始革命',
+        expedition: '出发远征（杨梅×1）',
         story: '开始关卡'
       };
       document.getElementById('heroes-page-title').innerText = titles[m] || '主线·选武将';
@@ -20342,11 +20473,14 @@ Resources:`;
     function hideHeroesPage() {
       document.getElementById('hero-detail-page').classList.remove('active');
       var fromLevel = (currentGameMode === 'match' && selectedCampaignLevel > 0);
-      var fromMaotou = (currentGameMode === 'maotou');
+            var fromMaotou = (currentGameMode === 'maotou');
+      var fromExpedition = (currentGameMode === 'expedition');
       var fromStory = (currentGameMode === 'story' && selectedStoryLevel > 0);
       currentGameMode = null;
       document.getElementById('heroes-page').classList.remove('active');
-      if (fromMaotou) {
+            if (fromExpedition) {
+        openExpeditionPage();
+      } else if (fromMaotou) {
         document.getElementById('activity-page').classList.add('active');
         openActivityDetail('festival');
         _festView = 'geming';
@@ -20392,8 +20526,21 @@ Resources:`;
             alert('同步失败：' + e.message);
           });
         }).catch(function() {});
-      } else {
+            } else {
         document.getElementById('heroes-page').classList.remove('active');
+        if (currentGameMode === 'expedition') {
+          if (!expeditionRun) {
+            if (!consumeYangmeiForExpedition()) {
+              openExpeditionPage();
+              return;
+            }
+            expeditionRun = createExpeditionRun(currentHero.id);
+            saveExpeditionData();
+          }
+          document.getElementById('battle-page').classList.add('active');
+          initBattle();
+          return;
+        }
         if (currentGameMode === 'story') {
           var _spre = STORY_PRE_TEXTS[selectedStoryLevel];
           var _slv = STORY_LEVELS.filter(function(l) {
@@ -20470,6 +20617,9 @@ Resources:`;
         gameOver = false;
         campaign2Run = null; // 退出/落败时重置主线第二关三战序列
         TUTORIAL_ACTIVE = false; // 离开任何对局时重置教程标记
+        clearTimeout(_tutorialDodgeTimer);
+        clearTimeout(_tutorialTipTimer);
+        refreshTutorialCoach();
         closeModal();
         try {
           hideJudgePanel();
@@ -20478,7 +20628,13 @@ Resources:`;
           cancelInlineResp();
           resetJudgeOpsLock();
         } catch (e) {}
-        leaveRoom();
+                leaveRoom();
+        if (currentGameMode === 'expedition') {
+          expeditionRun = null;
+          saveExpeditionData();
+          openExpeditionPage();
+          return;
+        }
         updateLobbyRankUI();
         // 残局破阵：返回残局选关页而非大厅
         if (currentGameMode === 'puzzle' && selectedPuzzleLevel > 0) {
@@ -20529,7 +20685,7 @@ Resources:`;
     }
 
     function heroPortraitHTML(h, fb) {
-      if (h && h.portraitImg) return '<img src="' + h.portraitImg + '" alt="">';
+      if (h && h.portraitImg) return '<img src="' + h.portraitImg + '" alt="" loading="lazy" decoding="async">';
       return (h && h.portrait) || fb || '🧑';
     }
 
@@ -22664,7 +22820,12 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
     var FESTIVAL_START = new Date(2026, 10, 26, 6, 0, 0);
     var FESTIVAL_END = new Date(2026, 11, 26, 8, 0, 0);
     var _festView = 'menu';
-    var EXTRA_ITEM_DEFS = [{
+        var EXTRA_ITEM_DEFS = [{
+      id: 'yangmei',
+      name: '杨梅',
+      icon: '<span class="ym-dot"></span>',
+      desc: '面包远征入场道具。每次开启一次面包远征挑战消耗1个。在主页「面包远征」中用金币购买（1000金币/个），每日限购10个。'
+    }, {
       id: 'fengmi',
       name: '蜂蜜',
       icon: '🍯',
@@ -23809,7 +23970,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         if (!hero) return;
         var chosen = f.mb === hid;
         h += '<div onclick="chooseMubing(&quot;' + hid + '&quot;)" style="background:' + (chosen ? 'linear-gradient(135deg,#8e44ad,#6c3483);border:2px solid #ffd700;' : 'rgba(255,255,255,.06);border:1px solid #444;') + 'border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;">' +
-          '<img src="' + (hero.img || '') + '" style="width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,255,255,.25);" alt="' + hero.name + '">' +
+          '<img src="' + (hero.img || '') + '" loading="lazy" decoding="async" style="width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,255,255,.25);" alt="' + hero.name + '">' +
           '<div style="font-size:14px;font-weight:bold;color:#fff;margin-top:8px;">' + hero.name + '</div>' +
           '<div style="font-size:11px;color:#9aa0a6;margin-top:4px;">' + (hero.title || '') + '</div>' +
           (chosen ? '<div style="font-size:11px;color:#ffd700;margin-top:6px;">✅ 已选择</div>' : '') + '</div>';
@@ -24311,6 +24472,472 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       else userProfile.coins = (userProfile.coins || 0) - amount;
     }
 
+    // ============ 面包远征（肉鸽连闯 + 杨梅入场券） ============
+    var YANGMEI_PRICE = 1000;
+    var YANGMEI_DAILY_MAX = 10;
+    var expeditionRun = null;
+
+    function yangmeiCount() {
+      if (!userProfile.inventory) userProfile.inventory = {};
+      return userProfile.inventory['yangmei'] || 0;
+    }
+
+    function yangmeiBoughtToday() {
+      var y = userProfile.yangmeiDaily;
+      if (!y || y.date !== _todayStr()) return 0;
+      return y.count || 0;
+    }
+
+    function yangmeiRemainingToday() {
+      return Math.max(0, YANGMEI_DAILY_MAX - yangmeiBoughtToday());
+    }
+
+    function _userExpBest(up) {
+      return (up.expeditionStats && up.expeditionStats.bestFloor) || 0;
+    }
+
+    function saveExpeditionData() {
+      try { writeOfflineSave(); } catch (e) {}
+      try { writeProfileBackup(userProfile); } catch (e) {}
+      try { queueCloudSave(); } catch (e) {}
+      try { updateLobbyRankUI(); } catch (e) {}
+      var sub = document.getElementById('lobby-exp-sub');
+      if (sub) sub.innerHTML = '<span class="ym-dot"></span>×' + yangmeiCount() + ' · 肉鸽';
+    }
+
+    function buyYangmeiPrompt() {
+      var remain = yangmeiRemainingToday();
+      if (remain <= 0) {
+        alert('🍒 今日杨梅购买已达限购（' + YANGMEI_DAILY_MAX + '个/天，今日已购 ' + yangmeiBoughtToday() + ' 个），明天 0 点后再来！');
+        return;
+      }
+      var bal = userProfile.coins || 0;
+      var maxAfford = Math.floor(bal / YANGMEI_PRICE);
+      if (maxAfford < 1) {
+        alert('💰 金币不足！杨梅售价 ' + YANGMEI_PRICE + ' 金币/个，当前金币 ' + bal + '。\n可通过主线关卡或面包远征战斗奖励赚取金币。');
+        return;
+      }
+      var max = Math.min(remain, maxAfford);
+      openBatchBuy({
+        title: '🍒 购买杨梅（每日限购10个）',
+        unitPrice: YANGMEI_PRICE,
+        currency: 'coins',
+        max: max,
+        onConfirm: function(qty) {
+          qty = Math.max(1, Math.floor(qty || 1));
+          var r2 = yangmeiRemainingToday();
+          if (qty > r2) qty = r2;
+          if (qty <= 0) { alert('今日限购次数已用完'); return; }
+          var cost = YANGMEI_PRICE * qty;
+          if ((userProfile.coins || 0) < cost) { alert('💰 金币不足，购买失败'); return; }
+          userProfile.coins -= cost;
+          if (!userProfile.inventory) userProfile.inventory = {};
+          userProfile.inventory['yangmei'] = (userProfile.inventory['yangmei'] || 0) + qty;
+          var today = _todayStr();
+          if (!userProfile.yangmeiDaily || userProfile.yangmeiDaily.date !== today) {
+            userProfile.yangmeiDaily = { date: today, count: 0 };
+          }
+          userProfile.yangmeiDaily.count += qty;
+          saveExpeditionData();
+          if (document.getElementById('expedition-page').classList.contains('active')) renderExpeditionPage();
+          try {
+            showGainAnim([{ icon: '<span class="ym-dot"></span>', name: '杨梅', count: qty }]);
+          } catch (e) {}
+          alert('✅ 购买成功：杨梅 ×' + qty + '（花费 💰' + cost + '）\n当前持有杨梅：' + yangmeiCount() + ' 个\n今日已购：' + yangmeiBoughtToday() + '/' + YANGMEI_DAILY_MAX + ' 个');
+        }
+      });
+    }
+
+    function consumeYangmeiForExpedition() {
+      if (yangmeiCount() < 1) {
+        alert('🍒 杨梅不足！开启一次面包远征需要消耗 1 个杨梅。\n可在面包远征主页使用金币购买（1000金币/个，每日限购10个）。');
+        return false;
+      }
+      userProfile.inventory['yangmei'] -= 1;
+      if (!userProfile.expeditionStats) userProfile.expeditionStats = { runs: 0, clears: 0, bestFloor: 0 };
+      userProfile.expeditionStats.runs = (userProfile.expeditionStats.runs || 0) + 1;
+      saveExpeditionData();
+      return true;
+    }
+
+    var EXPEDITION_BOONS = [
+      { id: 'shili', icon: '🍞', name: '松软膨胀', desc: '体力上限 +1，并立即回复 1 点体力', maxStack: 4 },
+      { id: 'huifu', icon: '🔥', name: '余温治愈', desc: '立即回复 3 点体力（不超过体力上限）', maxStack: 0 },
+      { id: 'mouliao', icon: '🌾', name: '发酵膨胀', desc: '之后每回合摸牌阶段，额外摸 1 张牌', maxStack: 2 },
+      { id: 'kasha', icon: '🥖', name: '焦香烤杀', desc: '你造成的所有伤害 +1', maxStack: 2 },
+      { id: 'shouzha', icon: '🥯', name: '厚实面团', desc: '每场战斗开局额外摸 2 张手牌', maxStack: 2 },
+      { id: 'hudun', icon: '🧈', name: '黄油护甲', desc: '每场战斗开局获得 2 点护甲', maxStack: 2 },
+      { id: 'gold', icon: '💰', name: '麦田馈赠', desc: '立即获得 💰400 金币 与 🔮将魂×20', maxStack: 0 }
+    ];
+
+    function _expBoonDef(id) {
+      for (var i = 0; i < EXPEDITION_BOONS.length; i++) if (EXPEDITION_BOONS[i].id === id) return EXPEDITION_BOONS[i];
+      return null;
+    }
+
+    function _expPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function _expNormalEnemyPool() {
+      return HEROES.filter(function(h) {
+        if (h.hidden) return false;
+        if (typeof isShopExclusiveHero === 'function' && isShopExclusiveHero(h.id)) return false;
+        if (typeof HERO_VARIANT_BASE !== 'undefined' && HERO_VARIANT_BASE[h.id]) return false;
+        if (['huasichen', 'chenminghan', 'shengshixuyifeng', 'mading', 'zhangchenrui', 'chenqilong'].indexOf(h.id) !== -1) return false;
+        return true;
+      }).map(function(h) { return h.id; });
+    }
+
+    function _makeExpCombatNode(floor, type) {
+      var node = { type: type, icon: '⚔️', name: '遭遇战', enemyId: null, enemyHpBonus: 0, enemyDrawBonus: 0, enemyCons: 0, coins: 150 };
+      var pool = _expNormalEnemyPool();
+      if (type === 'battle') {
+        node.enemyId = _expPick(pool);
+        node.icon = '⚔️';
+        node.name = '普通战斗';
+        node.coins = 150;
+        node.desc = '迎战 ' + _heroName(node.enemyId) + ' · 胜利得 💰150金币，并三选一烘焙增益';
+      } else if (type === 'elite') {
+        node.enemyId = _expPick(['zhangchenrui', 'chenqilong', 'liyucheng', 'wangsheng', 'manhongyi', 'yuanyuming', 'hajifeng']);
+        node.icon = '🔥';
+        node.name = '精英遭遇';
+        node.enemyHpBonus = 2;
+        node.enemyDrawBonus = 1;
+        node.enemyCons = 1;
+        node.coins = 300;
+        node.desc = '精英强敌 ' + _heroName(node.enemyId) + '（体力+3、开局多摸牌）· 胜利得 💰300金币 + 增益';
+      } else {
+        if (floor >= 10) {
+          node.enemyId = 'shengshixuyifeng';
+          node.name = '终点首领';
+          node.icon = '👑';
+          node.enemyHpBonus = 4;
+          node.enemyDrawBonus = 2;
+          node.enemyCons = 3;
+          node.coins = 500;
+          node.desc = '终极Boss ' + _heroName(node.enemyId) + '（体力大幅强化）· 通关额外得 💰2000金币 + 💎20元宝！';
+        } else {
+          node.enemyId = _expPick(['manhongyi', 'yuanyuming', 'zhangchenrui']);
+          node.name = '中层首领';
+          node.icon = '🛡️';
+          node.enemyHpBonus = 3;
+          node.enemyDrawBonus = 2;
+          node.enemyCons = 2;
+          node.coins = 500;
+          node.desc = '第5层镇守Boss ' + _heroName(node.enemyId) + ' · 胜利得 💰500金币 + 增益';
+        }
+      }
+      return node;
+    }
+
+    function rollExpeditionRouteChoices(floor) {
+      if (floor === 5 || floor === 10) return [_makeExpCombatNode(floor, 'boss')];
+      if (floor <= 1) return [_makeExpCombatNode(1, 'battle')];
+      var types = ['battle', 'elite', 'rest', 'event', 'shop'];
+      for (var i = types.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = types[i]; types[i] = types[j]; types[j] = t;
+      }
+      var picked = types.slice(0, 3);
+      if (picked.indexOf('battle') === -1 && picked.indexOf('elite') === -1) picked[2] = 'battle';
+      return picked.map(function(tp) {
+        if (tp === 'battle' || tp === 'elite') return _makeExpCombatNode(floor, tp);
+        if (tp === 'rest') return { type: 'rest', icon: '🏕️', name: '麦田营地', desc: '安全休整点：恢复体力、提升上限或拾取金币（三选一）' };
+        if (tp === 'event') return { type: 'event', icon: '❓', name: '随机奇遇', desc: '未知的荒野遭遇：风险与机遇并存，小心选择' };
+        return { type: 'shop', icon: '🛒', name: '移动补给小车', desc: '远征后勤支援：免费任选 1 件补给，不消耗金币' };
+      });
+    }
+
+    var EXPEDITION_EVENTS = [
+      {
+        id: 'berry', title: '🌳 神秘杨梅林', desc: '路边的杨梅树挂满了暗红色的果子，远处似乎有面包护卫队的巡逻声。',
+        opts: [
+          { label: '🍒 冒险摇树（失去2点体力，最多保留1点，得500金币）', run: function(r) { var loss = Math.min(2, Math.max(0, (r.carry.hp || 1) - 1)); r.carry.hp -= loss; userProfile.coins = (userProfile.coins || 0) + 500; } },
+          { label: '🍃 在树荫下休息（回复2点体力）', run: function(r) { r.carry.hp = Math.min(r.carry.maxHp, r.carry.hp + 2); } }
+        ]
+      },
+      {
+        id: 'oven', title: '🔥 荒野烤箱', desc: '一座被遗忘的老式烤箱仍在发热，里面传来面团膨胀的香气。',
+        opts: [
+          { label: '🍞 烘烤秘制面包（随机获得1项烘焙增益）', run: function(r) { var pool = EXPEDITION_BOONS.filter(function(b) { return !(b.maxStack > 0 && (r.boons[b.id] || 0) >= b.maxStack) && !(b.id === 'huifu' && r.carry.hp >= r.carry.maxHp); }); if (pool.length) { var b = _expPick(pool); _expApplyBoon(r, b.id); } } },
+          { label: '🔩 拆卖废铁零件（获得250金币）', run: function() { userProfile.coins = (userProfile.coins || 0) + 250; } }
+        ]
+      },
+      {
+        id: 'cart', title: '🐴 迷路的面粉商队', desc: '商队马夫向你招手，希望你帮忙看一会儿车，他们去找水喝。',
+        opts: [
+          { label: '💼 热心帮忙（得300金币，但下一战敌方开局多摸2张）', run: function(r) { userProfile.coins = (userProfile.coins || 0) + 300; r.pendingEnemyDraw = (r.pendingEnemyDraw || 0) + 2; } },
+          { label: '🍵 讨碗热茶（回复1点体力）', run: function(r) { r.carry.hp = Math.min(r.carry.maxHp, r.carry.hp + 1); } }
+        ]
+      },
+      {
+        id: 'spring', title: '💧 甘甜麦泉', desc: '清澈的泉水带有淡淡麦芽香，喝下去让人精神一振。',
+        opts: [
+          { label: '🥤 大口畅饮（回复4点体力）', run: function(r) { r.carry.hp = Math.min(r.carry.maxHp, r.carry.hp + 4); } },
+          { label: '⛲ 浸泡面饼（体力上限+1，并回复1点体力）', run: function(r) { r.carry.maxHp += 1; r.carry.hp = Math.min(r.carry.maxHp, r.carry.hp + 1); } }
+        ]
+      }
+    ];
+
+    function createExpeditionRun(heroId) {
+      var first = _makeExpCombatNode(1, 'battle');
+      return {
+        heroId: heroId,
+        floor: 1,
+        phase: 'combat',
+        nodeType: first.type,
+        nodeName: first.name,
+        enemyId: first.enemyId,
+        enemyHpBonus: first.enemyHpBonus,
+        enemyDrawBonus: first.enemyDrawBonus,
+        enemyCons: first.enemyCons,
+        carry: null,
+        boons: {},
+        choices: [],
+        nextEnemyDraw: 0
+      };
+    }
+
+    function _expApplyBoon(run, id) {
+      if (!run.carry) return;
+      if (id === 'shili') {
+        run.carry.maxHp += 1;
+        run.carry.hp = Math.min(run.carry.maxHp, run.carry.hp + 1);
+      } else if (id === 'huifu') {
+        run.carry.hp = Math.min(run.carry.maxHp, run.carry.hp + 3);
+      } else if (id === 'gold') {
+        userProfile.coins = (userProfile.coins || 0) + 400;
+        userProfile.jianghun = (userProfile.jianghun || 0) + 20;
+      }
+      run.boons[id] = (run.boons[id] || 0) + 1;
+    }
+
+    function rollExpeditionBoonChoices() {
+      var run = expeditionRun;
+      var pool = EXPEDITION_BOONS.filter(function(b) {
+        if (b.maxStack > 0 && ((run.boons && run.boons[b.id]) || 0) >= b.maxStack) return false;
+        if (b.id === 'huifu' && run.carry && run.carry.hp >= run.carry.maxHp) return false;
+        return true;
+      });
+      for (var i = pool.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+      }
+      return pool.slice(0, 3).map(function(b) { return b.id; });
+    }
+
+    function chooseExpeditionBoon(i) {
+      var run = expeditionRun;
+      if (!run || run.phase !== 'boon' || !run.choices[i]) return;
+      _expApplyBoon(run, run.choices[i]);
+      _expAdvanceToNextFloor();
+    }
+
+    function _expAdvanceToNextFloor() {
+      var run = expeditionRun;
+      run.floor += 1;
+      run.phase = 'route';
+      run.enemyId = null;
+      run.nodeType = null;
+      run.enemyHpBonus = 0;
+      run.enemyDrawBonus = 0;
+      run.enemyCons = 0;
+      run.choices = rollExpeditionRouteChoices(run.floor);
+      saveExpeditionData();
+      renderExpeditionPage();
+    }
+
+    function chooseExpeditionRoute(i) {
+      var run = expeditionRun;
+      if (!run || run.phase !== 'route' || !run.choices[i]) return;
+      var node = run.choices[i];
+      if (node.type === 'battle' || node.type === 'elite' || node.type === 'boss') {
+        run.nodeType = node.type;
+        run.nodeName = node.name;
+        run.enemyId = node.enemyId;
+        run.enemyHpBonus = node.enemyHpBonus || 0;
+        run.enemyDrawBonus = (node.enemyDrawBonus || 0) + (run.pendingEnemyDraw || 0);
+        run.pendingEnemyDraw = 0;
+        run.enemyCons = node.enemyCons || 0;
+        run.phase = 'combat';
+        saveExpeditionData();
+        startExpeditionFight();
+        return;
+      }
+      run.phase = node.type;
+      run.nodeName = node.name;
+      if (node.type === 'rest') {
+        run.choices = [
+          { label: '🍵 扎营休整：立即回复 4 点体力', sub: '温和恢复，稳扎稳打', run: function(r) { r.carry.hp = Math.min(r.carry.maxHp, r.carry.hp + 4); } },
+          { label: '🍞 揉面强身：体力上限 +1，并回复 1 点体力', sub: '提升整局生存空间', run: function(r) { r.carry.maxHp += 1; r.carry.hp = Math.min(r.carry.maxHp, r.carry.hp + 1); } },
+          { label: '🌾 营地拾荒：立即获得 💰300 金币', sub: '不回复体力，换取经济', run: function() { userProfile.coins = (userProfile.coins || 0) + 300; } }
+        ];
+      } else if (node.type === 'event') {
+        run._event = _expPick(EXPEDITION_EVENTS);
+        run.choices = run._event.opts;
+      } else {
+        run.choices = [
+          { label: '🍵 热汤补给：立即回复 3 点体力', sub: '免费', run: function(r) { r.carry.hp = Math.min(r.carry.maxHp, r.carry.hp + 3); } },
+          { label: '🧀 高钙奶酪：体力上限 +1，并回复 1 点体力', sub: '免费', run: function(r) { r.carry.maxHp += 1; r.carry.hp = Math.min(r.carry.maxHp, r.carry.hp + 1); } },
+          { label: '💰 后勤金币：立即获得 💰350 金币', sub: '免费', run: function() { userProfile.coins = (userProfile.coins || 0) + 350; } }
+        ];
+      }
+      saveExpeditionData();
+      renderExpeditionPage();
+    }
+
+    function chooseExpeditionOption(i) {
+      var run = expeditionRun;
+      if (!run || !run.choices[i] || ['rest', 'event', 'shop'].indexOf(run.phase) === -1) return;
+      if (!run.carry) { _expAdvanceToNextFloor(); return; }
+      run.choices[i].run(run);
+      _expAdvanceToNextFloor();
+    }
+
+    function startExpeditionFight() {
+      document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
+      currentGameMode = 'expedition';
+      selectedCampaignLevel = 0;
+      document.getElementById('battle-page').classList.add('active');
+      initBattle();
+    }
+
+    function openExpeditionPage() {
+      try { closeModal(); } catch (e) {}
+      document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
+      document.getElementById('game-wrapper').style.display = 'block';
+      document.getElementById('expedition-page').classList.add('active');
+      renderExpeditionPage();
+    }
+
+    function leaveExpeditionPage() {
+      if (expeditionRun && expeditionRun.phase !== 'combat') {
+        if (!confirm('本次远征仍在进行中（第' + expeditionRun.floor + '层），返回大厅将放弃本次远征进度（已获得的金币保留）。确定离开吗？')) return;
+        expeditionRun = null;
+        saveExpeditionData();
+      }
+      currentGameMode = null;
+      try { leaveRoom(); } catch (e) {
+        document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
+        document.getElementById('lobby-page').classList.add('active');
+      }
+      updateLobbyRankUI();
+    }
+
+    function abandonExpeditionRun() {
+      if (!expeditionRun) return;
+      if (!confirm('确定放弃本次远征吗？将失去当前层数进度与烘焙增益（已获得的金币保留，杨梅不退还）。')) return;
+      expeditionRun = null;
+      saveExpeditionData();
+      renderExpeditionPage();
+    }
+
+    function startExpeditionHeroSelect() {
+      if (expeditionRun) { alert('当前已有进行中的远征，请先完成或放弃本次远征。'); return; }
+      if (yangmeiCount() < 1) {
+        alert('🍒 杨梅不足！每次挑战需要 1 个杨梅。\n点击下方「购买杨梅」即可用 1000 金币购买（每日限购10个）。');
+        return;
+      }
+      selectedCampaignLevel = 0;
+      selectedStoryLevel = 0;
+      enterHeroSelect('expedition');
+    }
+
+    function _expEsc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderExpeditionPage() {
+      var c = document.getElementById('expedition-content');
+      if (!c || !userProfile) return;
+      saveExpeditionData();
+      var stats = userProfile.expeditionStats || { runs: 0, clears: 0, bestFloor: 0 };
+      var ym = yangmeiCount();
+      var bought = yangmeiBoughtToday();
+      var remain = yangmeiRemainingToday();
+      var h = '<div class="exp-head">' +
+        '<h2>🧭 面包远征</h2>' +
+        '<button class="exp-btn exp-btn-sub" onclick="leaveExpeditionPage()">← 返回主页</button></div>' +
+        '<div class="exp-panel" style="margin-top:0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">' +
+        '<div>💰 金币：<b style="color:#f1c40f;">' + (userProfile.coins || 0) + '</b> 　<span class="ym-dot"></span> 杨梅：<b style="color:#ff6b9d;">' + ym + '</b> 个 　🛒 今日购买：<b>' + bought + '/' + YANGMEI_DAILY_MAX + '</b>（还可购 ' + remain + ' 个）</div>' +
+        '<div style="font-size:12px;color:#aaa;">最佳纪录：第 ' + (stats.bestFloor || 0) + ' 层 · 通关 ' + (stats.clears || 0) + ' 次 · 远征 ' + (stats.runs || 0) + ' 次</div></div>';
+
+      if (!expeditionRun) {
+        h += '<div class="exp-panel">' +
+          '<div style="font-size:17px;color:#ffd166;font-weight:800;margin-bottom:6px;">🥖 玩法说明</div>' +
+          '1️⃣ 每次开启远征挑战消耗 <b>1 个<span style="color:#ff6b9d;">杨梅</span></b>（1000金币/个，每日限购10个），第1层选定武将后<b>全程锁定</b>。<br>' +
+          '2️⃣ 共 <b>10 层</b>路线：第5层为中层首领、第10层为终点大Boss；其余层可在<b>普通战斗 / 精英遭遇 / 麦田营地（休息）/ 随机奇遇 / 免费补给小车</b>分支中选择。<br>' +
+          '3️⃣ 与「十日革命」相同，<b>血量上限、当前血量与手牌跨层沿用</b>（连闯层自动跳过调度）。<br>' +
+          '4️⃣ 每赢一场战斗三选一获得<b>烘焙增益</b>（摸牌、加伤、护甲、体力上限等），任意一层战斗落败则远征结束，已获得的金币全部保留！<br>' +
+          '5️⃣ 战斗奖励：普通150 / 精英300 / 首领500金币；征服第10层额外再得 <b>💰2000金币 + 💎20元宝</b>。' +
+          '</div>' +
+          '<div class="exp-panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">' +
+          '<div><div style="font-size:16px;font-weight:800;color:#fff;">🍒 杨梅补给站</div><div style="font-size:12px;color:#aaa;margin-top:4px;">1000 金币 / 个 · 每日限购 10 个 · 今日已购 ' + bought + '/10</div></div>' +
+          '<button class="exp-btn exp-btn-sub" onclick="buyYangmeiPrompt()">🛒 购买杨梅</button></div>' +
+          '<div style="margin-top:18px;text-align:center;">' +
+          '<button class="exp-btn" style="font-size:18px;padding:14px 36px;" onclick="startExpeditionHeroSelect()">🚀 开启远征（消耗 <span class="ym-dot"></span>×1）</button>' +
+          '<div style="font-size:12px;color:#999;margin-top:8px;">选择武将并点击「出发远征」时才扣除杨梅，提前返回选将不扣</div></div>';
+        c.innerHTML = h;
+        return;
+      }
+
+      var run = expeditionRun;
+      var heroObj = null;
+      HEROES.forEach(function(x) { if (x.id === run.heroId) heroObj = x; });
+      var curHp = run.carry ? run.carry.hp : (heroObj ? heroBattleMaxHp(heroObj) : 4);
+      var maxHp = run.carry ? run.carry.maxHp : (heroObj ? heroBattleMaxHp(heroObj) : 4);
+      var handCnt = run.carry ? run.carry.hand.length : 0;
+      h += '<div class="exp-panel">' +
+        '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">' +
+        '<div style="font-size:15px;font-weight:800;color:#ffd166;">🧑‍🍳 出战：' + _expEsc(heroObj ? heroObj.name : run.heroId) + '</div>' +
+        '<button class="exp-btn exp-btn-sub" style="padding:6px 12px;font-size:12px;" onclick="abandonExpeditionRun()">🏳️ 放弃本次远征</button></div>' +
+        '<div style="margin-top:6px;">❤️ 体力 <b style="color:#ff6b81;">' + curHp + '/' + maxHp + '</b> 　🃏 下一场携带手牌：' + handCnt + ' 张 　📍 当前：第 ' + run.floor + ' / 10 层</div>' +
+        '<div class="exp-track">';
+      for (var f = 1; f <= 10; f++) {
+        var cls = f < run.floor ? 'done' : (f === run.floor ? 'cur' : '');
+        h += '<span class="' + cls + '">' + (f === 5 || f === 10 ? '👑' : f) + '</span>';
+      }
+      h += '</div>';
+      var boonKeys = Object.keys(run.boons || {}).filter(function(k) { return run.boons[k] > 0; });
+      if (boonKeys.length) {
+        h += '<div style="font-size:12px;color:#ffe082;">🍞 已获烘焙增益：' + boonKeys.map(function(k) {
+          var b = _expBoonDef(k);
+          return b ? (b.icon + b.name + '×' + run.boons[k]) : k;
+        }).join('　') + '</div>';
+      }
+      h += '</div>';
+
+      if (run.phase === 'boon') {
+        h += '<h3 style="color:#ffd166;margin:18px 0 4px;">🔥 战斗胜利 · 三选一烘焙增益</h3>' +
+          '<div style="font-size:12px;color:#aaa;">血量与手牌已保留（当前 ' + curHp + '/' + maxHp + '，手牌 ' + handCnt + ' 张），选择增益后继续第 ' + (run.floor + 1) + ' 层</div>' +
+          '<div class="exp-grid3">';
+        run.choices.forEach(function(id, i) {
+          var b = _expBoonDef(id);
+          if (!b) return;
+          h += '<div class="exp-card" onclick="chooseExpeditionBoon(' + i + ')"><div class="exp-ic">' + b.icon + '</div><h4>' + b.name + '</h4><p>' + b.desc + '</p></div>';
+        });
+        h += '</div>';
+      } else if (run.phase === 'route') {
+        h += '<h3 style="color:#ffd166;margin:18px 0 4px;">🗺️ 选择第 ' + run.floor + ' 层路线</h3>' +
+          '<div style="font-size:12px;color:#aaa;">选择下一站的遭遇，谨慎规划血量与补给</div><div class="exp-grid3">';
+        run.choices.forEach(function(n, i) {
+          h += '<div class="exp-card" onclick="chooseExpeditionRoute(' + i + ')"><div class="exp-ic">' + n.icon + '</div><h4>' + _expEsc(n.name) + '</h4><p>' + _expEsc(n.desc) + '</p></div>';
+        });
+        h += '</div>';
+      } else if (run.phase === 'rest' || run.phase === 'event' || run.phase === 'shop') {
+        var title = run.phase === 'rest' ? '🏕️ 麦田营地' : (run.phase === 'shop' ? '🛒 移动补给小车' : (run._event ? run._event.title : '❓ 随机奇遇'));
+        var sub = run.phase === 'event' && run._event ? run._event.desc : (run.phase === 'rest' ? '选择一项休整方式后继续前进（本层不再额外三选一增益）' : '免费任选一件补给（本层不再额外三选一增益）');
+        h += '<h3 style="color:#ffd166;margin:18px 0 4px;">' + _expEsc(title) + '</h3>' +
+          '<div style="font-size:13px;color:#c7cdd8;margin-bottom:8px;">' + _expEsc(sub) + '</div><div class="exp-grid3">';
+        run.choices.forEach(function(o, i) {
+          h += '<div class="exp-card" onclick="chooseExpeditionOption(' + i + ')"><div class="exp-ic">' + (run.phase === 'shop' ? '🎁' : '👉') + '</div><h4 style="font-size:14px;line-height:1.5;">' + _expEsc(o.label) + '</h4><p>' + _expEsc(o.sub || '') + '</p></div>';
+        });
+        h += '</div>';
+      }
+      c.innerHTML = h;
+    }
+
     // ============ 面粉每日限购（100个/天） ============
     var FLOUR_DAILY_MAX = 100;
 
@@ -24738,27 +25365,60 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
 
     /* ===== 残局破阵：指定武将/手牌的残局挑战 ===== */
     var PUZZLE_LEVELS = [{
-      id: 1,
-      name: '第一关 · 绝处逢生',
-      heroId: 'default', // 初始英雄，不可自选
-      myHp: 2,
-      myMaxHp: 4,
-      handTypes: ['fire_kill', 'wine', 'dismantle', 'dodge'],
-      handSuits: ['♦', '♠', '♣', '♥'],
-      handRanks: ['4', '9', 'Q', 'J'],
-      myExtraRandom: 2, // 额外随机手牌
-      enemyId: 'wangsheng', // 王晟
-      enemyHp: 2, // 初始血量（非满血）
-      enemyHandCount: 3,
-      reward: {
-        coins: 200,
-        yuanbao: 5
-      }
+      id: 1, name: '第一关 · 绝处逢生', tip: '王晟保持默认4点体力上限与满血开局；先拆掉敌方的闪或关键牌，再用酒与杀持续进攻。',
+      heroId: 'default', myHp: 2, myMaxHp: 4,
+      handTypes: ['fire_kill', 'wine', 'dismantle', 'dodge'], handSuits: ['♦', '♠', '♣', '♥'], handRanks: ['4', '9', 'Q', 'J'],
+      myExtraRandom: 2,
+      enemyId: 'wangsheng', enemyMaxHp: 4, enemyHandCount: 3,
+      reward: { coins: 200, yuanbao: 5 }
+    }, {
+      id: 2, name: '第二关 · 酒香破敌', tip: '先用酒，再用火杀造成2点伤害。',
+      heroId: 'default', myHp: 4, myMaxHp: 5,
+      handTypes: ['wine', 'fire_kill'], handSuits: ['♠', '♦'], handRanks: ['9', '4'],
+      enemyId: 'default', enemyHp: 2, enemyMaxHp: 5, enemyHandTypes: [],
+      reward: { coins: 220, yuanbao: 5 }
+    }, {
+      id: 3, name: '第三关 · 连弩齐发', tip: '装备诸葛连弩解除出杀次数限制，用三张杀突破防御。',
+      heroId: 'default', myHp: 4, myMaxHp: 5,
+      handTypes: ['zhugeliannu', 'kill', 'thunder_kill', 'fire_kill'], handSuits: ['♦', '♠', '♣', '♥'], handRanks: ['A', '7', '8', '5'],
+      enemyId: 'default', enemyHp: 2, enemyMaxHp: 5, enemyHandTypes: ['dodge'], enemyHandSuits: ['♦'], enemyHandRanks: ['2'],
+      reward: { coins: 240, yuanbao: 6 }
+    }, {
+      id: 4, name: '第四关 · 拆顺夺备', tip: '观察敌方装备与手牌，灵活使用过河拆桥和顺手牵羊，再完成击杀。',
+      heroId: 'default', myHp: 4, myMaxHp: 5,
+      handTypes: ['dismantle', 'snatch', 'fire_kill'], handSuits: ['♠', '♦', '♥'], handRanks: ['6', '3', '10'],
+      enemyId: 'default', enemyHp: 1, enemyMaxHp: 5, enemyHandTypes: ['dodge'], enemyHandSuits: ['♦'], enemyHandRanks: ['J'], enemyEquipment: { armor: 'renwangdun' },
+      reward: { coins: 260, yuanbao: 6 }
+    }, {
+      id: 5, name: '第五关 · 无懈护航', tip: '敌方会先使用兵粮寸断。选择无懈可击并确认，可抵消这张锦囊。',
+      heroId: 'default', myHp: 4, myMaxHp: 5,
+      handTypes: ['wuxiekeji', 'fire_kill'], handSuits: ['♠', '♦'], handRanks: ['K', '4'],
+      enemyId: 'default', enemyHp: 1, enemyMaxHp: 5, enemyHandTypes: [], openingEnemyTrick: 'supply',
+      reward: { coins: 280, yuanbao: 7 }
+    }, {
+      id: 6, name: '第六关 · 双重封锁', tip: '先装备诸葛连弩，再布置乐不思蜀和兵粮寸断，最后连续出杀。',
+      heroId: 'default', myHp: 4, myMaxHp: 5,
+      handTypes: ['zhugeliannu', 'indulgence', 'supply', 'kill', 'fire_kill'], handSuits: ['♦', '♥', '♣', '♠', '♦'], handRanks: ['A', '6', '10', '7', '4'],
+      enemyId: 'default', enemyHp: 2, enemyMaxHp: 5, enemyHandTypes: [],
+      reward: { coins: 300, yuanbao: 7 }
+    }, {
+      id: 7, name: '第七关 · 同心筷影', tip: '选择黑色手牌，点击【筷影】造成1点伤害，再使用杀。',
+      heroId: 'huasichen', myHp: 4, myMaxHp: 4,
+      handTypes: ['dismantle', 'kill'], handSuits: ['♣', '♠'], handRanks: ['Q', '7'],
+      enemyId: 'default', enemyHp: 2, enemyMaxHp: 5, enemyHandTypes: [],
+      reward: { coins: 340, yuanbao: 8 }
+    }, {
+      id: 8, name: '第八关 · 极限回旋', tip: '你的体力不大于敌方时，【极竹】造成2点伤害；弃一张牌发动，再补上一张杀。',
+      heroId: 'jiyuanyuming', myHp: 3, myMaxHp: 4,
+      handTypes: ['dodge', 'kill'], handSuits: ['♥', '♠'], handRanks: ['2', '7'],
+      enemyId: 'default', enemyHp: 3, enemyMaxHp: 5, enemyHandTypes: [],
+      reward: { coins: 400, yuanbao: 10 }
     }];
     var selectedPuzzleLevel = 0;
 
     function makePuzzleCard(type, suit, rank) {
-      var t = (typeof FALLBACK_CARD_EFFECTS !== 'undefined' && FALLBACK_CARD_EFFECTS[type]) || {
+      var t = (typeof FALLBACK_CARD_EFFECTS !== 'undefined' && FALLBACK_CARD_EFFECTS[type]) ||
+        (typeof cardEffects !== 'undefined' && cardEffects[type]) || {
         name: type,
         'class': '',
         effect: type
@@ -24770,7 +25430,9 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         effect: t.effect,
         suit: suit,
         rank: rank,
-        num: rank
+        num: rank,
+        range: t.range,
+        id: 'puzzle_' + type + '_' + suit + '_' + rank
       };
     }
 
@@ -24795,20 +25457,23 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       PUZZLE_LEVELS.forEach(function(lv) {
         var unlocked = lv.id <= prog + 1;
         var cleared = lv.id <= prog;
-        var enemy = null;
+        var enemy = null, myHero = null;
         HEROES.forEach(function(h) {
           if (h.id === lv.enemyId) enemy = h;
+          if (h.id === lv.heroId) myHero = h;
         });
+        var enemyHandN = lv.enemyHandTypes ? lv.enemyHandTypes.length : (lv.enemyHandCount || 0);
         var node = document.createElement('div');
         node.className = 'level-node' + (unlocked ? '' : ' locked');
         node.innerHTML = '<div class="lv-state">' + (cleared ? '⭐' : (unlocked ? '▶️' : '🔒')) + '</div>' +
           '<div class="lv-num">' + lv.id + '</div>' +
           '<div class="lv-name">' + lv.name + '</div>' +
-          '<div class="lv-enemy">' + '敌方：' + (enemy ? enemy.name : lv.enemyId) + '（' + (lv.enemyHp ? lv.enemyHp + '血' : '满血') + ' · 手牌' + lv.enemyHandCount + '张）' + '</div>' +
-          '<div class="lv-enemy" style="color:#1abc9c;">我方：初始英雄 ' + lv.myHp + '/' + lv.myMaxHp + ' · 固定手牌：' +
+          '<div class="lv-enemy">' + '敌方：' + (enemy ? enemy.name : lv.enemyId) + '（' + (lv.enemyHp ? lv.enemyHp + '血' : '满血') + ' · 手牌' + enemyHandN + '张）' + '</div>' +
+          '<div class="lv-enemy" style="color:#1abc9c;">我方：' + (myHero ? myHero.name : lv.heroId) + ' ' + lv.myHp + '/' + lv.myMaxHp + ' · 固定手牌：' +
           lv.handTypes.map(function(t) {
             return makePuzzleCard(t).name;
           }).join('、') + (lv.myExtraRandom ? ' · 随机+' + lv.myExtraRandom + '张' : '') + '</div>' +
+          '<div class="lv-enemy" style="color:#f1c40f;">🎯 ' + (lv.tip || '击破敌将') + '</div>' +
           '<div class="lv-reward">🧩 首通 💰' + (lv.reward.coins || 0) + '金币 + 💎' + (lv.reward.yuanbao || 0) + '元宝</div>';
         if (unlocked) {
           node.onclick = function() {
@@ -24821,6 +25486,21 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         }
         list.appendChild(node);
       });
+    }
+
+    function makePuzzleCards(types, suits, ranks) {
+      return (types || []).map(function(t, i) {
+        return makePuzzleCard(t, (suits || [])[i] || SUITS[i % SUITS.length], (ranks || [])[i] || RANKS[i % RANKS.length]);
+      });
+    }
+
+    function makePuzzleEquipment(cfg) {
+      var out = { weapon: null, armor: null };
+      if (!cfg) return out;
+      ['weapon', 'armor'].forEach(function(slot) {
+        if (cfg[slot]) out[slot] = makePuzzleCard(cfg[slot], slot === 'weapon' ? '♠' : '♣', 'A');
+      });
+      return out;
     }
 
     function startPuzzleBattle(lv) {
@@ -24844,35 +25524,55 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       gameState.myHand.splice(0, gameState.myHand.length);
       gameState.myMaxHp = lv.myMaxHp;
       gameState.myHp = lv.myHp;
-      gameState.myHand = lv.handTypes.map(function(t, i) {
-        return makePuzzleCard(t, lv.handSuits[i], lv.handRanks[i]);
-      });
+      gameState.myHand = makePuzzleCards(lv.handTypes, lv.handSuits, lv.handRanks);
       if (lv.myExtraRandom) {
         for (var _xr = 0; _xr < lv.myExtraRandom; _xr++) {
           if (drawPile.length) gameState.myHand.push(drawPile.pop());
         }
       }
-      gameState.myEquipment = {
-        weapon: null,
-        armor: null
-      };
+      gameState.myEquipment = makePuzzleEquipment(lv.myEquipment);
+      gameState.enemyEquipment = makePuzzleEquipment(lv.enemyEquipment);
+      gameState.myJudgments = [];
+      gameState.enemyJudgments = [];
+      if (typeof lv.enemyMaxHp === 'number' && lv.enemyMaxHp > 0) {
+        gameState.enemyMaxHp = lv.enemyMaxHp;
+      }
       if (typeof lv.enemyHp === 'number' && lv.enemyHp > 0) {
-        gameState.enemyMaxHp = lv.enemyHp;
-        gameState.enemyHp = lv.enemyHp;
+        gameState.enemyHp = Math.min(gameState.enemyMaxHp, lv.enemyHp);
       } else {
-        gameState.enemyHp = gameState.enemyMaxHp; // 敌方满血
+        gameState.enemyHp = gameState.enemyMaxHp; // 未指定当前血量时不做修改，保持默认满血
       }
       gameState._beanHpEnemy = gameState.enemyMaxHp;
-      gameState.enemyHand.splice(0, gameState.enemyHand.length);
-      for (var i = 0; i < lv.enemyHandCount; i++) {
-        if (drawPile.length) gameState.enemyHand.push(drawPile.pop());
+      gameState.enemyHand = lv.enemyHandTypes ? makePuzzleCards(lv.enemyHandTypes, lv.enemyHandSuits, lv.enemyHandRanks) : [];
+      if (!lv.enemyHandTypes) {
+        for (var i = 0; i < (lv.enemyHandCount || 0); i++) {
+          if (drawPile.length) gameState.enemyHand.push(drawPile.pop());
+        }
       }
+      gameState.selectedIndices = [];
+      gameState.phase = 'play';
       var eName = campaign2HeroName(lv.enemyId);
-      log('🧩 残局破阵·' + lv.name + '：初始英雄(' + lv.myHp + '/' + lv.myMaxHp + ') 手牌【' + gameState.myHand.map(function(c) {
+      log('🧩 残局破阵·' + lv.name + '：' + mh.name + '(' + lv.myHp + '/' + lv.myMaxHp + ') 手牌【' + gameState.myHand.map(function(c) {
         return c.name;
       }).join('、') + '】 VS ' + eName + '(' + gameState.enemyHp + '/' + gameState.enemyMaxHp + ',' + gameState.enemyHand.length + '手牌)');
+      log('🎯 ' + (lv.tip || '击破敌将'));
       renderBattle();
-      mulliganKeep(); // 直接进入回合（puzzle 模式在回合开始处跳过摸牌）
+      if (lv.openingEnemyTrick) {
+        gameState.isProcessing = true;
+        var oc = makePuzzleCard(lv.openingEnemyTrick, '♣', '10');
+        discardCard(oc);
+        log('🤖 敌方先使用【' + oc.name + '】，你可以响应无懈可击');
+        setTimeout(function() {
+          checkWuxiekeji('me', '【' + oc.name + '】', function(neg) {
+            if (!neg && oc.effect === 'supply') {
+              gameState.myJudgments.push({ type: 'supply', card: oc });
+              log('🌾 兵粮寸断进入你的判定区');
+            }
+            gameState.isProcessing = false;
+            mulliganKeep();
+          });
+        }, 350);
+      } else mulliganKeep(); // 直接进入回合（puzzle 模式在回合开始处跳过摸牌）
     }
 
     var STORY_LEVEL1_PART1 = [
@@ -25808,6 +26508,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       }
       renderCurrentBattle();
       applyInlineRespUI();
+      if (opts.timeout === 0) { _stopRespTimer(); refreshTutorialCoach(); return; }
       _startRespTimer(opts.timeout || 30, function() {
         var r = gameState._inlineResp;
         if (!r) return;
@@ -25908,6 +26609,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       b.classList.add('show');
       clearTimeout(_phaseBannerTimer);
       _phaseBannerTimer = setTimeout(hidePhaseBanner, duration || 1150);
+      if (typeof playBattleSfx === 'function') playBattleSfx('phase');
     }
 
     function hidePhaseBanner() {
@@ -25958,12 +26660,30 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       }
     }
 
+    // AI节奏优化：固定步间等待整体减半，并在玩家响应弹窗打开时自动挂起，关闭后快速恢复
+    var AI_PACE_SCALE = 0.5;
+    function aiPaceMs(ms) {
+      return Math.max(110, Math.round((ms || 100) * AI_PACE_SCALE));
+    }
+    function aiStepTimeout(fn, ms) {
+      var delay = aiPaceMs(ms);
+      setTimeout(function retry() {
+        if (typeof gameOver !== 'undefined' && gameOver) return;
+        var m = document.getElementById('response-modal');
+        if (m && m.style.display === 'flex') {
+          setTimeout(retry, 120);
+          return;
+        }
+        fn();
+      }, delay);
+    }
+
     function scheduleTurn(fn, delay) {
       setTimeout(function retry() {
         if (gameOver) return;
         var m = document.getElementById('response-modal');
         if (m && m.style.display === 'flex') {
-          setTimeout(retry, 400);
+          setTimeout(retry, 120);
           return;
         }
         fn();
@@ -25991,10 +26711,10 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
     function resumeEnemyChain() {
       setAfterDying(function() {
         if (gameOver || gameState.isMyTurn || gameState.myHp <= 0) return;
-        setTimeout(function() {
+        aiStepTimeout(function() {
           if (gameOver || gameState.isMyTurn || gameState.myHp <= 0) return;
           enemyAI_Skill(function() {
-            setTimeout(enemyAI_UseTricks, 500);
+            aiStepTimeout(enemyAI_UseTricks, 500);
           });
         }, 500);
       });
@@ -26237,7 +26957,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         } else if (currentGameMode === 'puzzle' && selectedPuzzleLevel > 0) {
           firstClear = (userProfile.puzzleProgress || 0) < selectedPuzzleLevel;
         }
-        if (currentGameMode !== 'story' && currentGameMode !== 'tutorial' && currentGameMode !== 'maotou' && currentGameMode !== 'puzzle') {
+                if (currentGameMode !== 'story' && currentGameMode !== 'tutorial' && currentGameMode !== 'maotou' && currentGameMode !== 'puzzle' && currentGameMode !== 'expedition') {
           if (firstClear) {
             reward = 600;
             ybReward = 10;
@@ -26260,7 +26980,8 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           log('💎 获得 ' + ybReward + ' 元宝（共 ' + userProfile.yuanbao + '）');
         }
 
-        var unlockMsg = '';
+                var unlockMsg = '';
+        var _expWinFloor = 0;
         if (currentGameMode === 'match' && selectedCampaignLevel > 0) {
           if ((userProfile.levelProgress || 0) < selectedCampaignLevel) {
             userProfile.levelProgress = selectedCampaignLevel;
@@ -26365,6 +27086,23 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           else unlockMsg += '\n🏆 十日革命十关全部通关，革命胜利！';
           try { queueCloudSave(); } catch (e) {}
         }
+                if (currentGameMode === 'expedition' && expeditionRun) {
+          var _ewFl = expeditionRun.floor || 1;
+          var _ewType = expeditionRun.nodeType || 'battle';
+          _expWinFloor = _ewFl;
+          var _ewCoins = _ewType === 'elite' ? 300 : (_ewType === 'boss' ? 500 : 150);
+          userProfile.coins = (userProfile.coins || 0) + _ewCoins;
+          if (!userProfile.expeditionStats) userProfile.expeditionStats = { runs: 0, clears: 0, bestFloor: 0 };
+          if ((_userExpBest(userProfile)) < _ewFl) userProfile.expeditionStats.bestFloor = _ewFl;
+          unlockMsg += '\n🧭 面包远征 第' + _ewFl + '层 通关！\n💰 本场奖励 +' + _ewCoins + ' 金币';
+          if (_ewFl >= 10) {
+            userProfile.coins += 2000;
+            userProfile.yuanbao = (userProfile.yuanbao || 0) + 20;
+            userProfile.expeditionStats.clears = (userProfile.expeditionStats.clears || 0) + 1;
+            unlockMsg += '\n👑 征服远征终点！额外奖励 💰2000金币 + 💎20元宝！';
+          }
+          saveExpeditionData();
+        }
         try { _mbTrack(true); } catch (e) {}
         if (currentGameMode === 'tutorial') {
           unlockMsg += '\n🎓 教程实战胜利！你已经掌握了基本玩法';
@@ -26377,8 +27115,11 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         } else if (currentGameMode === 'story') {
           addXp(60, '面包往事胜利');
           queueCloudSave();
-        } else if (currentGameMode === 'maotou') {
+                } else if (currentGameMode === 'maotou') {
           addXp(60, '十日革命胜利');
+          queueCloudSave();
+        } else if (currentGameMode === 'expedition') {
+          addXp(60, '面包远征胜利');
           queueCloudSave();
         } else {
           if (currentGameMode === 'match' && selectedCampaignLevel > 0) completeTask('daily', 'campaign');
@@ -26396,6 +27137,20 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           var winMsg = '🎉 获胜！' + unlockMsg;
           if (isOfflineMode) winMsg += '\n（离线进度已存本机，下次登录自动并入云端）';
           alert(winMsg);
+                    if (currentGameMode === 'expedition') {
+            if (expeditionRun) {
+              expeditionRun.carry = { hp: gameState.myHp, maxHp: gameState.myMaxHp, hand: gameState.myHand.slice() };
+              if (_expWinFloor < 10) {
+                expeditionRun.phase = 'boon';
+                expeditionRun.choices = rollExpeditionBoonChoices();
+              } else {
+                expeditionRun = null;
+              }
+            }
+            saveExpeditionData();
+            openExpeditionPage();
+            return;
+          }
           if (currentGameMode === 'maotou') {
             var _runLv = selectedMaotouLevel || 1;
             if (_runLv < 10) {
@@ -26432,7 +27187,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         if (gameState._reviveAsking) return true;
         // 玩家还有复活技可选：不判负，等待濒死弹窗的抉择
         if (playerReviveAvailable()) return true;
-        if (currentGameMode !== 'tutorial' && currentGameMode !== 'maotou' && currentGameMode !== 'puzzle' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) {
+        if (currentGameMode !== 'tutorial' && currentGameMode !== 'maotou' && currentGameMode !== 'puzzle' && currentGameMode !== 'expedition' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) {
           gameState._reviveAsking = true;
           showReviveCoinModal(gameState._afterDying);
           return true;
@@ -26455,12 +27210,22 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         completeTask('daily', 'arena');
         addXp(25, '演武落败');
         queueCloudSave();
-      } else if (currentGameMode === 'maotou') {
+            } else if (currentGameMode === 'maotou') {
+        queueCloudSave();
+      } else if (currentGameMode === 'expedition') {
         queueCloudSave();
       } else {
         saveRankToCloud(false);
       }
       setTimeout(function() {
+                if (currentGameMode === 'expedition') {
+          var _failFl = expeditionRun ? expeditionRun.floor : 1;
+          expeditionRun = null;
+          saveExpeditionData();
+          alert('💀 远征失败...本次远征止步第 ' + _failFl + ' 层（已获得的战斗金币奖励保留）');
+          openExpeditionPage();
+          return;
+        }
         if (currentGameMode === 'maotou') {
           maotouRun = null;
           alert('💀 革命失败...十日革命共用一条命，需从第1关重新起事');
@@ -29009,6 +29774,38 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
       })[0];
       var h = seat.hand;
 
+      if (seat.hero.id === 'huasichen') {
+        if (!seat._tongxinUsed && !skillSealed2v2(seat, '同心')) {
+          seat._tongxinUsed = true; drawCardToSeat(seat, 2);
+          if (seat.hp <= 2 && seat.hp < seat.maxHp) seat.hp++;
+          log('🤝 ' + seat.hero.name + '【同心】摸2张牌' + (seat.hp <= 2 ? '并回复体力' : ''));
+        }
+        var _hkc = h.findIndex(function(c) { return getSuitColor(c.suit) === 'suit-black'; });
+        if (!seat._kuaiyingUsed && _hkc !== -1 && !skillSealed2v2(seat, '筷影')) {
+          seat._kuaiyingUsed = true;
+          var _hcard = h.splice(_hkc, 1)[0]; discardCard(_hcard);
+          log('🥢 ' + seat.hero.name + '【筷影】对' + seats[target].hero.name + '造成1点伤害');
+          takeDamage2v2(target, 1, seatIdx);
+          if (gameOver) return;
+        }
+      }
+      if (seat.hero.id === 'jiyuanyuming') {
+        if (!seat._jizhuUsed && h.length && !skillSealed2v2(seat, '极竹')) {
+          seat._jizhuUsed = true;
+          var _jidx = aiBestIdx(h, getCardValue), _jcard = h.splice(_jidx, 1)[0];
+          discardCard(_jcard);
+          var _jdmg = seat.hp <= seats[target].hp ? 2 : 1;
+          log('🎋 ' + seat.hero.name + '【极竹】对' + seats[target].hero.name + '造成' + _jdmg + '点伤害');
+          takeDamage2v2(target, _jdmg, seatIdx);
+          if (gameOver) return;
+        }
+        if (!seat._huixuanUsed && h.length < seat.hp && !skillSealed2v2(seat, '回旋')) {
+          seat._huixuanUsed = true;
+          var _hdn = seat.hp - h.length; drawCardToSeat(seat, _hdn);
+          log('🔄 ' + seat.hero.name + '【回旋】摸' + _hdn + '张牌');
+        }
+      }
+      render2v2Battle();
       
       if (seat.hp <= 0) {
         var pi = h.findIndex(function(c) {
@@ -29916,6 +30713,7 @@ function process2v2AOE(targetIndices, responseType, sourceIdx, cb, srcCard) {
 
 function init2v2Battle(myHeroId, opHeroId) {
 if (gameState && gameState.initialized) return; 
+resetCombatFeedback();
 is2v2Mode = true;
 _fxPrevHp2 = null;
 gameOver = false;      my2v2SeatIndex = mySeatIndex;
@@ -30268,6 +31066,10 @@ gameOver = false;      my2v2SeatIndex = mySeatIndex;
       seat._maJingUsed = false;
       seat._qixinBonus = 0;
       seat._damageBonus = 0;
+      seat._tongxinUsed = false;
+      seat._kuaiyingUsed = false;
+      seat._jizhuUsed = false;
+      seat._huixuanUsed = false;
       if (seat.hero.id === 'chenminghan') {
         seat._usedMalou = false;
         seat._usedTouxi = false;
@@ -31167,7 +31969,9 @@ sync2v2State();
           if (cons4On('mading')) sk0 += '|📦盒中无果' + (seats[0]._maHzgUsed ? '(已用)' : '(限定)');
           if (cons5On('mading')) sk0 += '|🔥动' + (seats[0]._maDongUsed ? '(已用)' : '');
           if (cons6On('mading')) sk0 += '|🧘静' + (seats[0]._maJingUsed ? '(已用)' : '');
-        } else sk0 = '⚡英姿|💨飒爽' + (hasXinshouBaohu() ? '|🛡️新手保护' : '');
+        } else if (hid0 === 'huasichen') sk0 = '🤝同心|🥢筷影';
+        else if (hid0 === 'jiyuanyuming') sk0 = '🎋极竹|🔄回旋';
+        else sk0 = '⚡英姿|💨飒爽' + (hasXinshouBaohu() ? '|🛡️新手保护' : '');
         if (cons4On(hid0)) sk0 += '|✨' + cons4SkillName(hid0) + '(命星4层)';
         var dis0 = seats[0]._disabledSkills || [];
         if (dis0.length) sk0 += ' <span style="color:#e74c3c;">封禁:' + dis0.join('、') + '</span>';
@@ -31221,6 +32025,14 @@ sync2v2State();
             use2v2Skill_Kesong);
           if (cons4On('guyutong')) mk2v2Btn('🥐烤颂', '#d35400', canUse && seats[0].hand.length >= 2,
             use2v2Skill_Kaosong);
+        }
+        if (hid0 === 'huasichen') {
+          mk2v2Btn('🤝同心', '#16a085', canUse && !seats[0]._tongxinUsed, use2v2Skill_HuaTongxin);
+          mk2v2Btn('🥢筷影', '#8e6e3b', canUse && !seats[0]._kuaiyingUsed && seats[0].hand.some(function(c) { return getSuitColor(c.suit) === 'suit-black'; }), use2v2Skill_HuaKuaiying);
+        }
+        if (hid0 === 'jiyuanyuming') {
+          mk2v2Btn('🎋极竹', '#d35400', canUse && !seats[0]._jizhuUsed && seats[0].hand.length > 0, use2v2Skill_JiJizhu);
+          mk2v2Btn('🔄回旋', '#6c5ce7', canUse && !seats[0]._huixuanUsed && seats[0].hand.length < seats[0].hp, use2v2Skill_JiHuixuan);
         }
         if (hid0 === 'default' && userProfile.level < 2) {
           mk2v2Btn('⚡英姿', '#27ae60', canUse && !gameState.hasUsedSkill, use2v2Skill_Default);
@@ -31582,6 +32394,10 @@ sync2v2State();
       seat._maDongUsed = false;
       seat._maJingUsed = false;
       seat._zicai = false;
+      seat._tongxinUsed = false;
+      seat._kuaiyingUsed = false;
+      seat._jizhuUsed = false;
+      seat._huixuanUsed = false;
     }
 
     function sunGainBean2v2(seat, n) {
@@ -33540,6 +34356,50 @@ sync2v2State();
       showModal('💉 兴奋剂', '弃置两张同花色的牌，回复1点体力（当前 ' + seat.hp + '/' + seat.maxHp + '）', btns);
     }
 
+    function use2v2Skill_HuaTongxin() {
+      var seat = seats[0];
+      if (skillSealed2v2(seat, '同心') || currentTurnSeat !== 0 || gameOver || seat._tongxinUsed) return;
+      seat._tongxinUsed = true;
+      drawCardToSeat(seat, 2);
+      log('🤝 ' + seat.hero.name + '【同心】摸2张牌');
+      if (seat.hp <= 2 && seat.hp < seat.maxHp) { seat.hp++; log('🤝【同心】回复1点体力'); }
+      render2v2Battle();
+    }
+
+    function use2v2NewHeroDamage(skillName, requireBlack, extreme) {
+      var seat = seats[0];
+      if (!seat || currentTurnSeat !== 0 || gameOver || gameState.phase !== 'play' || gameState.isProcessing || skillSealed2v2(seat, skillName)) return;
+      var usedKey = skillName === '筷影' ? '_kuaiyingUsed' : '_jizhuUsed';
+      if (seat[usedKey]) return;
+      if (gameState.selectedIndices.length !== 1 || !seat.hand[gameState.selectedIndices[0]]) { alert('【' + skillName + '】请先选择一张手牌'); return; }
+      var idx = gameState.selectedIndices[0];
+      if (requireBlack && getSuitColor(seat.hand[idx].suit) !== 'suit-black') { alert('【筷影】需要一张黑色手牌'); return; }
+      show2v2TargetSelect('🎯 ' + skillName, '选择受到伤害的敌方角色', false, true, false, function(tIdx) {
+        var c = seat.hand.splice(idx, 1)[0];
+        if (!c) return;
+        seat[usedKey] = true;
+        gameState.selectedIndices = [];
+        discardCard(c); wangshengDraw2v2(seat, c, 'discard');
+        var n = extreme && seat.hp <= seats[tIdx].hp ? 2 : 1;
+        log('🎯 ' + seat.hero.name + '【' + skillName + '】弃置' + cardDesc(c) + '，对' + seats[tIdx].hero.name + '造成' + n + '点伤害');
+        render2v2Battle();
+        takeDamage2v2(tIdx, n, 0);
+      });
+    }
+
+    function use2v2Skill_HuaKuaiying() { use2v2NewHeroDamage('筷影', true, false); }
+    function use2v2Skill_JiJizhu() { use2v2NewHeroDamage('极竹', false, true); }
+
+    function use2v2Skill_JiHuixuan() {
+      var seat = seats[0];
+      if (skillSealed2v2(seat, '回旋') || currentTurnSeat !== 0 || gameOver || seat._huixuanUsed || seat.hand.length >= seat.hp) return;
+      var n = seat.hp - seat.hand.length;
+      seat._huixuanUsed = true;
+      drawCardToSeat(seat, n);
+      log('🔄 ' + seat.hero.name + '【回旋】摸' + n + '张牌，将手牌补至' + seat.hp + '张');
+      render2v2Battle();
+    }
+
     function use2v2Skill_Default() {
       var seat = seats[0];
       if (skillSealed2v2(seat, '新手保护')) { alert('【新手保护】已被封禁'); return; }
@@ -35024,6 +35884,11 @@ sync2v2State();
         dmg += gameState.enemyDwdDamageBonus;
         log('🐉【大胃袋】敌伤害+' + gameState.enemyDwdDamageBonus + '(共' + dmg + '点)');
       }
+            if (!isMe && currentGameMode === 'expedition' && typeof expeditionRun !== 'undefined' && expeditionRun && expeditionRun.boons && expeditionRun.boons.kasha) {
+        var _expDmgB = expeditionRun.boons.kasha;
+        dmg += _expDmgB;
+        log('🥖 【焦香烤杀】远征增益伤害+' + _expDmgB + '(共' + dmg + '点)');
+      }
       // 梦·陈思聪【反叛】：对【面】阵营角色的伤害永久+1
       if (!isMe && gameState.heroId === 'mengchensicong' && !skillSealedMe('反叛')) {
         var _ehM = HEROES.find(function(x) {
@@ -35223,7 +36088,7 @@ sync2v2State();
         }
         if (_stolenNames.length) log('🥷【小偷】弃置伤害来源的所有装备与手牌：' + _stolenNames.join('、'));
       }
-      if (heroId === 'default') {
+      if (heroId === 'default' && currentGameMode !== 'puzzle') {
         drawCard(isMe ? 'me' : 'enemy', 2);
         log('⚡ ' + nm + '【英姿】摸两张');
       }
@@ -35565,7 +36430,7 @@ sync2v2State();
     }
 
     function renderBattleNow() {
-      if (!currentHero || is2v2Mode) return;
+      if (!currentHero || is2v2Mode || !gameState || !Array.isArray(gameState.myHand) || !Array.isArray(gameState.enemyHand)) return;
       // 治疗/濒危特效：体力比上次渲染上升回血泛绿，降到1点红闪、进入濒死强闪
       if (_fxPrevHp) {
         var _meNow = gameState.myHp || 0,
@@ -35753,7 +36618,9 @@ sync2v2State();
         pe.innerHTML = skj;
       } else if (gameState.heroId === 'guyutong') {
         pe.innerHTML = '🩸血祭|🦴狂骨|🥖八丈|🥐可颂(' + (gameState.myKesong || 0) + '/2)';
-      } else pe.innerHTML = '⚡英姿|💨飒爽' + (hasXinshouBaohu() ? '|🛡️新手保护' : '');
+      } else if (gameState.heroId === 'huasichen') pe.innerHTML = '🤝同心|🥢筷影';
+      else if (gameState.heroId === 'jiyuanyuming') pe.innerHTML = '🎋极竹|🔄回旋';
+      else pe.innerHTML = '⚡英姿|💨飒爽' + (hasXinshouBaohu() ? '|🛡️新手保护' : '');
       if (cons4On(gameState.heroId)) pe.innerHTML += '|✨' + cons4SkillName(gameState.heroId) + '(命星4层)';
       var bar = document.getElementById('skills-bar');
       bar.innerHTML = '';
@@ -35982,6 +36849,26 @@ sync2v2State();
           bjj.onclick = useSkill_MaJing;
           bar.appendChild(bjj);
         }
+      }
+      if (gameState.heroId === 'huasichen') {
+        var bht = document.createElement('button');
+        bht.className = 'skill-btn'; bht.style.background = '#16a085'; bht.innerText = '🤝同心';
+        bht.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.myTongxinUsed;
+        bht.onclick = useSkill_HuaTongxin; bar.appendChild(bht);
+        var bhk = document.createElement('button');
+        bhk.className = 'skill-btn'; bhk.style.background = '#8e6e3b'; bhk.innerText = '🥢筷影';
+        bhk.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.myKuaiyingUsed || !gameState.myHand.some(function(c) { return getSuitColor(c.suit) === 'suit-black'; });
+        bhk.onclick = useSkill_HuaKuaiying; bar.appendChild(bhk);
+      }
+      if (gameState.heroId === 'jiyuanyuming') {
+        var bjj = document.createElement('button');
+        bjj.className = 'skill-btn'; bjj.style.background = '#d35400'; bjj.innerText = '🎋极竹';
+        bjj.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.myJizhuUsed || !gameState.myHand.length;
+        bjj.onclick = useSkill_JiJizhu; bar.appendChild(bjj);
+        var bjh = document.createElement('button');
+        bjh.className = 'skill-btn'; bjh.style.background = '#6c5ce7'; bjh.innerText = '🔄回旋';
+        bjh.disabled = !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.myHuixuanUsed || gameState.myHand.length >= gameState.myHp;
+        bjh.onclick = useSkill_JiHuixuan; bar.appendChild(bjh);
       }
       if (gameState.heroId === 'default' && userProfile.level < 2) {
         var bd = document.createElement('button');
@@ -36305,6 +37192,7 @@ sync2v2State();
           ab.appendChild(mb);
         }
       }
+      refreshTutorialCoach();
     }
 
     function showCardTooltip(card, e) {
@@ -36869,7 +37757,297 @@ sync2v2State();
       if (m && !_BATTLE_REPORT_RE.test(m)) return;
       d.innerHTML = m;
       d.scrollTop = d.scrollHeight;
+      if (typeof combatFeedbackFromLog === 'function') combatFeedbackFromLog(String(m));
     }
+
+    // ===== 对局反馈：血量变化数值飘字、技能/胜负横幅、简报与合成音效 =====
+    var _battleAudioCtx = null;
+    var _sfxActive = 0;
+    var _sfxLast = {};
+    var _combatHpPrev = null;
+    var _combatAlivePrev = null;
+    var _combatWatchMode = '';
+    var _combatBannerTimer = null;
+    var _combatBannerPriority = 0;
+    var _combatBannerUntil = 0;
+    var _combatFeedTimer = null;
+    var _combatShakeTimer = null;
+    var _combatSkillCooldown = {};
+    var _combatSkillMap = null;
+
+    function isBattleScreenActive() {
+      var bp = document.getElementById('battle-page');
+      return !!(bp && bp.classList.contains('active'));
+    }
+
+    function syncBattleSfxButton() {
+      var btn = document.getElementById('battle-sfx-toggle');
+      if (!btn || typeof SETTINGS === 'undefined') return;
+      var on = SETTINGS.battleSfx !== false;
+      btn.classList.toggle('off', !on);
+      btn.innerText = on ? '🔊 对局音效' : '🔇 音效已关';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    function _playSfxTone(freqStart, freqEnd, delay, duration, wave, gainValue, volumeScale) {
+      if (!_battleAudioCtx || _sfxActive >= 14) return;
+      try {
+        var osc = _battleAudioCtx.createOscillator();
+        var gain = _battleAudioCtx.createGain();
+        var startAt = _battleAudioCtx.currentTime + delay;
+        var level = Math.max(0.0002, gainValue * volumeScale);
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freqStart, startAt);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(1, freqEnd), startAt + duration);
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.exponentialRampToValueAtTime(level, startAt + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+        osc.connect(gain);
+        gain.connect(_battleAudioCtx.destination);
+        _sfxActive++;
+        osc.onended = function() {
+          _sfxActive = Math.max(0, _sfxActive - 1);
+          try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+        };
+        osc.start(startAt);
+        osc.stop(startAt + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playBattleSfx(kind) {
+      if (typeof SETTINGS === 'undefined' || SETTINGS.muted || SETTINGS.battleSfx === false || !isBattleScreenActive()) return false;
+      var volumeScale = Math.max(0, Math.min(1.5, (+SETTINGS.volume || 0) / 40));
+      if (volumeScale <= 0) return false;
+      var limits = { phase: 360, skill: 220, card: 100, damage: 85, heal: 120, win: 500, down: 350 };
+      var now = Date.now(), last = _sfxLast[kind] || 0;
+      if (now - last < (limits[kind] || 100)) return false;
+      _sfxLast[kind] = now;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        if (!_battleAudioCtx || _battleAudioCtx.state === 'closed') _battleAudioCtx = new AC();
+        if (_battleAudioCtx.state === 'suspended') {
+          var p = _battleAudioCtx.resume();
+          if (p && p.catch) p.catch(function() {});
+        }
+        if (kind === 'damage') {
+          _playSfxTone(190, 68, 0, 0.18, 'sawtooth', 0.11, volumeScale);
+          _playSfxTone(95, 48, 0.02, 0.2, 'triangle', 0.08, volumeScale);
+        } else if (kind === 'heal') {
+          _playSfxTone(520, 650, 0, 0.13, 'sine', 0.075, volumeScale);
+          _playSfxTone(660, 860, 0.09, 0.17, 'sine', 0.07, volumeScale);
+        } else if (kind === 'skill') {
+          _playSfxTone(300, 620, 0, 0.16, 'triangle', 0.075, volumeScale);
+          _playSfxTone(600, 920, 0.11, 0.2, 'sine', 0.065, volumeScale);
+        } else if (kind === 'phase') {
+          _playSfxTone(320, 440, 0, 0.12, 'sine', 0.05, volumeScale);
+        } else if (kind === 'down') {
+          _playSfxTone(230, 65, 0, 0.36, 'sawtooth', 0.085, volumeScale);
+        } else if (kind === 'win') {
+          _playSfxTone(523, 523, 0, 0.16, 'triangle', 0.08, volumeScale);
+          _playSfxTone(659, 659, 0.13, 0.16, 'triangle', 0.08, volumeScale);
+          _playSfxTone(784, 784, 0.27, 0.3, 'sine', 0.09, volumeScale);
+        } else {
+          _playSfxTone(390, 560, 0, 0.09, 'triangle', 0.055, volumeScale);
+        }
+        return true;
+      } catch (e) { return false; }
+    }
+
+    document.addEventListener('pointerdown', function() {
+      if (typeof SETTINGS !== 'undefined' && !SETTINGS.muted && SETTINGS.battleSfx !== false && _battleAudioCtx && _battleAudioCtx.state === 'suspended') {
+        try { _battleAudioCtx.resume().catch(function() {}); } catch (e) {}
+      }
+    }, { passive: true });
+
+    function combatTargetMeta(target) {
+      if (typeof target === 'number') {
+        var pid = ['my-portrait', 'tm-portrait', 'e1-portrait', 'e2-portrait'][target];
+        var fallback = ['你', '队友', '敌方', '敌方2'][target];
+        return {
+          el: document.getElementById(pid),
+          name: (seats && seats[target] && seats[target].hero && seats[target].hero.name) || fallback
+        };
+      }
+      return {
+        el: document.getElementById(target === 'me' ? 'my-portrait' : 'enemy-portrait'),
+        name: target === 'me' ? '你' : '敌方'
+      };
+    }
+
+    function spawnCombatFloat(target, delta) {
+      if (typeof SETTINGS !== 'undefined' && SETTINGS.battleFx === false) return;
+      var layer = document.getElementById('combat-float-layer');
+      var meta = combatTargetMeta(target);
+      if (!layer || !meta.el) return;
+      while (layer.children.length >= 14 && layer.firstElementChild) layer.removeChild(layer.firstElementChild);
+      var rect = meta.el.getBoundingClientRect();
+      var el = document.createElement('div');
+      el.className = 'combat-float ' + (delta < 0 ? 'damage' : 'heal');
+      el.textContent = (delta < 0 ? '' : '+') + delta;
+      var x = rect.left + rect.width / 2 + (Math.random() * 28 - 14);
+      var y = rect.top + Math.max(8, rect.height * 0.25);
+      el.style.left = Math.max(45, Math.min(window.innerWidth - 45, x)) + 'px';
+      el.style.top = Math.max(55, Math.min(window.innerHeight - 80, y)) + 'px';
+      layer.appendChild(el);
+      setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 1180);
+    }
+
+    function combatFeed(text, kind) {
+      if (!isBattleScreenActive() || (typeof SETTINGS !== 'undefined' && SETTINGS.battleFx === false)) return;
+      var strip = document.getElementById('combat-event-strip');
+      if (!strip) return;
+      clearTimeout(_combatFeedTimer);
+      strip.className = 'combat-event-strip show ' + (kind || '');
+      strip.textContent = text;
+      _combatFeedTimer = setTimeout(function() { strip.classList.remove('show'); }, 2300);
+    }
+
+    function showCombatEvent(main, sub, kind, priority) {
+      if (!isBattleScreenActive() || (typeof SETTINGS !== 'undefined' && SETTINGS.battleFx === false)) return;
+      var now = Date.now();
+      var p = priority || 1;
+      if (now < _combatBannerUntil && p < _combatBannerPriority) return;
+      var banner = document.getElementById('combat-event-banner');
+      if (!banner) return;
+      clearTimeout(_combatBannerTimer);
+      _combatBannerPriority = p;
+      var duration = p >= 3 ? 2500 : 1750;
+      _combatBannerUntil = now + duration;
+      banner.querySelector('.ceb-main').textContent = main;
+      banner.querySelector('.ceb-sub').textContent = sub || '';
+      banner.className = 'show ' + (kind || '');
+      _combatBannerTimer = setTimeout(function() {
+        banner.classList.remove('show');
+        _combatBannerPriority = 0;
+      }, duration);
+    }
+
+    function triggerCombatScreenShake() {
+      if (typeof SETTINGS !== 'undefined' && SETTINGS.battleFx === false) return;
+      var bp = document.getElementById('battle-page');
+      if (!bp) return;
+      clearTimeout(_combatShakeTimer);
+      bp.classList.remove('combat-screen-shake');
+      void bp.offsetWidth;
+      bp.classList.add('combat-screen-shake');
+      _combatShakeTimer = setTimeout(function() { bp.classList.remove('combat-screen-shake'); }, 320);
+    }
+
+    function _getCombatSkillNames() {
+      if (_combatSkillMap) return _combatSkillMap;
+      _combatSkillMap = {};
+      HEROES.forEach(function(h) {
+        (h.skills || []).forEach(function(s) { if (s && s.name) _combatSkillMap[s.name] = true; });
+      });
+      return _combatSkillMap;
+    }
+
+    function combatFeedbackFromLog(m) {
+      if (!m || !isBattleScreenActive()) return;
+      if (m.indexOf('胜利') !== -1 && m.indexOf('🎉') !== -1) {
+        showCombatEvent('🏆 对局胜利', m.replace(/^🎉\s*/, ''), 'win', 4);
+        combatFeed('🏆 战斗结束：胜利！', 'skill');
+        playBattleSfx('win');
+        return;
+      }
+      if (m.indexOf('败北') !== -1 || m.indexOf('失败') !== -1 && m.indexOf('💀') !== -1) {
+        showCombatEvent('💀 对局失利', m.replace(/^💀\s*/, ''), 'down', 4);
+        playBattleSfx('down');
+        return;
+      }
+      var skills = _getCombatSkillNames();
+      var matches = m.match(/【([^】]{1,14})】/g) || [];
+      for (var i = 0; i < matches.length; i++) {
+        var label = matches[i].slice(1, -1);
+        if (!skills[label]) continue;
+        var now = Date.now();
+        if (now - (_combatSkillCooldown[label] || 0) < 650) continue;
+        _combatSkillCooldown[label] = now;
+        var brief = m.length > 48 ? m.slice(0, 48) + '…' : m;
+        var pos = m.indexOf(matches[i]);
+        var suffix = m.slice(pos + matches[i].length).replace(/^[：:\s，]+/, '').slice(0, 32);
+        showCombatEvent('⚡ 技能发动 · ' + label, brief, 'skill', 1);
+        combatFeed('技能【' + label + '】' + (suffix || '已发动'), 'skill');
+        playBattleSfx('skill');
+        return;
+      }
+    }
+
+    function resetCombatFeedback() {
+      _combatHpPrev = null;
+      _combatAlivePrev = null;
+      _combatWatchMode = '';
+      clearTimeout(_combatBannerTimer);
+      _combatBannerPriority = 0;
+      _combatBannerUntil = 0;
+      var layer = document.getElementById('combat-float-layer');
+      if (layer) layer.innerHTML = '';
+      var banner = document.getElementById('combat-event-banner');
+      if (banner) banner.classList.remove('show');
+      var strip = document.getElementById('combat-event-strip');
+      if (strip) strip.classList.remove('show');
+      var vig = document.getElementById('low-hp-vignette');
+      if (vig) vig.classList.remove('show');
+    }
+
+    function pollCombatFeedback() {
+      if (document.hidden) return;
+      if (!isBattleScreenActive() || !gameState) {
+        if (_combatHpPrev) resetCombatFeedback();
+        return;
+      }
+      var mode = is2v2Mode && seats && seats.length === 4 ? '2v2' : '1v1';
+      var values = [], alive = [];
+      if (mode === '2v2') {
+        for (var i = 0; i < 4; i++) {
+          if (!seats[i]) return;
+          values.push(+seats[i].hp || 0);
+          alive.push(!!seats[i].alive);
+        }
+      } else {
+        if (typeof gameState.myHp !== 'number' || !Array.isArray(gameState.myHand)) return;
+        values.push(gameState.myHp, gameState.enemyHp);
+        alive.push(true, true);
+      }
+      if (!_combatHpPrev || _combatWatchMode !== mode || _combatHpPrev.length !== values.length) {
+        _combatHpPrev = values.slice();
+        _combatAlivePrev = alive.slice();
+        _combatWatchMode = mode;
+        return;
+      }
+      for (var j = 0; j < values.length; j++) {
+        var delta = values[j] - _combatHpPrev[j];
+        var key = mode === '2v2' ? j : (j === 0 ? 'me' : 'enemy');
+        if (delta !== 0) {
+          spawnCombatFloat(key, delta);
+          if (delta < 0) {
+            playBattleSfx('damage');
+            if (delta <= -2) triggerCombatScreenShake();
+            combatFeed((mode === '2v2' ? combatTargetMeta(j).name : (key === 'me' ? '你' : '敌方')) + ' 体力 ' + delta, 'damage');
+          } else {
+            playBattleSfx('heal');
+            combatFeed((mode === '2v2' ? combatTargetMeta(j).name : (key === 'me' ? '你' : '敌方')) + ' 回复 +' + delta + ' 体力', 'heal');
+          }
+        }
+        if (mode === '2v2' && _combatAlivePrev[j] && !alive[j]) {
+          var meta = combatTargetMeta(j);
+          showCombatEvent('💥 击破 · ' + meta.name, (j < 2 ? '我方' : '敌方') + '角色阵亡', 'down', 2);
+          playBattleSfx('down');
+        }
+      }
+      _combatHpPrev = values.slice();
+      _combatAlivePrev = alive.slice();
+      var vig = document.getElementById('low-hp-vignette');
+      if (vig) {
+        var low = !gameOver && (mode === '2v2' ? (values[0] > 0 && values[0] <= 2 && alive[0]) : (values[0] > 0 && values[0] <= 2)) &&
+          !(typeof SETTINGS !== 'undefined' && SETTINGS.battleFx === false);
+        vig.classList.toggle('show', low);
+      }
+      syncBattleSfxButton();
+    }
+
+    setInterval(pollCombatFeedback, 180);
 
     function getHandLimit() {
       if (gameState.wenhaoTarget === 'me') return 4;
@@ -36954,78 +38132,138 @@ sync2v2State();
       initBattle(); // 进入后默认走教程版换牌面板
     }
 
-    var TUTORIAL_STEPS = [{
-      t: '🎓 第2课 · 基础牌（杀 / 闪 / 桃 / 酒）',
-      d: '① 杀：主要进攻牌，点击敌方即可使用，每回合默认限用1张，命中造成1点伤害，敌方可用闪抵消。② 闪：只在敌方对你用杀时打出，可抵消该杀。③ 桃：回复1点体力；体力≤0进入濒死时必须用桃/酒自救（一次只能回1点，可能需要多张）。④ 酒：本回合下一张杀伤害+1；或濒死时自救1点。⑤ 手牌上限=你当前体力值，回合结束时超出的手牌要弃掉。'
-    }, {
-      t: '🎓 第3课 · 锦囊牌',
-      d: '锦囊分两类：① 普通锦囊——无中生有（摸2张）、过河拆桥（弃敌方1张牌）、顺手牵羊（获得敌方1张牌）、决斗（双方轮流出杀，先不出者受伤）、南蛮入侵/万箭齐发（对敌方造成伤害，可打出杀/闪响应）等，点击后按提示选择目标即可。② 延时锦囊——乐不思蜀（跳过出牌阶段）、兵粮寸断（跳过摸牌阶段）、闪电（判定失败受3点雷伤），会置于判定区慢慢生效。③ 无懈可击：可抵消任意锦囊的效果，关键时刻保命。'
-    }, {
-      t: '🎓 第4课 · 装备牌',
-      d: '装备打出后进入装备栏（武器/防具各1件，新装备顶替旧的）：① 武器：青釭剑（无视防具）、丈八蛇矛（2张手牌当杀）、青龙偃月刀（杀被闪后追刀）、寒冰剑（命中改弃2牌）等。② 防具：仁王盾（免疫黑色杀）、八卦阵（判定红色视为出闪）、藤甲（免疫普通杀但怕火）。③ 装备不占手牌上限，装上就一直生效，别舍不得用！'
-    }, {
-      t: '🎓 第5课 · 技能使用',
-      d: '每个武将都有专属技能，按发动方式分为：① 主动技：出牌阶段点击技能按钮发动（一般有次数限制，如"出牌阶段限一次"）。② 锁定技/持恒技：自动触发、无法被封禁。③ 限定技：整局只能发动一次，图标会特别标注。④ 命星技能：武将达到对应星级后解锁的额外技能。⑤ 你现在的初始英雄拥有【英姿】（受伤摸2张）和【飒爽】（无手牌上限），多留意技能区的按钮和战斗日志，是取胜的关键！'
-    }, {
-      t: '🎓 第6课 · 回合流程与胜负',
-      d: '① 你的回合：摸牌（2张）→ 出牌 → 弃牌（超出上限须弃至等于体力）→ 点「结束回合」。② 体力上方有1分钟进度条，超时自动跳过回合；敌方出杀时你有30秒响应时间，超时视为不闪。③ 目标：把敌方体力打到0即获胜；自己体力到0进入濒死，无桃/酒可救则落败。④ 牌堆摸空时会自动重整（所有人手牌只保留4张，其余回炉），不会卡死。⑤ 现在就亲手打赢这一局吧，随时可以点左上角返回主页！'
-    }];
+    var TUTORIAL_STEPS = [
+      { effect: 'kill', goal: '选择【杀】，再点击“出牌”', why: '杀是主要进攻手段。默认每回合限用一次，敌方有闪时可以抵消。' },
+      { effect: 'dodge', goal: '敌方杀来了：选择【闪】，再点击“打出闪”', why: '闪不能主动使用，只能在响应杀等效果时打出。本次练习不会倒计时，也不会扣血。' },
+      { effect: 'heal', goal: '选择【桃】并出牌，回复 1 点体力', why: '你已处于受伤状态。桃可回血，也能在濒死时自救；满血时不能主动吃桃。' },
+      { effect: 'weapon_zhuge', goal: '选择【诸葛连弩】并出牌，把它装入武器栏', why: '装备不进入弃牌堆，也不占手牌上限。连弩能让你在同一回合连续使用杀。' },
+      { effect: 'wuzhong', goal: '使用【无中生有】，从牌堆摸 2 张牌', why: '锦囊会产生各种效果。实战中使用锦囊时，对方可能打出无懈可击进行抵消。' },
+      { effect: 'end', goal: '点击“结束回合”，完成互动教学', why: '结束时会进入弃牌阶段；超出当前体力值的手牌需要弃掉。教学结束后仍可继续这局实战。' }
+    ];
+    var _tutorialDodgeTimer = null;
+    var _tutorialTipTimer = null;
 
-    function showTutorialStep(i) {
-      if (!TUTORIAL_ACTIVE) return;
-      TUTORIAL_STEP = i;
-      var step = TUTORIAL_STEPS[i];
-      if (!step) return;
-      var last = i >= TUTORIAL_STEPS.length - 1;
-      var btns = [];
-      if (i > 0) btns.push({
-        text: '⬅ 上一课',
-        color: '#7f8c8d',
-        action: function() {
-          closeModal();
-          showTutorialStep(i - 1);
-        }
-      });
-      btns.push(last ? {
-        text: '🎓 完成教程',
-        color: '#27ae60',
-        action: function() {
-          endTutorial();
-        }
-      } : {
-        text: '下一课 ➡',
-        color: '#3498db',
-        action: function() {
-          closeModal();
-          showTutorialStep(i + 1);
-        }
-      });
-      btns.push({
-        text: '🏳 退出教程',
-        color: '#95a5a6',
-        action: function() {
-          exitTutorial();
-        }
-      });
-      gameState.isProcessing = true; // 教程讲解时暂停回合计时与操作
-      showModal(step.t, step.d, btns);
+    function tutorialCardMatches(card, stepIndex) {
+      if (!card) return false;
+      var step = TUTORIAL_STEPS[stepIndex];
+      if (!step) return false;
+      return step.effect === 'kill' ? isKill(card) : card.effect === step.effect;
     }
 
-    // 完成教程：关闭讲解，继续本局实战
+    function refreshTutorialCoach() {
+      var coach = document.getElementById('tutorial-coach');
+      if (!coach) return;
+      coach.classList.toggle('show', !!TUTORIAL_ACTIVE);
+      document.querySelectorAll('.tutorial-target').forEach(function(el) { el.classList.remove('tutorial-target'); });
+      if (!TUTORIAL_ACTIVE || is2v2Mode) return;
+      var step = TUTORIAL_STEPS[TUTORIAL_STEP];
+      if (!step) return;
+      document.getElementById('tutorial-coach-step').innerText = '互动教学 ' + (TUTORIAL_STEP + 1) + '/' + TUTORIAL_STEPS.length;
+      document.getElementById('tutorial-coach-goal').innerText = step.goal;
+      document.getElementById('tutorial-coach-why').innerText = step.why;
+      if (!document.getElementById('tutorial-coach-tip').innerText) document.getElementById('tutorial-coach-tip').innerText = '跟随高亮提示操作；其他操作暂时锁定。';
+      if (step.effect !== 'dodge' && step.effect !== 'end') {
+        Array.prototype.forEach.call(document.getElementById('hand-area').children, function(el, i) {
+          if (tutorialCardMatches(gameState.myHand[i], TUTORIAL_STEP)) el.classList.add('tutorial-target');
+        });
+        document.getElementById('btn-play').classList.add('tutorial-target');
+      }
+      if (step.effect === 'end') document.getElementById('btn-end').classList.add('tutorial-target');
+    }
+
+    function tutorialCoachMsg(msg) {
+      var tip = document.getElementById('tutorial-coach-tip');
+      if (!tip) return;
+      clearTimeout(_tutorialTipTimer);
+      tip.innerText = msg;
+      _tutorialTipTimer = setTimeout(function() {
+        if (TUTORIAL_ACTIVE && tip) tip.innerText = '';
+      }, 2200);
+    }
+
+    function tutorialAllowPlay(card) {
+      if (!TUTORIAL_ACTIVE) return true;
+      if (tutorialCardMatches(card, TUTORIAL_STEP)) return true;
+      var step = TUTORIAL_STEPS[TUTORIAL_STEP];
+      tutorialCoachMsg(step ? '这一步请先完成：' + step.goal : '请先完成当前引导');
+      return false;
+    }
+
+    function tutorialOnCardPlayed(card) {
+      if (!TUTORIAL_ACTIVE || !tutorialCardMatches(card, TUTORIAL_STEP)) return;
+      if (TUTORIAL_STEP === 0) {
+        TUTORIAL_STEP = 1;
+        gameState.isProcessing = true;
+        refreshTutorialCoach();
+        clearTimeout(_tutorialDodgeTimer);
+        _tutorialDodgeTimer = setTimeout(startTutorialDodge, 1050);
+      } else if (TUTORIAL_STEP >= 2 && TUTORIAL_STEP <= 4) {
+        TUTORIAL_STEP++;
+        gameState.isProcessing = false;
+        document.getElementById('tutorial-coach-tip').innerText = '';
+        log('🎓 完成第' + TUTORIAL_STEP + '步');
+        refreshTutorialCoach();
+      }
+    }
+
+    function startTutorialDodge() {
+      if (!TUTORIAL_ACTIVE || TUTORIAL_STEP !== 1 || gameOver) return;
+      gameState.isProcessing = true;
+      log('🎓 敌方对你使用【杀】，请实际打出【闪】响应');
+      startInlineResp({
+        prompt: '🎓 教学响应：选择一张【闪】',
+        filter: function(c) { return c.effect === 'dodge'; },
+        count: 1,
+        confirmText: '打出闪',
+        altButtons: [],
+        onSubmit: function(idxs) {
+          var card = gameState.myHand[idxs[0]];
+          if (!card || card.effect !== 'dodge') { startTutorialDodge(); return; }
+          gameState.myHand.splice(idxs[0], 1);
+          discardCard(card);
+          gameState.isProcessing = false;
+          TUTORIAL_STEP = 2;
+          log('🛡️ 闪避成功！你学会了响应杀');
+          renderBattle();
+          refreshTutorialCoach();
+        },
+        onTimeout: function() { startTutorialDodge(); },
+        timeout: 0
+      });
+      refreshTutorialCoach();
+    }
+
+    function tutorialCanEndTurn() {
+      if (!TUTORIAL_ACTIVE) return true;
+      if (TUTORIAL_STEP !== TUTORIAL_STEPS.length - 1) {
+        tutorialCoachMsg('请先完成当前引导，再结束回合');
+        return false;
+      }
+      endTutorial();
+      return true;
+    }
+
+    // 完成互动教学：解除操作限制，继续当前真实对局
     function endTutorial() {
       TUTORIAL_ACTIVE = false;
+      clearTimeout(_tutorialDodgeTimer);
+      clearTimeout(_tutorialTipTimer);
       closeModal();
-      try {
-        gameState.isProcessing = false;
-        renderBattle();
-        if (gameState.isMyTurn) startTurnTimer();
-        log('🎓 教程讲解结束，放手实战吧！');
-      } catch (e) {}
+      refreshTutorialCoach();
+      gameState.isProcessing = false;
+      log('🎓 互动教学完成！限制已解除，继续打赢这一局吧');
+      renderBattle();
     }
 
-    // 退出教程：结束对局返回主页
+    // 退出教程：清理引导、响应与计时器后返回主页
     function exitTutorial() {
       TUTORIAL_ACTIVE = false;
+      clearTimeout(_tutorialDodgeTimer);
+      clearTimeout(_tutorialTipTimer);
+      stopTurnTimer();
+      _stopRespTimer();
+      try { cancelInlineResp(); } catch (e) {}
+      refreshTutorialCoach();
       try {
         var panel = document.getElementById('mulligan-panel');
         if (panel && _mulliganOrigHTML !== null) {
@@ -37034,15 +38272,43 @@ sync2v2State();
         }
       } catch (e) {}
       closeModal();
-      gameOver = true; // 跳过确认弹窗
+      gameOver = true;
       backToLobby();
     }
 
     function _afterTutorialMulligan() {
       if (!TUTORIAL_ACTIVE) return;
       setTimeout(function() {
-        if (TUTORIAL_ACTIVE) showTutorialStep(0);
-      }, 900);
+        if (!TUTORIAL_ACTIVE) return;
+        gameState.myHp = 2;
+        gameState.myMaxHp = 5;
+        gameState.enemyHp = 5;
+        gameState.enemyMaxHp = 5;
+        gameState.enemyHand = [];
+        gameState.myEquipment = { weapon: null, armor: null };
+        gameState.enemyEquipment = { weapon: null, armor: null };
+        gameState.myJudgments = [];
+        gameState.enemyJudgments = [];
+        gameState.myHand = [
+          makePuzzleCard('kill', '♠', '7'),
+          makePuzzleCard('dodge', '♥', '2'),
+          makePuzzleCard('peach', '♥', '6'),
+          makePuzzleCard('zhugeliannu', '♦', 'A'),
+          makePuzzleCard('wuzhongshengyou', '♣', '5')
+        ];
+        gameState.selectedIndices = [];
+        gameState.phase = 'play';
+        gameState.isMyTurn = true;
+        gameState.isProcessing = false;
+        gameState.hasUsedSkill = false;
+        gameState.hasUsedWine = false;
+        gameState.killCountThisTurn = 0;
+        TUTORIAL_STEP = 0;
+        stopTurnTimer();
+        log('🎓 已准备固定教学手牌。请从高亮的【杀】开始，教学期间不会超时');
+        renderBattle();
+        refreshTutorialCoach();
+      }, 120);
     }
 
     function showMulliganPanel() {
@@ -37165,7 +38431,7 @@ sync2v2State();
       renderBattle();
       setTimeout(function() {
         if (cb) cb();
-      }, 600);
+      }, 300);
     }
 
     function triggerXianshangZuozhe(who, cb) {
@@ -37368,6 +38634,7 @@ sync2v2State();
     }
 
     function initBattle() {
+      resetCombatFeedback();
       gameOver = false;
       _fxPrevHp = null;
       ensureBattleWatchdog();
@@ -37397,11 +38664,14 @@ sync2v2State();
         lvEnemyId = _plv ? _plv.enemyId : 'wangsheng';
       }
       if (currentGameMode === 'tutorial') lvEnemyId = 'default'; // 新手教程：敌方固定1星初始英雄
-      if (currentGameMode === 'maotou') {
+            if (currentGameMode === 'maotou') {
         var _mLv = MAOTOU_LEVELS.filter(function(l) {
           return l.lv === selectedMaotouLevel;
         })[0];
         lvEnemyId = _mLv ? _mLv.enemy : 'default';
+      }
+      if (currentGameMode === 'expedition' && expeditionRun && expeditionRun.enemyId) {
+        lvEnemyId = expeditionRun.enemyId;
       }
       var eh = null;
       if (lvEnemyId) {
@@ -37469,6 +38739,8 @@ sync2v2State();
         enemyExtraTurn: false,
         enemySkipNextDraw: false,
         hasUsedSkill: false,
+        myTongxinUsed: false, myKuaiyingUsed: false, myJizhuUsed: false, myHuixuanUsed: false,
+        enemyTongxinUsed: false, enemyKuaiyingUsed: false, enemyJizhuUsed: false, enemyHuixuanUsed: false,
         hasUsedKill: false,
         hasUsedWine: false,
         hasUsedCangdao: false,
@@ -37615,12 +38887,19 @@ sync2v2State();
       };
       initDeck();
       AI_CONS_LEVEL = (currentGameMode === 'arena') ? heroConstellation(hero.id) : (currentGameMode === 'story' ? 6 : ((currentGameMode === 'match' && selectedCampaignLevel === 3) ? 6 : 0)); // 主线第三关：徐宗伟满命满级
+            if (currentGameMode === 'expedition' && expeditionRun) AI_CONS_LEVEL = expeditionRun.enemyCons || 0;
       if (AI_CONS_LEVEL >= 1) {
         gameState.enemyHp += 1;
         gameState.enemyMaxHp += 1;
       }
-      var _mtCarry = (currentGameMode === 'maotou' && typeof maotouRun !== 'undefined' && maotouRun && maotouRun.carry) ?
-        maotouRun.carry : null;
+      var _expRun = (currentGameMode === 'expedition' && typeof expeditionRun !== 'undefined') ? expeditionRun : null;
+      if (_expRun && (_expRun.enemyHpBonus || 0) > 0) {
+        gameState.enemyHp += _expRun.enemyHpBonus;
+        gameState.enemyMaxHp += _expRun.enemyHpBonus;
+      }
+            var _runCarryObj = _expRun || ((typeof maotouRun !== 'undefined') ? maotouRun : null);
+      var _mtCarry = ((currentGameMode === 'maotou' || currentGameMode === 'expedition') && _runCarryObj && _runCarryObj.carry) ?
+        _runCarryObj.carry : null;
       if (!_mtCarry) {
         drawCard('me', 4);
         if (heroConstellation(hero.id) >= 2) {
@@ -37632,15 +38911,22 @@ sync2v2State();
           log('🍬 【装糖】初始手牌+5');
         }
       }
-      drawCard('enemy', 4);
+            drawCard('enemy', 4);
+      if (_expRun && (_expRun.enemyDrawBonus || 0) > 0) drawCard('enemy', _expRun.enemyDrawBonus);
       if (_mtCarry) {
         gameState.myHp = Math.max(1, Math.min(_mtCarry.maxHp, _mtCarry.hp));
         gameState.myMaxHp = _mtCarry.maxHp;
         gameState.myHand = _mtCarry.hand.slice();
         if ((hero.faction || '') === '马') gameState._sfMaCut = true; // 身份证光环仅首关结算，沿用其效果
-        if (maotouRun) maotouRun.carry = null;
-        log('🔥 十日革命 第' + (maotouRun ? maotouRun.level : '?') + '关：沿用上一关 血量' + gameState.myHp + '/' + gameState.myMaxHp +
-          ' · 手牌' + gameState.myHand.length + '张');
+        if (_runCarryObj) _runCarryObj.carry = null;
+        log((currentGameMode === 'expedition' ? '🧭 面包远征 第' + (_expRun ? _expRun.floor : '?') + '层' : '🔥 十日革命 第' + (maotouRun ? maotouRun.level : '?') + '关') +
+          '：沿用上一关 血量' + gameState.myHp + '/' + gameState.myMaxHp + ' · 手牌' + gameState.myHand.length + '张');
+      }
+      if (_expRun && _expRun.boons) {
+        var _expHandB = (_expRun.boons.shouzha || 0) * 2;
+        var _expArmorB = (_expRun.boons.hudun || 0) * 2;
+        if (_expHandB > 0) { drawCard('me', _expHandB); log('🥯 【厚实面团】开局额外摸' + _expHandB + '张'); }
+        if (_expArmorB > 0) { gameState.myArmor = (gameState.myArmor || 0) + _expArmorB; log('🧈 【黄油护甲】开局获得' + _expArmorB + '点护甲'); }
       }
       if (AI_CONS_LEVEL >= 2) {
         drawCard('enemy', 2);
@@ -37655,6 +38941,7 @@ sync2v2State();
       document.getElementById('battle-1v1-top').style.display = 'flex';
       renderBattle();
       var mt = currentGameMode === 'rank' ? '2v2' : (currentGameMode === 'arena' ? '演武' : (currentGameMode === 'tutorial' ? '新手教程' : (currentGameMode === 'maotou' ? '十日革命·第' + (selectedMaotouLevel || 1) + '关' : '主线')));
+            if (_expRun) mt = '面包远征·第' + (_expRun.floor || 1) + '层';
       document.getElementById('battle-title').innerHTML = '⚔️ ' + mt + ' | ' + getDisplayNickname() + '【' + hero.name +
         '】VS【' + eh.name + '】';
       if (currentGameMode === 'arena' && AI_CONS_LEVEL > 0) {
@@ -37680,6 +38967,7 @@ sync2v2State();
             action: function() {
               gameState.chuangxinTarget = 'enemy';
               if (currentGameMode === 'maotou' && maotouRun) maotouRun.chuangxin = 'enemy';
+              if (currentGameMode === 'expedition' && expeditionRun) expeditionRun.chuangxin = 'enemy';
               log('🚀 【创新】标记了' + eh.name);
               closeModal();
               gameState.isProcessing = false;
@@ -37692,6 +38980,7 @@ sync2v2State();
             action: function() {
               gameState.chuangxinTarget = 'me';
               if (currentGameMode === 'maotou' && maotouRun) maotouRun.chuangxin = 'me';
+              if (currentGameMode === 'expedition' && expeditionRun) expeditionRun.chuangxin = 'me';
               log('🚀 【创新】标记了自己');
               closeModal();
               gameState.isProcessing = false;
@@ -37711,6 +39000,7 @@ sync2v2State();
             action: function() {
               gameState.hajiChoice = 'backstab';
               if (currentGameMode === 'maotou' && maotouRun) maotouRun.hajiChoice = 'backstab';
+              if (currentGameMode === 'expedition' && expeditionRun) expeditionRun.hajiChoice = 'backstab';
               log('🐝 【抉择】选择背刺，获得[杀人蜂]');
               closeModal();
               gameState.isProcessing = false;
@@ -37723,6 +39013,7 @@ sync2v2State();
             action: function() {
               gameState.hajiChoice = 'disarm';
               if (currentGameMode === 'maotou' && maotouRun) maotouRun.hajiChoice = 'disarm';
+              if (currentGameMode === 'expedition' && expeditionRun) expeditionRun.hajiChoice = 'disarm';
               log('🐝 【抉择】选择缴械，获得[哈基峰]限定技');
               closeModal();
               gameState.isProcessing = false;
@@ -37738,13 +39029,13 @@ sync2v2State();
       }
       if (_mtCarry) {
         // 十日革命连闯：沿用第1关的开局选择，跳过调度直接进入回合
-        if (hero.id === 'zhangchenrui' && maotouRun && maotouRun.chuangxin) {
-          gameState.chuangxinTarget = maotouRun.chuangxin;
+                if (hero.id === 'zhangchenrui' && _runCarryObj && _runCarryObj.chuangxin) {
+          gameState.chuangxinTarget = _runCarryObj.chuangxin;
           if (gameState.chuangxinTarget === 'enemy') log('🚀 【创新】标记了' + eh.name);
         }
-        if (hero.id === 'hajifeng' && maotouRun && maotouRun.hajiChoice) {
-          gameState.hajiChoice = maotouRun.hajiChoice;
-          log('🐝 【抉择】沿用第1关选择：' + (maotouRun.hajiChoice === 'backstab' ? '背刺' : '缴械'));
+        if (hero.id === 'hajifeng' && _runCarryObj && _runCarryObj.hajiChoice) {
+          gameState.hajiChoice = _runCarryObj.hajiChoice;
+          log('🐝 【抉择】沿用第1关选择：' + (_runCarryObj.hajiChoice === 'backstab' ? '背刺' : '缴械'));
         }
         startFirstTurnAfterMulligan();
         return;
@@ -38142,6 +39433,8 @@ sync2v2State();
     }
 
     function executeTrickEffect(tc) {
+      playBattleSfx('card');
+      combatFeed('✨ 你使用【' + tc.name + '】', 'card');
       zhijiangCheck1v1('me', tc);
       // 马丁【治政·阴】：敌方为马丁且处于阴时，单体锦囊对其无效并被其获得
       if (gameState.enemyHeroId === 'mading' && gameState.enemyMaZhizhengYang === false &&
@@ -38354,6 +39647,7 @@ sync2v2State();
     function endTurn() {
       if (gameOver || gameState.isProcessing) return;
       if (gameState._forcedDiscard || gameState._inlineResp) return;
+      if (!tutorialCanEndTurn()) return;
       if (document.getElementById('response-modal').style.display === 'flex') {
         alert('⚠️ 先处理弹窗');
         return;
@@ -38717,6 +40011,7 @@ sync2v2State();
       var idx = gameState.selectedIndices[0],
         card = gameState.myHand[idx],
         hasW = !!(gameState.myEquipment.weapon && gameState.myEquipment.weapon.effect === 'weapon_zhuge');
+      if (!tutorialAllowPlay(card)) return;
       if (gameState.heroId === 'wangsheng' && !skillSealedMe('无谋') && isTrickCard(card) && card.effect !== 'wuxie' &&
         card.effect !== 'indulgence' && card.effect !== 'supply' && card.effect !== 'lightning') {
         var pc = gameState.myHand.splice(idx, 1)[0];
@@ -38850,6 +40145,7 @@ sync2v2State();
           }]);
           return;
         }
+        tutorialOnCardPlayed(card);
         executeKillAction(card, card);
         return;
       }
@@ -38902,15 +40198,19 @@ sync2v2State();
         gameState.selectedIndices = [];
         renderBattle();
         discardCard(tc);
+        tutorialOnCardPlayed(tc);
         executeTrickEffect(tc);
         return;
       }
+      tutorialOnCardPlayed(card);
       gameState.selectedIndices = [];
       renderBattle();
       checkWin();
     }
 
     function executeKillAction(originalCard, actualCard) {
+      playBattleSfx('card');
+      combatFeed('⚔️ 你使用【' + (actualCard.name || originalCard.name || '杀') + '】', 'card');
       var idx = gameState.myHand.indexOf(originalCard);
       if (idx === -1) return;
       var dmg = 1;
@@ -39690,7 +40990,60 @@ sync2v2State();
       checkWin();
     }
 
+    function useSkill_HuaTongxin() {
+      if (skillSealedMe('同心') || !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.myTongxinUsed) return;
+      gameState.myTongxinUsed = true;
+      drawCard('me', 2);
+      log('🤝【同心】你摸2张牌');
+      if (gameState.myHp <= 2 && gameState.myHp < gameState.myMaxHp) {
+        gameState.myHp++;
+        log('🤝【同心】你回复1点体力(' + gameState.myHp + '/' + gameState.myMaxHp + ')');
+      }
+      renderBattle();
+    }
+
+    function useSkill_HuaKuaiying() {
+      if (skillSealedMe('筷影') || !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.myKuaiyingUsed) return;
+      if (gameState.selectedIndices.length !== 1 || !gameState.myHand[gameState.selectedIndices[0]] || getSuitColor(gameState.myHand[gameState.selectedIndices[0]].suit) !== 'suit-black') {
+        alert('【筷影】请先选择一张黑色手牌'); return;
+      }
+      var c = gameState.myHand.splice(gameState.selectedIndices[0], 1)[0];
+      gameState.selectedIndices = [];
+      gameState.myKuaiyingUsed = true;
+      discardCard(c); playerLoseCard(c, 'discard');
+      log('🥢【筷影】弃置' + cardDesc(c) + '，对敌人造成1点伤害');
+      renderBattle();
+      if (takeDamage('enemy', 1)) return;
+      renderBattle(); checkWin();
+    }
+
+    function useSkill_JiJizhu() {
+      if (skillSealedMe('极竹') || !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.myJizhuUsed) return;
+      if (gameState.selectedIndices.length !== 1 || !gameState.myHand[gameState.selectedIndices[0]]) {
+        alert('【极竹】请先选择一张要弃置的手牌'); return;
+      }
+      var c = gameState.myHand.splice(gameState.selectedIndices[0], 1)[0];
+      gameState.selectedIndices = [];
+      gameState.myJizhuUsed = true;
+      discardCard(c); playerLoseCard(c, 'discard');
+      var n = gameState.myHp <= gameState.enemyHp ? 2 : 1;
+      log('🎋【极竹】弃置' + cardDesc(c) + '，对敌人造成' + n + '点伤害');
+      renderBattle();
+      if (takeDamage('enemy', n)) return;
+      renderBattle(); checkWin();
+    }
+
+    function useSkill_JiHuixuan() {
+      if (skillSealedMe('回旋') || !gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.myHuixuanUsed || gameState.myHand.length >= gameState.myHp) return;
+      var n = gameState.myHp - gameState.myHand.length;
+      gameState.myHuixuanUsed = true;
+      drawCard('me', n);
+      log('🔄【回旋】你摸' + n + '张牌，将手牌补至' + gameState.myHp + '张');
+      renderBattle();
+    }
+
     function useSkill_Default() {
+      if (TUTORIAL_ACTIVE) { tutorialCoachMsg('先完成当前出牌引导，技能会在实战阶段开放'); return; }
       if (skillSealedMe('新手保护')) { alert('【新手保护】已被封禁'); return; }
       _skillResetTimer();
       if (!gameState.isMyTurn || gameState.phase !== 'play' || gameState.isProcessing || gameState.skipPlay || gameState
@@ -41034,6 +42387,7 @@ sync2v2State();
       stopTurnTimer();
       if (typeof gameOver !== 'undefined' && gameOver) return;
       if (typeof is2v2Mode !== 'undefined' && is2v2Mode) return;
+      if (typeof TUTORIAL_ACTIVE !== 'undefined' && TUTORIAL_ACTIVE) return;
       var t = document.getElementById('turn-timer');
       if (!t) return;
       _turnTimerLeft = _turnTimerTotal;
@@ -41115,6 +42469,10 @@ sync2v2State();
       gameState.killCountThisTurn = 0;
       gameState.hasUsedKill = false;
       gameState.hasUsedSkill = false;
+      gameState.myTongxinUsed = false;
+      gameState.myKuaiyingUsed = false;
+      gameState.myJizhuUsed = false;
+      gameState.myHuixuanUsed = false;
       gameState.hasUsedWine = false;
       gameState.hasUsedCangdao = false;
       gameState.hasUsedHaoshi = false;
@@ -41311,9 +42669,14 @@ sync2v2State();
                     }
                   }
                   
-                  if (gameState.heroId === 'chensicong' && !skillSealedMe('弹药箱') && gameState.myHand.length === 0) {
+                                    if (gameState.heroId === 'chensicong' && !skillSealedMe('弹药箱') && gameState.myHand.length === 0) {
                     drawCard('me', 2);
                     log('📦 【弹药箱】你没有手牌，摸2张');
+                  }
+                  if (currentGameMode === 'expedition' && typeof expeditionRun !== 'undefined' && expeditionRun && expeditionRun.boons && expeditionRun.boons.mouliao) {
+                    var _expDrawB = expeditionRun.boons.mouliao;
+                    drawCard('me', _expDrawB);
+                    log('🌾 【发酵膨胀】远征增益额外摸' + _expDrawB + '张');
                   }
                   gameState.isProcessing = false;
                   renderBattle();
@@ -41324,10 +42687,10 @@ sync2v2State();
                       stopTurnTimer();
                       scheduleTurn(endTurn, 100);
                     }
-                  }, 800);
+                  }, 300);
                 });
               }
-            }, 800);
+            }, 300);
           });
         });
       });
@@ -42148,6 +43511,10 @@ sync2v2State();
         log('🐝 敌人【抉择】选择了' + (gameState.enemyHajiChoice === 'backstab' ? '背刺' : '缴械'));
       }
       gameState.enemyHasUsedSkill = false;
+      gameState.enemyTongxinUsed = false;
+      gameState.enemyKuaiyingUsed = false;
+      gameState.enemyJizhuUsed = false;
+      gameState.enemyHuixuanUsed = false;
       gameState.enemyHasUsedKill = false;
       gameState.enemyHasUsedWine = false;
       gameState.enemyHasUsedCangdao = false;
@@ -42259,7 +43626,7 @@ sync2v2State();
         }
       }
       renderBattle();
-      setTimeout(function() {
+      aiStepTimeout(function() {
         triggerChuyin('enemy');
         if (gameState.enemyHeroId === 'hajifeng' && gameState.enemyHasChuxin && !skillSealedEnemy('初心') && gameState.enemyHp < gameState
           .enemyMaxHp) {
@@ -42333,10 +43700,10 @@ sync2v2State();
             if (checkWin()) return;
             processJudgments('enemy', function() {
               if (checkWin()) return;
-              setTimeout(function() {
+              aiStepTimeout(function() {
                 var enemyPlayPhase = function() {
                   renderBattle();
-                  setTimeout(function() {
+                  aiStepTimeout(function() {
                     if (gameState.skipPlay) {
                       log('😴 乐跳过出牌');
                       enemyDiscardPhase();
@@ -42356,7 +43723,7 @@ sync2v2State();
                         log('⚔️ 敌【当先】获' + cardDesc(nk));
                       }
                       enemyAI_Skill(function() {
-                        setTimeout(enemyAI_UseTricks, 350);
+                        aiStepTimeout(enemyAI_UseTricks, 350);
                       });
                     }
                   }, 550);
@@ -43184,6 +44551,41 @@ sync2v2State();
     }
 
     function enemyAI_Skill(cb) {
+      if (gameState.enemyHeroId === 'huasichen') {
+        if (!gameState.enemyTongxinUsed && !skillSealedEnemy('同心')) {
+          gameState.enemyTongxinUsed = true;
+          drawCard('enemy', 2);
+          log('🤝 敌【同心】摸2张牌');
+          if (gameState.enemyHp <= 2 && gameState.enemyHp < gameState.enemyMaxHp) { gameState.enemyHp++; log('🤝 敌【同心】回复1点体力'); }
+        }
+        var _hk = gameState.enemyHand.findIndex(function(c) { return getSuitColor(c.suit) === 'suit-black'; });
+        if (!gameState.enemyKuaiyingUsed && _hk !== -1 && !skillSealedEnemy('筷影')) {
+          gameState.enemyKuaiyingUsed = true;
+          var _hc = gameState.enemyHand.splice(_hk, 1)[0];
+          discardCard(_hc); enemyLoseCard(_hc, 'discard');
+          log('🥢 敌【筷影】对你造成1点伤害');
+          if (takeDamage('me', 1)) { resumeEnemyChain(); return; }
+        }
+        renderBattle();
+      }
+      if (gameState.enemyHeroId === 'jiyuanyuming') {
+        if (!gameState.enemyJizhuUsed && gameState.enemyHand.length && !skillSealedEnemy('极竹')) {
+          gameState.enemyJizhuUsed = true;
+          var _ji = aiBestIdx(gameState.enemyHand, getCardValue);
+          var _jc = gameState.enemyHand.splice(_ji, 1)[0];
+          discardCard(_jc); enemyLoseCard(_jc, 'discard');
+          var _jn = gameState.enemyHp <= gameState.myHp ? 2 : 1;
+          log('🎋 敌【极竹】对你造成' + _jn + '点伤害');
+          if (takeDamage('me', _jn)) { resumeEnemyChain(); return; }
+        }
+        if (!gameState.enemyHuixuanUsed && gameState.enemyHand.length < gameState.enemyHp && !skillSealedEnemy('回旋')) {
+          gameState.enemyHuixuanUsed = true;
+          var _hn = gameState.enemyHp - gameState.enemyHand.length;
+          drawCard('enemy', _hn);
+          log('🔄 敌【回旋】摸' + _hn + '张牌');
+        }
+        renderBattle();
+      }
       // 盛世徐翊峰AI：强袭（出牌阶段限一次，弃1张最低价值牌令你失去1点体力）
       if (gameState.enemyHeroId === 'shengshixuyifeng' && !gameState.enemyUsedQiangxi && !skillSealedEnemy('强袭') &&
         gameState.enemyHand.length > 0 && gameState.myHp > 0) {
@@ -43815,7 +45217,7 @@ sync2v2State();
           gameState.enemyHp++;
           log('🍑 敌打出桃自救');
           renderBattle();
-          setTimeout(enemyAI_UseTricks, 420);
+          aiStepTimeout(enemyAI_UseTricks, 420);
           return;
         }
         var w = h.findIndex(function(c) {
@@ -43828,7 +45230,7 @@ sync2v2State();
           gameState.enemyHp++;
           log('🍷 敌打出酒自救');
           renderBattle();
-          setTimeout(enemyAI_UseTricks, 420);
+          aiStepTimeout(enemyAI_UseTricks, 420);
           return;
         }
         checkWin();
@@ -43849,7 +45251,7 @@ sync2v2State();
             log('📜 敌摸2');
           }
           renderBattle();
-          setTimeout(enemyAI_UseTricks, 420);
+          aiStepTimeout(enemyAI_UseTricks, 420);
         });
         return;
       }
@@ -43867,7 +45269,7 @@ sync2v2State();
         }
         gameState.enemyHp = Math.min(gameState.enemyMaxHp, gameState.enemyHp + 1);
         renderBattle();
-        setTimeout(enemyAI_UseTricks, 420);
+        aiStepTimeout(enemyAI_UseTricks, 420);
         return;
       }
       var hv = h.findIndex(function(c) {
@@ -43896,7 +45298,7 @@ sync2v2State();
         });
         log('⚡ 敌放闪电');
         renderBattle();
-        setTimeout(enemyAI_UseTricks, 420);
+        aiStepTimeout(enemyAI_UseTricks, 420);
         return;
       }
       var il = h.findIndex(function(c) {
@@ -43906,7 +45308,7 @@ sync2v2State();
           return j.type === 'indulgence';
         })) {
         var c = h.splice(il, 1)[0];
-        if (maZhizhengYinMe1v1(c)) { setTimeout(enemyAI_UseTricks, 420); return; }
+        if (maZhizhengYinMe1v1(c)) { aiStepTimeout(enemyAI_UseTricks, 420); return; }
         discardCard(c);
           zhijiangCheck1v1('enemy', c); tangyuCheck1v1(c);
         log('😴 敌乐你');
@@ -43916,7 +45318,7 @@ sync2v2State();
             card: c
           });
           renderBattle();
-          setTimeout(enemyAI_UseTricks, 420);
+          aiStepTimeout(enemyAI_UseTricks, 420);
         });
         return;
       }
@@ -43927,7 +45329,7 @@ sync2v2State();
           return j.type === 'supply';
         })) {
         var c = h.splice(sp, 1)[0];
-        if (maZhizhengYinMe1v1(c)) { setTimeout(enemyAI_UseTricks, 420); return; }
+        if (maZhizhengYinMe1v1(c)) { aiStepTimeout(enemyAI_UseTricks, 420); return; }
         discardCard(c);
           zhijiangCheck1v1('enemy', c); tangyuCheck1v1(c);
         log('🌾 敌兵粮你');
@@ -43937,7 +45339,7 @@ sync2v2State();
             card: c
           });
           renderBattle();
-          setTimeout(enemyAI_UseTricks, 420);
+          aiStepTimeout(enemyAI_UseTricks, 420);
         });
         return;
       }
@@ -43948,7 +45350,7 @@ sync2v2State();
           return isKill(c);
         }) >= 2 && countCards(h, isKill) > countCards(gameState.myHand, isKill) && enemyWumouTryPay(true)) {
         var c = h.splice(du, 1)[0];
-        if (maZhizhengYinMe1v1(c)) { setTimeout(enemyAI_UseTricks, 420); return; }
+        if (maZhizhengYinMe1v1(c)) { aiStepTimeout(enemyAI_UseTricks, 420); return; }
         discardCard(c);
           zhijiangCheck1v1('enemy', c); tangyuCheck1v1(c);
         log('⚔️ 敌方对你使用【决斗】');
@@ -43960,7 +45362,7 @@ sync2v2State();
               return;
             }
           }
-          setTimeout(enemyAI_UseTricks, 420);
+          aiStepTimeout(enemyAI_UseTricks, 420);
         });
         return;
       }
@@ -43970,14 +45372,14 @@ sync2v2State();
       var hasST = gameState.myHand.length > 0 || gameState.myEquipment.weapon || gameState.myEquipment.armor;
       if (!lethalMode && sn !== -1 && hasST && enemyWumouTryPay(false)) {
         var c = h.splice(sn, 1)[0];
-        if (maZhizhengYinMe1v1(c)) { setTimeout(enemyAI_UseTricks, 420); return; }
+        if (maZhizhengYinMe1v1(c)) { aiStepTimeout(enemyAI_UseTricks, 420); return; }
         discardCard(c);
           zhijiangCheck1v1('enemy', c); tangyuCheck1v1(c);
         log('🐑 敌方对你使用【顺手牵羊】');
         checkWuxiekeji('me', '【顺手牵羊】', function(neg) {
           if (neg) {
             renderBattle();
-            setTimeout(enemyAI_UseTricks, 420);
+            aiStepTimeout(enemyAI_UseTricks, 420);
             return;
           }
           triggerProtagonistSkill('顺手牵羊');
@@ -44004,7 +45406,7 @@ sync2v2State();
             }
           }
           renderBattle();
-          setTimeout(enemyAI_UseTricks, 420);
+          aiStepTimeout(enemyAI_UseTricks, 420);
         });
         return;
       }
@@ -44014,14 +45416,14 @@ sync2v2State();
       var hasDT = gameState.myHand.length > 0 || gameState.myEquipment.weapon || gameState.myEquipment.armor;
       if (!lethalMode && dm !== -1 && hasDT && enemyWumouTryPay(false)) {
         var c = h.splice(dm, 1)[0];
-        if (maZhizhengYinMe1v1(c)) { setTimeout(enemyAI_UseTricks, 420); return; }
+        if (maZhizhengYinMe1v1(c)) { aiStepTimeout(enemyAI_UseTricks, 420); return; }
         discardCard(c);
           zhijiangCheck1v1('enemy', c); tangyuCheck1v1(c);
         log('🌉 敌方对你使用【过河拆桥】');
         checkWuxiekeji('me', '【过河拆桥】', function(neg) {
           if (neg) {
             renderBattle();
-            setTimeout(enemyAI_UseTricks, 420);
+            aiStepTimeout(enemyAI_UseTricks, 420);
             return;
           }
           triggerProtagonistSkill('过河拆桥');
@@ -44045,11 +45447,11 @@ sync2v2State();
             }
           }
           renderBattle();
-          setTimeout(enemyAI_UseTricks, 420);
+          aiStepTimeout(enemyAI_UseTricks, 420);
         });
         return;
       }
-      setTimeout(enemyAI_Equip, 450);
+      aiStepTimeout(enemyAI_Equip, 450);
     }
 
     // 马丁【治政·阴】（玩家为马丁）：敌方单体锦囊对你无效，你获得此牌与来源一张手牌
@@ -44177,7 +45579,7 @@ sync2v2State();
         log('🛡️ 敌装备' + cardDesc(c2));
         renderBattle();
       }
-      setTimeout(enemyAI_AOE, 450);
+      aiStepTimeout(enemyAI_AOE, 450);
     }
 
     function enemyAI_AOE() {
@@ -44207,14 +45609,14 @@ sync2v2State();
           log('🛡️ 你打出' + cardDesc(kc) + '响应【南蛮入侵】');
           gameState.isProcessing = false;
           renderBattle();
-          setTimeout(enemyAI_WineAndKill, 450);
+          aiStepTimeout(enemyAI_WineAndKill, 450);
         } else {
           log('【南蛮入侵】结算：你没有打出【杀】，受到 1 点伤害');
           var dead = takeDamage('me', 1);
           gameState.isProcessing = false;
           renderBattle();
           if (dead) return;
-          setTimeout(function() {
+          aiStepTimeout(function() {
             if (!gameOver) enemyAI_WineAndKill();
           }, 1000);
         }
@@ -44238,20 +45640,20 @@ sync2v2State();
           log('🛡️ 你打出' + cardDesc(dc) + '响应【万箭齐发】');
           gameState.isProcessing = false;
           renderBattle();
-          setTimeout(enemyAI_WineAndKill, 450);
+          aiStepTimeout(enemyAI_WineAndKill, 450);
         } else {
           log('【万箭齐发】结算：你没有打出【闪】，受到 1 点伤害');
           var dead = takeDamage('me', 1);
           gameState.isProcessing = false;
           renderBattle();
           if (dead) return;
-          setTimeout(function() {
+          aiStepTimeout(function() {
             if (!gameOver) enemyAI_WineAndKill();
           }, 1000);
         }
         return;
       }
-      setTimeout(enemyAI_WineAndKill, 500);
+      aiStepTimeout(enemyAI_WineAndKill, 500);
     }
 
     function enemyAI_WineAndKill() {
@@ -44272,7 +45674,7 @@ sync2v2State();
           log('🎋 空竹共造成' + _kzN + '点火焰伤害');
           renderBattle();
           if (_kzDead || gameOver) return;
-          setTimeout(enemyAI_WineAndKill, 600);
+          aiStepTimeout(enemyAI_WineAndKill, 600);
           return;
         }
       }
@@ -44323,7 +45725,7 @@ sync2v2State();
           gameState.enemyKillCountThisTurn++;
           log('⚔️ 敌' + cardDesc(kc) + '(伤:' + dmg + ')');
           renderBattle();
-          setTimeout(function() {
+          aiStepTimeout(function() {
             handleEnemyKillHit_player(dmg, kc);
           }, 800);
           return;
@@ -44348,7 +45750,7 @@ sync2v2State();
         fk.id = Date.now();
         fk.suit = '♠';
         fk.rank = 'A';
-        setTimeout(function() {
+        aiStepTimeout(function() {
           playerDefend(1, fk);
         }, 800);
         return;
@@ -44411,7 +45813,7 @@ sync2v2State();
           log('🍷 敌饮酒');
           renderBattle();
         }
-        setTimeout(function() {
+        aiStepTimeout(function() {
           // 延迟后重新定位杀（此前的弃牌/换牌可能已改变手牌顺序，防止取下标越界拿到 undefined 卡死战斗）
           var kc = null;
           if (kI >= 0 && kI < gameState.enemyHand.length && isKill(gameState.enemyHand[kI])) {
@@ -44462,7 +45864,7 @@ sync2v2State();
                 renderBattle();
                 takeDamage('enemy', dmg);
                 if (gameOver) return;
-                if (gameState.enemyHp > 0) setTimeout(enemyAI_WineAndKill, 600);
+                if (gameState.enemyHp > 0) aiStepTimeout(enemyAI_WineAndKill, 600);
                 return;
               } else if (gameState.myHand.length) {
                 var _maEzd = gameState.myHand.splice(Math.floor(Math.random() * gameState.myHand.length), 1)[0];
