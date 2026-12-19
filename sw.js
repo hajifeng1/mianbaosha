@@ -1,5 +1,5 @@
 /* 面包杀 Service Worker：静态资源缓存优先，网络兜底，支持离线游玩 */
-var CACHE_NAME = 'mianbaosha-v22';
+var CACHE_NAME = 'mianbaosha-v23';
 
 var CORE_ASSETS = [
   './index.html',
