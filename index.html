@@ -17032,6 +17032,7 @@ Resources:`;
       currentUserId = null;
       userProfile = {
         level: 1,
+        xp: 0,
         wins: 0,
         losses: 0,
         nickname: '离线玩家',
@@ -17039,8 +17040,27 @@ Resources:`;
         friends_remark: {},
         coins: 0,
         yuanbao: 0,
+        jianghun: 0,
+        inventory: {},
+        ownedHeroes: [],
+        constellation: {},
+        mingXing: {},
+        levelProgress: 0,
+        storyProgress: 0,
+        puzzleProgress: 0,
+        recruitPity: 0,
+        summonPity: 0,
+        arenaWinCount: 0,
         signInLast: '',
         signInStreak: 0,
+        signInLoop: 0,
+        flourDaily: {
+          date: '',
+          count: 0
+        },
+        moneyTree: null,
+        shenfenEquipped: false,
+        artifactEquipped: null,
         festival: {
           last: '',
           count: 0
@@ -17058,6 +17078,13 @@ Resources:`;
           }
         }
       };
+      // 恢复上次的离线进度（跨会话保留）
+      var _os = readOfflineSave();
+      if (_os && _os.save_data) {
+        userProfile = Object.assign({}, userProfile, _os.save_data);
+        if (!Array.isArray(userProfile.ownedHeroes)) userProfile.ownedHeroes = [];
+        if (!userProfile.inventory || typeof userProfile.inventory !== 'object') userProfile.inventory = {};
+      }
       clearOfflineSaveCache();
       authModal.style.display = 'none';
       gameWrapper.style.display = 'block';
@@ -17467,6 +17494,34 @@ Resources:`;
       }
     }
 
+    // ---- 离线模式进度：本机存档 + 登录时合并回云端 ----
+    var OFFLINE_PROFILE_KEY = 'bread-kill-offline-profile';
+
+    function readOfflineSave() {
+      try {
+        var v = JSON.parse(profileStorage.getItem(OFFLINE_PROFILE_KEY) || 'null');
+        return (v && typeof v === 'object' && v.save_data) ? v : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeOfflineSave() {
+      try {
+        if (!isOfflineMode || !userProfile) return;
+        profileStorage.setItem(OFFLINE_PROFILE_KEY, JSON.stringify({
+          save_data: userProfile,
+          saved_at: new Date().toISOString()
+        }));
+      } catch (e) {}
+    }
+
+    function clearOfflineSave() {
+      try {
+        profileStorage.removeItem(OFFLINE_PROFILE_KEY);
+      } catch (e) {}
+    }
+
     function writeProfileBackup(data) {
       try {
         var oldBackup = readProfileBackup();
@@ -17546,11 +17601,13 @@ Resources:`;
     // 页面隐藏/关闭时尽力冲刷存档（本地镜像同步写入，云端尽力回写）
     window.addEventListener('pagehide', function() {
       try { writeProfileBackup(userProfile); } catch (e) {}
+      try { writeOfflineSave(); } catch (e) {}
       try { saveProfileToCloud(); } catch (e) {}
     });
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState === 'hidden') {
         try { writeProfileBackup(userProfile); } catch (e) {}
+        try { writeOfflineSave(); } catch (e) {}
         try { saveProfileToCloud(); } catch (e) {}
       }
     });
@@ -17703,6 +17760,30 @@ Resources:`;
                   }, 600);
                 }
               }
+            } catch (e) {}
+          }
+          // 离线期间的游戏进度：货币/胜场累加，等级/关卡进度取大，集合字段并集，然后清掉离线档并回写云端
+          var _os = readOfflineSave();
+          var od = _os ? _os.save_data : null;
+          var _offMeaningful = od && (((od.level || 1) > 1) || ((od.wins || 0) > 0) || ((od.losses || 0) > 0) ||
+            ((od.coins || 0) > 0) || ((od.yuanbao || 0) > 0) || ((od.jianghun || 0) > 0) ||
+            ((od.levelProgress || 0) > 0) || ((od.storyProgress || 0) > 0) || ((od.puzzleProgress || 0) > 0) ||
+            ((od.ownedHeroes || []).length > 0) || Object.keys(od.inventory || {}).length > 0);
+          if (_offMeaningful) {
+            try {
+              ['coins', 'yuanbao', 'jianghun', 'wins', 'losses'].forEach(function(k) {
+                if (typeof od[k] === 'number' && od[k] > 0) userProfile[k] = (userProfile[k] || 0) + od[k];
+              });
+              ['level', 'xp', 'levelProgress', 'storyProgress', 'puzzleProgress', 'arenaWinCount', 'signInStreak'].forEach(function(k) {
+                if (typeof od[k] === 'number' && od[k] > (userProfile[k] || 0)) userProfile[k] = od[k];
+              });
+              _mergeProfileCollections(userProfile, od);
+              clearOfflineSave();
+              console.warn('[离线同步] 离线期间的进度已合并进云端档案。');
+              try { if (typeof showToast === 'function') showToast('📴 离线进度已合并到云端账号'); } catch (e) {}
+              setTimeout(function() {
+                queueCloudSave();
+              }, 700);
             } catch (e) {}
           }
           writeProfileBackup(userProfile);
@@ -22722,6 +22803,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           grantHeroStar(h.id, null, 1);
           lines.push('⭐ 已有【' + h.name + '】，转化为' + h.name + '的命星×1');
         } else {
+          if (!Array.isArray(userProfile.ownedHeroes)) userProfile.ownedHeroes = [];
           userProfile.ownedHeroes.push(h.id);
           renderHeroesGrid();
           lines.push('🎭 武将【' + h.name + '】');
@@ -22742,6 +22824,10 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         title: tier === 'rare' ? '💠 稀有武将' : (tier === 'normal' ? '🎭 普通武将' : '🍞 安慰奖'),
         lines: lines
       };
+    }
+
+    function _recruitOwned(heroId) {
+      return (userProfile.ownedHeroes || []).indexOf(heroId) !== -1;
     }
 
     function doSummonPull(count) {
@@ -24660,7 +24746,9 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       handTypes: ['fire_kill', 'wine', 'dismantle', 'dodge'],
       handSuits: ['♦', '♠', '♣', '♥'],
       handRanks: ['4', '9', 'Q', 'J'],
-      enemyId: 'wangsheng', // 王晟 满血
+      myExtraRandom: 2, // 额外随机手牌
+      enemyId: 'wangsheng', // 王晟
+      enemyHp: 2, // 初始血量（非满血）
       enemyHandCount: 3,
       reward: {
         coins: 200,
@@ -24716,11 +24804,11 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         node.innerHTML = '<div class="lv-state">' + (cleared ? '⭐' : (unlocked ? '▶️' : '🔒')) + '</div>' +
           '<div class="lv-num">' + lv.id + '</div>' +
           '<div class="lv-name">' + lv.name + '</div>' +
-          '<div class="lv-enemy">' + '敌方：' + (enemy ? enemy.name : lv.enemyId) + '（满血 · 手牌' + lv.enemyHandCount + '张）' + '</div>' +
+          '<div class="lv-enemy">' + '敌方：' + (enemy ? enemy.name : lv.enemyId) + '（' + (lv.enemyHp ? lv.enemyHp + '血' : '满血') + ' · 手牌' + lv.enemyHandCount + '张）' + '</div>' +
           '<div class="lv-enemy" style="color:#1abc9c;">我方：初始英雄 ' + lv.myHp + '/' + lv.myMaxHp + ' · 固定手牌：' +
           lv.handTypes.map(function(t) {
             return makePuzzleCard(t).name;
-          }).join('、') + '</div>' +
+          }).join('、') + (lv.myExtraRandom ? ' · 随机+' + lv.myExtraRandom + '张' : '') + '</div>' +
           '<div class="lv-reward">🧩 首通 💰' + (lv.reward.coins || 0) + '金币 + 💎' + (lv.reward.yuanbao || 0) + '元宝</div>';
         if (unlocked) {
           node.onclick = function() {
@@ -24759,11 +24847,22 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       gameState.myHand = lv.handTypes.map(function(t, i) {
         return makePuzzleCard(t, lv.handSuits[i], lv.handRanks[i]);
       });
+      if (lv.myExtraRandom) {
+        for (var _xr = 0; _xr < lv.myExtraRandom; _xr++) {
+          if (drawPile.length) gameState.myHand.push(drawPile.pop());
+        }
+      }
       gameState.myEquipment = {
         weapon: null,
         armor: null
       };
-      gameState.enemyHp = gameState.enemyMaxHp; // 敌方满血
+      if (typeof lv.enemyHp === 'number' && lv.enemyHp > 0) {
+        gameState.enemyMaxHp = lv.enemyHp;
+        gameState.enemyHp = lv.enemyHp;
+      } else {
+        gameState.enemyHp = gameState.enemyMaxHp; // 敌方满血
+      }
+      gameState._beanHpEnemy = gameState.enemyMaxHp;
       gameState.enemyHand.splice(0, gameState.enemyHand.length);
       for (var i = 0; i < lv.enemyHandCount; i++) {
         if (drawPile.length) gameState.enemyHand.push(drawPile.pop());
@@ -24771,7 +24870,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       var eName = campaign2HeroName(lv.enemyId);
       log('🧩 残局破阵·' + lv.name + '：初始英雄(' + lv.myHp + '/' + lv.myMaxHp + ') 手牌【' + gameState.myHand.map(function(c) {
         return c.name;
-      }).join('、') + '】 VS ' + eName + '(满血,' + gameState.enemyHand.length + '手牌)');
+      }).join('、') + '】 VS ' + eName + '(' + gameState.enemyHp + '/' + gameState.enemyMaxHp + ',' + gameState.enemyHand.length + '手牌)');
       renderBattle();
       mulliganKeep(); // 直接进入回合（puzzle 模式在回合开始处跳过摸牌）
     }
@@ -26295,7 +26394,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
             } catch (e) {}
           }
           var winMsg = '🎉 获胜！' + unlockMsg;
-          if (isOfflineMode) winMsg += '\n（离线模式，进度与金币退出后不保留）';
+          if (isOfflineMode) winMsg += '\n（离线进度已存本机，下次登录自动并入云端）';
           alert(winMsg);
           if (currentGameMode === 'maotou') {
             var _runLv = selectedMaotouLevel || 1;
@@ -26333,7 +26432,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         if (gameState._reviveAsking) return true;
         // 玩家还有复活技可选：不判负，等待濒死弹窗的抉择
         if (playerReviveAvailable()) return true;
-        if (currentGameMode !== 'tutorial' && currentGameMode !== 'maotou' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) {
+        if (currentGameMode !== 'tutorial' && currentGameMode !== 'maotou' && currentGameMode !== 'puzzle' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) {
           gameState._reviveAsking = true;
           showReviveCoinModal(gameState._afterDying);
           return true;
@@ -33809,7 +33908,7 @@ sync2v2State();
           triggerSkill_Dayun();
         }
       });
-      if (currentGameMode !== 'maotou' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) altBtns.push({
+      if (currentGameMode !== 'maotou' && currentGameMode !== 'puzzle' && (userProfile.inventory && userProfile.inventory['fuhuo'] || 0) > 0) altBtns.push({
         text: '💎 复活币(满血复活)',
         color: '#f39c12',
         action: function() {
