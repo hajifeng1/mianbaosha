@@ -1,5 +1,5 @@
 /* 面包杀 Service Worker：静态资源缓存优先，网络兜底，支持离线游玩 */
-var CACHE_NAME = 'mianbaosha-v21';
+var CACHE_NAME = 'mianbaosha-v22';
 
 var CORE_ASSETS = [
   './index.html',
@@ -51,6 +51,9 @@ self.addEventListener('fetch', function(e) {
     return;
   }
   if (url.origin !== self.location.origin) return;
+
+  // 音视频与断点流请求直接交给浏览器原生网络栈：避免 SW 整文件缓存或阻断 Range(206) 导致首播慢、拖动卡顿
+  if (req.headers.get('range') || /\.(mp3|wav|ogg|mp4|webm)$/i.test(url.pathname)) return;
 
   // HTML/导航请求：网络优先，拿到新版本立即缓存；离线时回退旧缓存。
   // 防止缓存优先导致玩家永远停留在旧版本。
