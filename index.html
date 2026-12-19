@@ -11016,6 +11016,10 @@ Resources:`;
       animation: fab-breathe 2.6s ease-in-out infinite;
     }
     .summon-fab .fab-ic { font-size: 20px; }
+    /* 进入选将/远征/战斗页时强制隐藏召唤悬浮按钮，防止大厅被误激活时按钮浮在局内 */
+    body:has(#battle-page.active) .summon-fab,
+    body:has(#heroes-page.active) .summon-fab,
+    body:has(#expedition-page.active) .summon-fab { display: none !important; }
     @keyframes fab-breathe {
       0%,100% { transform: scale(1); }
       50% { transform: scale(1.07); }
@@ -18752,6 +18756,7 @@ Resources:`;
           return;
         }
         currentRoomId = r.data.id;
+        currentGameMode = 'rank';
         mySeatIndex = 0;
         myRoomRole = 'host';
         closeModalEl('invite-modal');
@@ -18846,6 +18851,7 @@ Resources:`;
       if (!pendingInviteRoomId || !sb) return;
       closeModalEl('receive-invite-modal');
       currentRoomId = pendingInviteRoomId;
+      currentGameMode = 'rank';
       mySeatIndex = 1;
       myRoomRole = 'guest';
       pendingInviteRoomId = null;
@@ -18905,6 +18911,9 @@ Resources:`;
 
     function handleRoomUpdate(room) {
       if (!room) return;
+      // 已退出房间或已进入非 2v2 玩法时，忽略迟到的房间推送/轮询，防止强拉进 2v2 或弹出房间面板
+      if (!currentRoomId || (room.id && room.id !== currentRoomId)) return;
+      if (typeof currentGameMode !== 'undefined' && currentGameMode && currentGameMode !== 'rank') return;
       var gd = room.game_data || {};
       roomState = gd;
       if (room.status === 'cancelled') {
@@ -19083,6 +19092,46 @@ Resources:`;
       document.getElementById('heroes-page').classList.remove('active');
       document.getElementById('battle-page').classList.remove('active');
       document.getElementById('lobby-page').classList.add('active');
+    }
+
+    // 单机玩法（1v1）进场前统一清理 2v2 房间订阅、模式标记与按钮绑定，并恢复 1v1 布局控件
+    function resetSoloBattleEnvironment(detachRoom) {
+      try {
+        if (detachRoom && (currentRoomId || is2v2Mode || roomChannel || roomRealtimeChannel || roomPollTimer)) {
+          leaveRoom();
+        }
+      } catch (e) {}
+      is2v2Mode = false;
+      seats = [];
+      currentTurnSeat = 0;
+      if (detachRoom) {
+        currentRoomId = null;
+        try { closeModalEl('room-lobby-modal'); } catch (e) {}
+        try { closeModal(); } catch (e) {}
+      }
+      try { hideMulliganPanel(); } catch (e) {}
+      try { hideTooltip(); } catch (e) {}
+      var bp = document.getElementById('battle-page');
+      if (bp) bp.classList.remove('mode-2v2');
+      ['battle-2v2-top', 'battle-2v2-left', 'battle-2v2-right'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      var top1 = document.getElementById('battle-1v1-top');
+      if (top1) top1.style.display = 'flex';
+      var playBtn = document.getElementById('btn-play');
+      if (playBtn && typeof playCard === 'function') playBtn.onclick = playCard;
+      var endBtn = document.getElementById('btn-end');
+      if (endBtn && typeof endTurn === 'function') endBtn.onclick = endTurn;
+      var dcBtn = document.getElementById('btn-discard-confirm');
+      if (dcBtn && typeof confirmDiscard === 'function') {
+        dcBtn.onclick = confirmDiscard;
+        dcBtn.style.display = 'none';
+      }
+      var dTip = document.getElementById('discard-tip');
+      if (dTip) dTip.style.display = 'none';
+      var oldCb = document.getElementById('btn-skill-cancel');
+      if (oldCb) oldCb.remove();
     }
 
     function syncGameState(d) {
@@ -20347,7 +20396,8 @@ Resources:`;
 
     function enterHeroSelect(m) {
       currentGameMode = m;
-      document.getElementById('lobby-page').classList.remove('active');
+      if (m !== 'rank') resetSoloBattleEnvironment(true);
+      document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
       document.getElementById('heroes-page').classList.add('active');
       var titles = {
         rank: '2v2·选武将',
@@ -20537,6 +20587,10 @@ Resources:`;
             expeditionRun = createExpeditionRun(currentHero.id);
             saveExpeditionData();
           }
+          TUTORIAL_ACTIVE = false;
+          try { refreshTutorialCoach(); } catch (e) {}
+          resetSoloBattleEnvironment(true);
+          document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
           document.getElementById('battle-page').classList.add('active');
           initBattle();
           return;
@@ -20613,7 +20667,8 @@ Resources:`;
     }
 
     function backToLobby() {
-      if (gameOver || confirm('退出对局？')) {
+      var _quitTip = currentGameMode === 'expedition' ? '退出对局将直接结束本次远征（进度与已消耗杨梅不退，已获得的战斗金币保留）。确定退出吗？' : '退出对局？';
+      if (gameOver || confirm(_quitTip)) {
         gameOver = false;
         campaign2Run = null; // 退出/落败时重置主线第二关三战序列
         TUTORIAL_ACTIVE = false; // 离开任何对局时重置教程标记
@@ -24724,7 +24779,8 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         var j = Math.floor(Math.random() * (i + 1));
         var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
       }
-      return pool.slice(0, 3).map(function(b) { return b.id; });
+      var res = pool.slice(0, 3).map(function(b) { return b.id; });
+      return res.length ? res : ['gold']; // 极端情况下候选全被叠满时保底给金币增益，避免选增益页卡死
     }
 
     function chooseExpeditionBoon(i) {
@@ -24796,14 +24852,19 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
     }
 
     function startExpeditionFight() {
+      resetSoloBattleEnvironment(true);
       document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
       currentGameMode = 'expedition';
+      TUTORIAL_ACTIVE = false;
+      try { refreshTutorialCoach(); } catch (e) {}
       selectedCampaignLevel = 0;
+      selectedPuzzleLevel = 0;
       document.getElementById('battle-page').classList.add('active');
       initBattle();
     }
 
     function openExpeditionPage() {
+      resetSoloBattleEnvironment(true);
       try { closeModal(); } catch (e) {}
       document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
       document.getElementById('game-wrapper').style.display = 'block';
@@ -24841,6 +24902,10 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       }
       selectedCampaignLevel = 0;
       selectedStoryLevel = 0;
+      selectedPuzzleLevel = 0;
+      TUTORIAL_ACTIVE = false;
+      try { refreshTutorialCoach(); } catch (e) {}
+      resetSoloBattleEnvironment(true);
       enterHeroSelect('expedition');
     }
 
@@ -24934,6 +24999,10 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           h += '<div class="exp-card" onclick="chooseExpeditionOption(' + i + ')"><div class="exp-ic">' + (run.phase === 'shop' ? '🎁' : '👉') + '</div><h4 style="font-size:14px;line-height:1.5;">' + _expEsc(o.label) + '</h4><p>' + _expEsc(o.sub || '') + '</p></div>';
         });
         h += '</div>';
+      } else if (run.phase === 'combat') {
+        // 兜底：若异常回到远征页但状态仍停留在战斗阶段，允许直接重新进入本层战斗，不出现空白页
+        h += '<h3 style="color:#ffd166;margin:18px 0 4px;">⚔️ 第 ' + run.floor + ' 层战斗待进行</h3>' +
+          '<div class="exp-panel"><button class="exp-btn" onclick="startExpeditionFight()">进入战斗</button></div>';
       }
       c.innerHTML = h;
     }
@@ -38635,6 +38704,9 @@ sync2v2State();
 
     function initBattle() {
       resetCombatFeedback();
+      resetSoloBattleEnvironment(true);
+      document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
+      document.getElementById('battle-page').classList.add('active');
       gameOver = false;
       _fxPrevHp = null;
       ensureBattleWatchdog();
