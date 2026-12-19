@@ -1,0 +1,9 @@
+{
+  "name": "mianbaosha-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "面包杀本地预览",
+  "scripts": {
+    "dev": "node server.cjs"
+  }
+}
