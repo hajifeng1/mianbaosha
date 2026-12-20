@@ -16249,24 +16249,16 @@ Resources:`;
       @media(max-width:600px){#tutorial-coach{margin:6px 4px;padding:10px}.tutorial-coach-head{gap:6px}#tutorial-coach-goal{min-width:160px;font-size:14px}#tutorial-coach-why{font-size:12px}}
       #battle-sfx-toggle{border:1px solid rgba(241,196,15,.45);border-radius:999px;background:rgba(20,28,48,.9);color:#ffe082;padding:3px 10px;font-size:12px;cursor:pointer;margin-left:6px;vertical-align:middle}
       #battle-sfx-toggle.off{color:#aeb7c6;border-color:rgba(174,183,198,.3)}
-      #combat-event-strip{display:none;max-width:680px;margin:6px auto 2px;padding:6px 12px;border-left:4px solid #f1c40f;border-radius:7px;background:rgba(14,21,36,.94);color:#fff;font-size:13px;font-weight:700;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-      #combat-event-strip.show{display:block}
-      #combat-event-strip.damage{border-left-color:#e74c3c}#combat-event-strip.heal{border-left-color:#2ecc71}#combat-event-strip.skill{border-left-color:#9b59b6}#combat-event-strip.card{border-left-color:#3498db}
       #combat-float-layer{position:fixed;inset:0;z-index:180;pointer-events:none;overflow:hidden}
       .combat-float{position:absolute;transform:translate(-50%,0);font-size:34px;font-weight:900;line-height:1;letter-spacing:1px;white-space:nowrap;text-shadow:0 2px 2px #000,0 0 12px rgba(0,0,0,.85);animation:combatFloatUp 1.12s cubic-bezier(.2,.8,.3,1) forwards}
       .combat-float.damage{color:#ff6657}.combat-float.heal{color:#69f0ae;font-size:30px}
       @keyframes combatFloatUp{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}16%{opacity:1;transform:translate(-50%,-10px) scale(1.16)}32%{transform:translate(-50%,-18px) scale(1)}100%{opacity:0;transform:translate(-50%,-88px) scale(.96)}}
-      #combat-event-banner{position:fixed;left:50%;top:84px;z-index:175;pointer-events:none;min-width:230px;max-width:min(430px,86vw);padding:10px 18px;border:1px solid rgba(241,196,15,.7);border-radius:12px;background:linear-gradient(135deg,rgba(35,24,52,.97),rgba(17,29,48,.97));box-shadow:0 8px 28px rgba(0,0,0,.48),0 0 18px rgba(241,196,15,.2);text-align:center;opacity:0;transform:translate(-50%,-12px) scale(.94);transition:opacity .18s ease,transform .2s ease}
-      #combat-event-banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
-      #combat-event-banner.skill{border-color:rgba(187,143,255,.75)}#combat-event-banner.win{border-color:#f1c40f;background:linear-gradient(135deg,rgba(100,66,10,.97),rgba(45,31,15,.97))}#combat-event-banner.down{border-color:#e74c3c}
-      #combat-event-banner .ceb-main{display:block;color:#ffe082;font-size:20px;font-weight:900;letter-spacing:1px}
-      #combat-event-banner .ceb-sub{display:block;margin-top:4px;color:#e5ecf5;font-size:12px;line-height:1.4}
       #low-hp-vignette{position:fixed;inset:0;z-index:155;pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 68px 18px rgba(192,39,45,.62)}
       #low-hp-vignette.show{opacity:1;animation:combatDangerPulse 1.8s ease-in-out infinite}
       @keyframes combatDangerPulse{0%,100%{opacity:.48}50%{opacity:.95}}
       #battle-page.combat-screen-shake{animation:combatPageShake .28s ease}
       @keyframes combatPageShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
-      @media(max-width:600px){#combat-event-banner{top:64px;padding:8px 12px;min-width:200px}.combat-float{font-size:29px}#combat-event-strip{font-size:12px;padding:5px 9px}}
+      @media(max-width:600px){.combat-float{font-size:29px}}
     </style>
     <div id="battle-page" class="page">
       <div class="battle-2v2-grid" id="battle-2v2-top" style="display:none;">
@@ -16330,7 +16322,6 @@ Resources:`;
         <div class="deck-info">📚 摸牌堆: <span id="draw-pile-count">0</span> | 🗑️ 弃牌堆: <span
             id="discard-pile-count">0</span></div>
         <div id="phase-indicator"><button id="battle-sfx-toggle" type="button" onclick="toggleBattleSfx()" title="切换对局音效（设置中会同步）">🔊 对局音效</button></div>
-        <div id="combat-event-strip" aria-live="polite"></div>
         <div id="turn-timer">
           <div id="turn-timer-fill"></div><span id="turn-timer-text"></span>
         </div>
@@ -16368,7 +16359,6 @@ Resources:`;
     </div>
   </div>
   <div id="combat-float-layer" aria-hidden="true"></div>
-  <div id="combat-event-banner" role="status" aria-live="polite"><span class="ceb-main"></span><span class="ceb-sub"></span></div>
   <div id="low-hp-vignette" aria-hidden="true"></div>
   <div id="response-modal">
     <div class="modal-content">
@@ -17720,6 +17710,7 @@ Resources:`;
 
     async function saveProfileToCloud() {
       if (isOfflineMode || !currentUserId || !sb || !isDataLoaded || !cloudProfileLoaded) return false;
+      syncYangmeiMirror();
       if (isSavingProfile) return false;
       isSavingProfile = true;
       try {
@@ -17811,6 +17802,7 @@ Resources:`;
             count: 0
           };
           userProfile.inventory = (typeof d.inventory === 'object' && d.inventory !== null) ? d.inventory : {};
+          if (typeof userProfile.inventory.yangmei !== 'number' && typeof d.yangmei === 'number') userProfile.inventory.yangmei = Math.max(0, Math.floor(d.yangmei));
           userProfile.ownedHeroes = Array.isArray(d.ownedHeroes) ? d.ownedHeroes : [];
           userProfile.levelProgress = (typeof d.levelProgress === 'number' && d.levelProgress >= 0) ? d.levelProgress : 0;
           userProfile.constellation = (typeof d.constellation === 'object' && d.constellation !== null) ? d.constellation : {};
@@ -17909,6 +17901,7 @@ Resources:`;
           _pendingLogin = null;
           queueCloudSave();
         }
+        syncYangmeiMirror();
         cloudProfileLoaded = true;
         isDataLoaded = true;
         completeTask('daily', 'login');
@@ -19089,8 +19082,7 @@ Resources:`;
       document.getElementById('battle-2v2-top').style.display = 'none';
       document.getElementById('battle-2v2-left').style.display = 'none';
       document.getElementById('battle-2v2-right').style.display = 'none';
-      document.getElementById('heroes-page').classList.remove('active');
-      document.getElementById('battle-page').classList.remove('active');
+      document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
       document.getElementById('lobby-page').classList.add('active');
     }
 
@@ -24547,11 +24539,75 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       return Math.max(0, YANGMEI_DAILY_MAX - yangmeiBoughtToday());
     }
 
+    // 同步显式顶层 yangmei 字段（存入 Supabase user_saves.save_data.yangmei，与 inventory.yangmei 保持一致）
+    function syncYangmeiMirror() {
+      if (!userProfile) return 0;
+      if (!userProfile.inventory) userProfile.inventory = {};
+      var n = Math.max(0, Math.floor(userProfile.inventory['yangmei'] || 0));
+      userProfile.inventory['yangmei'] = n;
+      userProfile.yangmei = n;
+      return n;
+    }
+
+    // 杨梅专用 Supabase 串行写入队列：独立于全量存档的 isSavingProfile 互斥锁，避免购买后紧接刷新/退出被跳过
+    var _ymCloudChain = Promise.resolve();
+
+    function queueYangmeiCloudSave() {
+      syncYangmeiMirror();
+      if (isOfflineMode || !currentUserId || !sb) return Promise.resolve(false);
+      _ymCloudChain = _ymCloudChain.catch(function() {}).then(function() {
+        return pushYangmeiToCloud(1);
+      }).catch(function() { return false; });
+      return _ymCloudChain;
+    }
+
+    async function pushYangmeiToCloud(attempt) {
+      if (isOfflineMode || !currentUserId || !sb) return false;
+      var uid = currentUserId;
+      var ymN = syncYangmeiMirror();
+      var coinsN = userProfile.coins || 0;
+      var dailySnap = userProfile.yangmeiDaily ? JSON.parse(JSON.stringify(userProfile.yangmeiDaily)) : null;
+      var statsSnap = userProfile.expeditionStats ? JSON.parse(JSON.stringify(userProfile.expeditionStats)) : null;
+      try {
+        var cur = await sb.from('user_saves').select('save_data').eq('user_id', uid).maybeSingle();
+        if (cur.error) throw cur.error;
+        var base = (cur.data && cur.data.save_data && typeof cur.data.save_data === 'object') ?
+          Object.assign({}, cur.data.save_data) : JSON.parse(JSON.stringify(userProfile));
+        if (!base.inventory || typeof base.inventory !== 'object') base.inventory = {};
+        base.inventory['yangmei'] = ymN;
+        base.yangmei = ymN;
+        base.coins = coinsN;
+        if (dailySnap) base.yangmeiDaily = dailySnap;
+        if (statsSnap) base.expeditionStats = statsSnap;
+        var row = { user_id: uid, save_data: base, updated_at: new Date().toISOString(), yangmei: ymN };
+        var upd = await sb.from('user_saves').upsert(row, { onConflict: 'user_id' });
+        if (upd.error) {
+          var msg = String(upd.error.message || '') + ' ' + String(upd.error.code || '');
+          // 若后端尚未建独立 yangmei 数值列（42703），自动去掉顶层列重试；save_data.yangmei 仍会落库
+          if (msg.indexOf('42703') !== -1 || (msg.indexOf('yangmei') !== -1 && msg.indexOf('column') !== -1)) {
+            delete row.yangmei;
+            upd = await sb.from('user_saves').upsert(row, { onConflict: 'user_id' });
+          }
+          if (upd.error) throw upd.error;
+        }
+        try { writeProfileBackup(userProfile); } catch (e) {}
+        return true;
+      } catch (e) {
+        if (attempt < 3) {
+          await new Promise(function(r) { setTimeout(r, 1000 * attempt); });
+          return pushYangmeiToCloud(attempt + 1);
+        }
+        try { queueCloudSave(); } catch (e2) {}
+        return false;
+      }
+    }
+
     function _userExpBest(up) {
       return (up.expeditionStats && up.expeditionStats.bestFloor) || 0;
     }
 
     function saveExpeditionData() {
+      syncYangmeiMirror();
       try { writeOfflineSave(); } catch (e) {}
       try { writeProfileBackup(userProfile); } catch (e) {}
       try { queueCloudSave(); } catch (e) {}
@@ -24594,6 +24650,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           }
           userProfile.yangmeiDaily.count += qty;
           saveExpeditionData();
+          queueYangmeiCloudSave();
           if (document.getElementById('expedition-page').classList.contains('active')) renderExpeditionPage();
           try {
             showGainAnim([{ icon: '<span class="ym-dot"></span>', name: '杨梅', count: qty }]);
@@ -24612,6 +24669,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       if (!userProfile.expeditionStats) userProfile.expeditionStats = { runs: 0, clears: 0, bestFloor: 0 };
       userProfile.expeditionStats.runs = (userProfile.expeditionStats.runs || 0) + 1;
       saveExpeditionData();
+      queueYangmeiCloudSave();
       return true;
     }
 
@@ -24873,16 +24931,19 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
     }
 
     function leaveExpeditionPage() {
-      if (expeditionRun && expeditionRun.phase !== 'combat') {
-        if (!confirm('本次远征仍在进行中（第' + expeditionRun.floor + '层），返回大厅将放弃本次远征进度（已获得的金币保留）。确定离开吗？')) return;
+      if (expeditionRun) {
+        if (!confirm('本次远征仍在进行中（第' + expeditionRun.floor + '层），返回主页将放弃本次远征进度（已获得的战斗金币保留）。确定离开吗？')) return;
         expeditionRun = null;
         saveExpeditionData();
       }
       currentGameMode = null;
-      try { leaveRoom(); } catch (e) {
-        document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
-        document.getElementById('lobby-page').classList.add('active');
-      }
+      try { resetSoloBattleEnvironment(true); } catch (e) {}
+      try { leaveRoom(); } catch (e) {}
+      document.querySelectorAll('#game-wrapper .page').forEach(function(p) { p.classList.remove('active'); });
+      document.getElementById('game-wrapper').style.display = 'block';
+      document.getElementById('lobby-page').classList.add('active');
+      try { var bm = document.getElementById('forge-buy-modal'); if (bm) bm.style.display = 'none'; } catch (e) {}
+      try { closeModal(); } catch (e) {}
       updateLobbyRankUI();
     }
 
@@ -37962,35 +38023,10 @@ sync2v2State();
       setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 1180);
     }
 
-    function combatFeed(text, kind) {
-      if (!isBattleScreenActive() || (typeof SETTINGS !== 'undefined' && SETTINGS.battleFx === false)) return;
-      var strip = document.getElementById('combat-event-strip');
-      if (!strip) return;
-      clearTimeout(_combatFeedTimer);
-      strip.className = 'combat-event-strip show ' + (kind || '');
-      strip.textContent = text;
-      _combatFeedTimer = setTimeout(function() { strip.classList.remove('show'); }, 2300);
-    }
+    // 提示框/简报条已按需求移除（遮挡战场且挤压布局），保留伤害飘字、震屏与音效反馈
+    function combatFeed(text, kind) {}
 
-    function showCombatEvent(main, sub, kind, priority) {
-      if (!isBattleScreenActive() || (typeof SETTINGS !== 'undefined' && SETTINGS.battleFx === false)) return;
-      var now = Date.now();
-      var p = priority || 1;
-      if (now < _combatBannerUntil && p < _combatBannerPriority) return;
-      var banner = document.getElementById('combat-event-banner');
-      if (!banner) return;
-      clearTimeout(_combatBannerTimer);
-      _combatBannerPriority = p;
-      var duration = p >= 3 ? 2500 : 1750;
-      _combatBannerUntil = now + duration;
-      banner.querySelector('.ceb-main').textContent = main;
-      banner.querySelector('.ceb-sub').textContent = sub || '';
-      banner.className = 'show ' + (kind || '');
-      _combatBannerTimer = setTimeout(function() {
-        banner.classList.remove('show');
-        _combatBannerPriority = 0;
-      }, duration);
-    }
+    function showCombatEvent(main, sub, kind, priority) {}
 
     function triggerCombatScreenShake() {
       if (typeof SETTINGS !== 'undefined' && SETTINGS.battleFx === false) return;
