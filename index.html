@@ -26790,10 +26790,10 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
       }
     }
 
-    // AI节奏优化：固定步间等待整体减半，并在玩家响应弹窗打开时自动挂起，关闭后快速恢复
-    var AI_PACE_SCALE = 0.5;
+    // AI节奏优化：固定步间等待整体压缩，并在玩家响应弹窗打开时自动挂起，关闭后快速恢复
+    var AI_PACE_SCALE = 0.42;
     function aiPaceMs(ms) {
-      return Math.max(110, Math.round((ms || 100) * AI_PACE_SCALE));
+      return Math.max(95, Math.round((ms || 100) * AI_PACE_SCALE));
     }
     function aiStepTimeout(fn, ms) {
       var delay = aiPaceMs(ms);
@@ -26801,7 +26801,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         if (typeof gameOver !== 'undefined' && gameOver) return;
         var m = document.getElementById('response-modal');
         if (m && m.style.display === 'flex') {
-          setTimeout(retry, 120);
+          setTimeout(retry, 90);
           return;
         }
         fn();
@@ -26813,7 +26813,7 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
         if (gameOver) return;
         var m = document.getElementById('response-modal');
         if (m && m.style.display === 'flex') {
-          setTimeout(retry, 120);
+          setTimeout(retry, 90);
           return;
         }
         fn();
@@ -26930,6 +26930,63 @@ var tl = sk.persistent ? '<span class="skill-type-persistent">持恒</span>' : (
           setTimeout(function() {
             if (!gameOver && !gameState.isMyTurn && !gameState.isProcessing) finishEnemyTurnWithExtraCheck();
           }, 600);
+        } catch (e) {}
+      }, 1000);
+    }
+
+    // 2v2看门狗：AI座位静默超时自动跳过该回合，防止整局卡死（1v1已有同类看门狗，2v2此前缺失）
+    var _2v2WatchdogTimer = null,
+      _2v2WdLastLen = -1,
+      _2v2WdQuietSince = 0;
+
+    function ensure2v2Watchdog() {
+      if (_2v2WatchdogTimer) return;
+      _2v2WdLastLen = -1;
+      _2v2WdQuietSince = Date.now();
+      _2v2WatchdogTimer = setInterval(function() {
+        try {
+          if (typeof gameState === 'undefined' || !gameState || gameOver) return;
+          if (typeof storyRuntime !== 'undefined' && storyRuntime) return;
+          if (typeof is2v2Mode === 'undefined' || !is2v2Mode || typeof seats === 'undefined' || !seats || !seats.length)
+            return;
+          var m = document.getElementById('response-modal');
+          if (m && m.style.display === 'flex') {
+            _2v2WdQuietSince = Date.now();
+            return;
+          }
+          if (gameState._inlineResp) {
+            _2v2WdQuietSince = Date.now();
+            return;
+          }
+          var le = document.getElementById('log'),
+            cur = le ? le.innerText.length : 0;
+          if (cur !== _2v2WdLastLen) {
+            _2v2WdLastLen = cur;
+            _2v2WdQuietSince = Date.now();
+            return;
+          }
+          if (Date.now() - _2v2WdQuietSince < 10000) return;
+          _2v2WdQuietSince = Date.now();
+          if (typeof currentTurnSeat === 'undefined' || currentTurnSeat == null || !seats[currentTurnSeat]) {
+            nextSeat2v2();
+            return;
+          }
+          if (currentTurnSeat === 0) {
+            // 玩家自己回合操作锁卡死（弹窗类已在上方排除）
+            if (gameState.isProcessing) {
+              gameState.isProcessing = false;
+              log('⚠️【2v2操作超时】已恢复操作');
+              render2v2Battle();
+            }
+            return;
+          }
+          var _wdSeat = seats[currentTurnSeat];
+          if (!_wdSeat || !_wdSeat.alive) {
+            nextSeat2v2();
+            return;
+          }
+          log('⚠️【2v2超时】' + _wdSeat.hero.name + '行动中断，已自动跳过其回合');
+          nextSeat2v2();
         } catch (e) {}
       }, 1000);
     }
@@ -27869,7 +27926,7 @@ var isInitializing2v2 = false;
     }
 
     
-    function process2v2Judgments(seatIdx, cb) {
+    function process2v2Judgments(seatIdx, cb, _inner) {
       var seat = seats[seatIdx];
       if (!seat || !seat.alive) {
         if (cb) cb();
@@ -27894,8 +27951,8 @@ var isInitializing2v2 = false;
         if (cb) cb();
         return;
       }
-      lockJudgeOps();
-      showPhaseBanner('判定阶段', seat.hero.name, 900);
+      if (!_inner) lockJudgeOps(); // 整批判定只锁一次，避免多判定牌时锁计数泄漏卡死
+      showPhaseBanner('判定阶段', seat.hero.name, 700);
       log('🎴 ' + seat.hero.name + '判定' + j.card.name + '：' + jc.suit + jc.rank);
       discardCard(jc);
       var needContinue = true;
@@ -27989,14 +28046,14 @@ var isInitializing2v2 = false;
         sub: seat.hero.name,
         pending: j.card,
         rules: _jRules,
-        duration: 2400
+        duration: 1700
       });
       setTimeout(function() {
         judgePanelFlip(jc);
-      }, 300);
+      }, 200);
       setTimeout(function() {
         judgePanelStamp(_jOk, null, _jFailT);
-      }, 850);
+      }, 620);
       render2v2Battle();
       if (!needContinue || gameOver) {
         unlockJudgeOps();
@@ -28004,9 +28061,9 @@ var isInitializing2v2 = false;
         return;
       }
       setTimeout(function() {
-        if (gameOver) return;
-        process2v2Judgments(seatIdx, cb);
-      }, 520);
+        if (gameOver) { unlockJudgeOps(); return; }
+        process2v2Judgments(seatIdx, cb, true);
+      }, 360);
     }
 
     
@@ -31153,6 +31210,7 @@ gameOver = false;      my2v2SeatIndex = mySeatIndex;
     function process2v2Turn() {
       // 防御：战斗已结束 / 已离开2v2 / seats 被清空时，残留的回合定时器直接退出，避免 alive 报错中断渲染链
       if (gameOver || !is2v2Mode || !seats || !seats.length || currentTurnSeat == null || !seats[currentTurnSeat]) return;
+      ensure2v2Watchdog();
       var attempts = 0;
       while (currentTurnSeat != null && seats[currentTurnSeat] && !seats[currentTurnSeat].alive && attempts < 4) {
         currentTurnSeat = (currentTurnSeat + 1) % 4;
@@ -36400,7 +36458,7 @@ sync2v2State();
       }
     }
 
-    function processJudgments(who, cb) {
+    function processJudgments(who, cb, _inner) {
       var js = who === 'me' ? gameState.myJudgments : gameState.enemyJudgments;
       var nm = who === 'me' ? '你' : '敌人';
       if (!js || js.length === 0) {
@@ -36421,8 +36479,8 @@ sync2v2State();
         if (cb) cb();
         return;
       }
-      lockJudgeOps();
-      showPhaseBanner('判定阶段', nm, 900);
+      if (!_inner) lockJudgeOps(); // 整批判定只锁一次，避免多判定牌时锁计数泄漏卡死
+      showPhaseBanner('判定阶段', nm, 700);
       log('🎴 ' + nm + '判定' + j.card.name + '：' + jc.suit + jc.rank);
       discardCard(jc);
       var needContinue = true;
@@ -36513,23 +36571,23 @@ sync2v2State();
         sub: nm,
         pending: j.card,
         rules: _jRules,
-        duration: 2600
+        duration: 1900
       });
       setTimeout(function() {
         judgePanelFlip(jc);
-      }, 350);
+      }, 220);
       setTimeout(function() {
         judgePanelStamp(_jOk, null, _jFailT);
-      }, 950);
+      }, 660);
       renderBattle();
       if (!needContinue || gameOver) {
         unlockJudgeOps();
         return;
       }
       setTimeout(function() {
-        if (gameOver) return;
-        processJudgments(who, cb);
-      }, 1000);
+        if (gameOver) { unlockJudgeOps(); return; }
+        processJudgments(who, cb, true);
+      }, 450);
     }
 
     function getRankValue(r) {
@@ -45348,7 +45406,8 @@ sync2v2State();
       var wz = h.findIndex(function(c) {
         return c.effect === 'wuzhong';
       });
-      if (!lethalMode && wz !== -1 && enemyWumouTryPay(true)) {
+      // 强攻击模式下也保留无中生有：有机会摸到杀/决斗完成斩杀
+      if (wz !== -1 && enemyWumouTryPay(true)) {
         var c = h.splice(wz, 1)[0];
         discardCard(c);
           zhijiangCheck1v1('enemy', c); tangyuCheck1v1(c);
